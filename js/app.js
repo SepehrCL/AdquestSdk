@@ -1,0 +1,123 @@
+// مسیرها، جابه‌جایی بین صفحه‌ها و کلیک‌ها
+const ROUTES = [
+  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/ticket$/, 'ticket'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/mine$/, 'mine'], [/^\/wallet$/, 'wallet'], [/^\/won$/, 'won'],
+  [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
+];
+const TABS = [['home', '/', 'مأموریت‌ها', 'clap'], ['prizes', '/prizes', 'جوایز', 'gift'], ['wallet', '/wallet', 'کیف من', 'wallet']];
+const DEPTH = { home: 0, prizes: 0, wallet: 0, mine: 1, quest: 1, raffle: 1, item: 1 };
+
+let idx = 0, stack = [], cur = null, shown = null, origin = null;
+const scrolls = {};
+const here = () => location.hash.slice(1) || '/';
+const keep = () => { try { sessionStorage.setItem('fn-stack', JSON.stringify(stack)); } catch { /* مهم نیست */ } };
+
+function go(path, { replace = false } = {}) {
+  if (!replace) { idx++; stack.length = idx; }
+  stack[idx] = path; keep();
+  history[replace ? 'replaceState' : 'pushState']({ idx }, '', '#' + path);
+  render();
+}
+function back(to = '/') {
+  for (let i = idx - 1; i >= 0; i--) if (stack[i] === to) { history.go(i - idx); return; }
+  go(to, { replace: true });
+}
+addEventListener('popstate', () => {
+  if (history.state?.idx != null) idx = history.state.idx;
+  else { idx++; stack.length = idx; history.replaceState({ idx }, '', '#' + here()); }
+  stack[idx] = here(); keep(); render();
+});
+
+function match(path) {
+  for (const [re, name] of ROUTES) { const m = re.exec(path); if (m) { const s = Screens[name](m[1]); return s && { ...s, name, path, raw: s }; } }
+  return null;
+}
+
+// عوض کردن آدرس بدون ساختن دوباره‌ی صفحه
+function setPath(path) { stack[idx] = path; keep(); history.replaceState({ idx }, '', '#' + path); cur.path = path; }
+// رنگ برند؛ رنگ نوشته‌ی روش خودش حساب می‌شه که همیشه خونا بمونه
+function paint({ main, deep, soft }) {
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const on = (h) => (lum(h) > 0.32 ? '#1B1114' : '#FFF7F0'), st = document.documentElement.style;
+  for (const [k, v] of Object.entries({ main, deep, soft, 'on-main': on(main), 'on-deep': on(deep), 'on-soft': on(soft) })) st.setProperty('--' + k, v);
+}
+
+function render() {
+  closeSheet(true);
+  const path = here(), s = match(path);
+  if (!s) { const q = /^\/(?:q|done)\/([\w-]+)\/?/.exec(path)?.[1]; go(q && quest(q) && path !== `/q/${q}` ? `/q/${q}` : '/', { replace: true }); return; }
+  const app = $('#app'), old = cur, oldEl = old?.el;
+  if (oldEl) scrolls[old.path] = oldEl.scrollTop;
+  old?.off?.();
+  const el = document.createElement('div');
+  el.className = `view v-${s.name}${s.tab ? ' has-nav' : ''}`; el.tabIndex = -1; el.setAttribute('aria-label', s.title); el.innerHTML = s.html;
+  const same = old?.path === path;
+  if (!same) $$('.fx, .flyer').forEach((e) => { e.hidden = true; }); // افکت صفحه‌ی قبل توی این یکی نمونه
+  cur = { ...s, el }; document.title = `${s.title} | باشگاه فیلم‌نت`;
+  app.insertBefore(el, $('.nav')); if (same || (DEPTH[s.name] ?? 2) < (DEPTH[old?.name] ?? -1)) el.scrollTop = scrolls[path] || 0;
+  el.classList.toggle('still-view', same || !!(old && (DEPTH[s.name] ?? 2) < (DEPTH[old.name] ?? 2)));
+  nav(s.tab);
+  if (oldEl) { if (same || calm.matches) oldEl.remove(); else leave(oldEl, el, old, s); }
+  morph(el, s);
+  balances(el);
+  cur.off = s.mount?.call(s.raw, el); if (typeof cur.off !== 'function') cur.off = null;
+  if (s.raw.act) cur.act = s.raw.act;
+  if (old && !same && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+}
+
+function leave(a, b, from, to) {
+  const d = Math.sign((DEPTH[to.name] ?? 2) - (DEPTH[from.name] ?? 2)); let x = 0, y = 0;
+  if (d === 0 && to.tab && from.tab) x = Math.sign(TABS.findIndex((t) => t[0] === from.tab) - TABS.findIndex((t) => t[0] === to.tab)) * -28 || 0; else y = d * 36;
+  a.inert = true; a.classList.add('leaving'); a.style.zIndex = d < 0 ? 3 : 0;
+  const o = d < 0 ? move(a, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(48px)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }) : move(a, [{ opacity: 1 }, { opacity: d ? 1 : 0 }], { duration: d ? 300 : 160, fill: 'forwards' });
+  if (o) o.finished.catch(() => {}).then(() => a.remove()); else a.remove();
+  setTimeout(() => a.remove(), 700);
+  if (d >= 0) move(b, [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
+}
+
+// استیکر از کارت بلند می‌شه و می‌شینه وسط صفحه‌ی خودش
+function morph(el, s) {
+  const o = origin; origin = null; const t = $('.stage-art, .pz-pic', el); if (!o || !t || calm.matches) return;
+  const k = $('.stk, .pic', t) || t, r = k.getBoundingClientRect(); if (!r.width) return;
+  const z = o.width / r.width;
+  t.classList.add('morph');
+  t.animate([{ transform: `translate(${o.left + o.width / 2 - r.left - r.width / 2}px,${o.top + o.height / 2 - r.top - r.height / 2 - 36}px) scale(${z})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+}
+
+function balances(el) {
+  const s = Store.s, was = shown, box = $('.balance', el); if (!box) return; shown = { t: s.tokens, g: s.gems }; if (!was) return;
+  for (const [id, a, b] of [['#b-tok', was.t, s.tokens], ['#b-gem', was.g, s.gems]]) if (a !== b) { const e = $(id, box); $('b', e).textContent = fa(a); setTimeout(() => { countUp($('b', e), a, b, 800); pop(e); }, calm.matches ? 0 : 350); }
+}
+
+function nav(tab) {
+  const n = $('.nav'); n.classList.toggle('off', !tab); n.inert = !tab; if (!tab) return;
+  const i = TABS.findIndex((t) => t[0] === tab); n.style.setProperty('--at', i);
+  $$('button', n).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+
+const ACTS = {
+  go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; if (p !== here()) go(p); },
+  back: (p) => back(p), next: (p) => go(p, { replace: true }), home: () => back('/'),
+  tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
+  close: () => { emit('close'); if (window.parent === window) toast('این دکمه برمی‌گرده به خود فیلم‌نت'); },
+  copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = 'کپی'; } }, 1800); },
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const [, name, arg] = /^([^:]+):?(.*)$/.exec(b.dataset.act); (cur?.act?.[name] || ACTS[name])?.(arg, b);
+});
+document.addEventListener('keydown', (e) => {
+  const w = $('.sheet-wrap:not(.out)');
+  if (e.key === 'Escape') { if (w) closeSheet(); else $('.top [data-act^="back"], .bar [data-act^="back"], .bar [data-leave]', cur.el)?.click(); }
+  if (e.key === 'Tab' && w) { const f = $$('button:not(:disabled), input, select', w), a = document.activeElement; if (e.shiftKey ? a === f[0] : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+});
+
+// عکس جایزه‌ها از همون اول میاد که کارت خالی دیده نشه
+const warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: x.image }));
+
+// شروع
+Store.load(); paint(Store.s.theme || DATA.theme);
+$('#app').innerHTML = `<nav class="nav" aria-label="بخش‌ها"><i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i)}</span>${l}</button>`).join('')}</nav>`;
+try { stack = JSON.parse(sessionStorage.getItem('fn-stack')) || []; } catch { stack = []; }
+if (history.state?.idx != null && stack.length > history.state.idx) idx = history.state.idx;
+else { stack = [here()]; idx = 0; history.replaceState({ idx: 0 }, '', '#' + here()); }
+stack[idx] = here(); keep(); render(); emit('ready');

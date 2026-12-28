@@ -1,0 +1,99 @@
+// وضعیت کاربر: توی مرورگر ذخیره می‌شه. برای اتصال واقعی، همین تابع‌ها باید به سرور وصل بشن.
+const KEY = 'filmnet-club-v1';
+const DAY = 864e5;
+const today = () => new Date().toLocaleDateString('en-CA');
+
+const Store = {
+  s: null,
+  fresh() {
+    const u = JSON.parse(JSON.stringify(DATA.startUser));
+    return {
+      tokens: u.tokens, gems: u.gems, chances: u.chances, owned: u.owned.map(({ daysAgo, ...o }) => ({ ...o, at: Date.now() - daysAgo * DAY })), past: u.past,
+      history: u.history.map(({ daysAgo, ...h }) => ({ ...h, at: Date.now() - daysAgo * DAY })),
+      done: {}, watched: {}, survey: {}, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
+      friends: u.friends, muted: false, last: null, won: false, seenIntro: false,
+    };
+  },
+  load() {
+    try { this.s = JSON.parse(localStorage.getItem(KEY)); } catch { this.s = null; }
+    this.s = { ...this.fresh(), ...(this.s || {}) };
+    if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
+  },
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
+  reset() { this.s = this.fresh(); this.save(); },
+  log(title, tokens = 0, gems = 0) { this.s.history.unshift({ title, tokens, gems, at: Date.now() }); this.s.history.length = Math.min(this.s.history.length, 30); },
+
+  // جایزه‌ی یه مأموریت
+  reward(q, { finish = true } = {}) {
+    if (finish && this.s.done[q.id]) return false;
+    this.s.last = { id: q.id, tokens: q.tokens, gems: q.gems, from: this.s.tokens };
+    this.s.tokens += q.tokens; this.s.gems += q.gems;
+    if (finish) this.s.done[q.id] = Date.now();
+    this.log(q.title, q.tokens, q.gems); this.save();
+    emit('reward', { quest: q.id, tokens: q.tokens, gems: q.gems });
+    return true;
+  },
+  dailyReady() { return this.s.daily.last !== today() && this.s.daily.count < 7; },
+  checkIn(q) {
+    if (!this.dailyReady()) return false;
+    this.s.daily.count++; this.s.daily.last = today();
+    if (this.s.daily.count >= 7) this.s.done[q.id] = Date.now();
+    return this.reward(q, { finish: false });
+  },
+  isOpen(q) { return !this.s.done[q.id] && (q.type !== 'daily' || this.dailyReady()); },
+
+  chancesOf(r) { return this.s.chances[r.id] || []; },
+  maxChances(r) { return r ? Math.max(0, Math.min(Math.floor(this.s.tokens / r.price), r.cap - this.chancesOf(r).length)) : 0; },
+  buyChances(r, n) {
+    if (isPast(r) || n < 1 || n > this.maxChances(r)) return null;
+    const got = []; const used = new Set(this.chancesOf(r));
+    while (got.length < n) { const x = 1000 + Math.floor(Math.random() * 9000); if (!used.has(x)) { used.add(x); got.push(x); } }
+    got.sort((a, b) => a - b);
+    this.s.tokens -= n * r.price; this.s.chances[r.id] = [...this.chancesOf(r), ...got]; this.s.ticket = { id: r.id, n: got };
+    this.log(`${fa(n)} شانس ${r.title}`, -n * r.price); this.save();
+    emit('chance', { raffle: r.id, count: n });
+    return got;
+  },
+  code(prefix) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return prefix + '-' + Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); },
+  buyItem(item) {
+    if (this.s.gems < item.price) return null;
+    const o = { id: item.id, code: this.code(item.prefix), active: false, at: Date.now() };
+    this.s.gems -= item.price; this.s.owned.unshift(o);
+    this.log('خرید ' + item.title, 0, -item.price); this.save();
+    emit('purchase', { item: item.id });
+    return o;
+  },
+  activate(code) { const o = this.s.owned.find((x) => x.code === code); if (!o || o.active) return false; o.active = true; this.save(); emit('activate', { item: o.id, code }); return true; },
+  // فقط برای نمایش: برنده رو در حالت واقعی سرور مشخص می‌کنه
+  demoWin() {
+    const r = DATA.raffles.find((x) => this.chancesOf(x).length) || mainRaffle();
+    const o = { id: r.id, code: this.code(r.prefix || 'WIN'), active: false, at: Date.now() };
+    this.s.owned.unshift(o); delete this.s.chances[r.id]; this.s.won = o.code; this.save();
+    return o;
+  },
+};
+
+// خبر دادن به صفحه‌ای که باشگاه توش باز شده
+function emit(type, detail = {}) {
+  window.dispatchEvent(new CustomEvent('filmnet-club', { detail: { type, ...detail } }));
+  if (window.parent !== window) window.parent.postMessage({ source: 'filmnet-club', type, ...detail }, '*');
+}
+
+const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: Math.abs(n) >= 10000 });
+const faText = (s) => String(s).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+function faDay(at) {
+  const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / DAY);
+  if (d <= 0) return 'امروز';
+  if (d === 1) return 'دیروز';
+  return new Date(at).toLocaleDateString('fa-IR-u-ca-persian', { day: 'numeric', month: 'long' });
+}
+const faDate = (at, opt = { day: 'numeric', month: 'long' }) => new Date(at).toLocaleDateString('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', ...opt });
+const daysTo = (at) => Math.max(0, Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY));
+const timeLeft = (at) => { const d = daysTo(at); return d ? `${fa(d)} روز مونده` : 'روز آخره'; };
+const quest = (id) => DATA.quests.find((q) => q.id === id);
+const isPast = (r) => Date.now() > new Date(r.drawAt);
+const raffle = (id) => DATA.raffles.find((r) => r.id === id);
+const shopItem = (id) => DATA.shop.find((x) => x.id === id);
+const prizeOf = (id) => raffle(id) || shopItem(id) || { id, title: 'جایزه', delivery: 'code' };
+const mainRaffle = () => { const open = DATA.raffles.filter((r) => !isPast(r)); return open.find((r) => r.featured) || open[0]; };
+const raffleLeft = (r) => { if (isPast(r)) return 'تموم شد'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };
