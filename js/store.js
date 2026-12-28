@@ -20,7 +20,7 @@ const Store = {
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
-  reset() { this.s = this.fresh(); this.save(); },
+  reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
   log(title, tokens = 0, gems = 0) { this.s.history.unshift({ title, tokens, gems, at: Date.now() }); this.s.history.length = Math.min(this.s.history.length, 30); },
 
   // جایزه‌ی یه مأموریت

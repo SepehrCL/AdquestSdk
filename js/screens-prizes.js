@@ -20,12 +20,13 @@ const KINDS = {
 };
 
 function raffleCard(r, i, big) {
-  const have = Store.chancesOf(r).length, past = isPast(r);
+  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(big ? 20 : 18)}<b>${fa(r.price)}</b> هر شانس</span>`;
+  const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}${big ? ' شانس داری' : '<span class="sr"> شانس داری</span>'}</span>` : '';
   if (big) {
-    return `<button type="button" class="rf rf-big" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="rf-pic">${pic(r)}<span class="chip solid">${icon('clock', 16)}${raffleLeft(r)}</span></span>
-      <span class="rf-b"><b>${r.title}</b><small>${have ? `${fa(have)} شانس داری` : 'هنوز شانسی نداری'}</small></span><span class="rf-f"><span class="price">${tokenIcon(20)}<b>${fa(r.price)}</b> هر شانس</span><span class="go">شانس بگیر</span></span></button>`;
+    return `<button type="button" class="rf rf-big" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="rf-pic">${pic(r)}${badge}</span>
+      <span class="rf-b"><b>${r.title}</b><small>تا قرعه‌کشی</small>${timer(r, true)}</span><span class="rf-f">${price}<span class="go">شانس بگیر</span></span></button>`;
   }
-  return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}" ${past ? 'disabled' : ''}>${pic(r)}<span class="rf-b"><b>${r.title}</b><small>${past ? (have ? 'منتظر نتیجه' : 'قرعه‌کشی انجام شد') : raffleLeft(r)}</small><span class="price">${tokenIcon(18)}<b>${fa(r.price)}</b> هر شانس</span></span>${have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> شانس داری</span></span>` : ''}${icon('left', 20)}</button>`;
+  return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}" ${past ? 'disabled' : ''}>${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${past ? `<small>${have ? 'منتظر نتیجه' : 'قرعه‌کشی انجام شد'}</small>` : timer(r)}${price}</span>${icon('left', 20)}</button>`;
 }
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
@@ -33,7 +34,7 @@ function gemCard(x, i) {
 }
 function mineList() {
   const s = Store.s, wins = DATA.raffles.filter((r) => Store.chancesOf(r).length);
-  const waiting = wins.length ? `<h2 class="h2">منتظر قرعه‌کشی</h2>${wins.map((r, i) => { const c = Store.chancesOf(r); return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i + 1}" ${isPast(r) ? 'disabled' : ''}>${pic(r)}<span class="rf-b"><b>${r.title}</b><small>${fa(c.length)} شانس داری، ${isPast(r) ? 'منتظر نتیجه' : raffleLeft(r)}</small><small>شماره‌ی ${c.slice(-6).map(fa).join('، ')}${c.length > 6 ? ` و ${fa(c.length - 6)} تای دیگه` : ''}</small></span>${icon('left', 20)}</button>`; }).join('')}` : '';
+  const waiting = wins.length ? `<h2 class="h2">منتظر قرعه‌کشی</h2>${wins.map((r, i) => { const c = Store.chancesOf(r); return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i + 1}" ${isPast(r) ? 'disabled' : ''}>${pic(r)}<span class="rf-b"><b>${r.title}</b>${isPast(r) ? '<small>منتظر نتیجه</small>' : timer(r)}<small>${fa(c.length)} شانس: ${c.slice(-6).map(fa).join('، ')}${c.length > 6 ? ` و ${fa(c.length - 6)} تای دیگه` : ''}</small></span>${icon('left', 20)}</button>`; }).join('')}` : '';
   const own = s.owned.length ? `<h2 class="h2">مال توئه</h2>${s.owned.map((o, i) => { const x = prizeOf(o.id), d = deliveryOf(o); return `<section class="own" style="--i:${i + 2}"><div class="own-h">${pic(x)}<div><b>${x.title}</b><small>${o.active ? 'فعال شده' : d.note(o)}</small></div></div>${codeBox(d.label, o.code)}${o.active || !d.action ? '' : btn('فعالش کن', 'activate:' + o.code)}</section>`; }).join('')}` : '';
   const old = s.past.length ? `<h2 class="h2">قبلی‌ها</h2>${s.past.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
   const none = !wins.length && !s.owned.length ? `<section class="none">${icon('gift', 56, 1.5)}<b>هنوز جایزه‌ای نداری</b><p>با یه شانس قرعه‌کشی شروع کن.</p>${btn('برو سراغ جوایز', 'kind:' + kindsNow()[0])}</section>` : '';
@@ -75,7 +76,7 @@ Screens.prizes = (sub) => {
 Screens.mine = () => Screens.prizes('mine');
 
 // قالب صفحه‌ی هر جایزه؛ فقط عکس، متن و رنگش عوض می‌شه
-const prizePage = ({ x, chip, body, foot, back: to }) => `<div class="pz"><div class="pz-pic">${pic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}<span class="chip solid">${chip}</span></div>
+const prizePage = ({ x, chip, body, foot, back: to }) => `<div class="pz"><div class="pz-pic">${pic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
   <main class="info pz-b"><h1 class="h1">${x.title}</h1><p class="desc">${x.desc || ''}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
 
 Screens.raffle = (id) => {
@@ -84,20 +85,20 @@ Screens.raffle = (id) => {
   return {
     title: r.title,
     html: prizePage({
-      x: r, back: '/prizes', chip: icon('clock', 16) + raffleLeft(r),
-      body: facts([['قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['شانس‌های تو', `${fa(have)} از ${fa(r.cap)}`]])
-        + `<div class="step"><div><b>چند تا شانس؟</b><small>هر کدوم <span>${tokenIcon(17)}${fa(P)} توکن</span></small></div><div class="step-c"><button type="button" data-up aria-label="یکی بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یکی کمتر">${icon('minus', 22, 2.5)}</button></div></div>`,
-      foot: '',
+      x: r, back: '/prizes', chip: tokenIcon(18) + fa(s.tokens),
+      body: timer(r, true) + facts([['قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['هر شانس', `${tokenIcon(17)}${fa(P)} توکن`], ['شانس‌های تو', `${fa(have)} از ${fa(r.cap)}`]]),
+      foot: `<div class="step"><div><b>چند تا شانس؟</b><small></small></div><div class="step-c"><button type="button" data-up aria-label="یکی بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یکی کمتر">${icon('minus', 22, 2.5)}</button></div></div><div class="buy"></div>`,
     }),
     mount(root) {
       let n = Math.max(1, Math.min(2, Store.maxChances(r)));
-      const out = $('output', root), up = $('[data-up]', root), down = $('[data-down]', root), foot = $('.foot', root);
+      const out = $('output', root), up = $('[data-up]', root), down = $('[data-down]', root), hint = $('.step small', root), foot = $('.buy', root), max = Store.maxChances(r);
+      $('.step', root).hidden = room < 1;
       const paintFoot = (dir = 0) => {
         out.textContent = fa(n); if (dir) move(out, [{ transform: `translateY(${dir * 18}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 });
         down.disabled = n <= 1; up.disabled = n >= room; const cost = n * P, miss = cost - s.tokens;
         foot.innerHTML = room < 1 ? '<p class="note">به سقف شانس این قرعه‌کشی رسیدی</p>' + btn('باشه', 'back:/prizes', 'soft')
-          : miss > 0 ? `<p class="note warn">${fa(miss)} توکن کم داری</p>${btn('با مأموریت توکن جمع کن', 'home', 'amber')}`
-            : `<p class="note">${fa(s.tokens)} توکن داری، ${fa(s.tokens - cost)} تا برات می‌مونه</p>${btn(`${fa(n)} شانس بگیر، ${fa(cost)} توکن`, 'buy')}`;
+          : miss > 0 ? btn('با مأموریت توکن جمع کن', 'home', 'amber') : btn(`${fa(n)} شانس بگیر، ${fa(cost)} توکن`, 'buy');
+        hint.textContent = miss > 0 ? `${fa(miss)} توکن کم داری` : `تا ${fa(max)} تا می‌تونی بخری`; hint.classList.toggle('warn', miss > 0);
       };
       const hold = (b, d) => { // نگه داشتن دکمه، تندتر می‌شمره
         let t; const step = () => { const m = Math.max(1, Math.min(room, n + d)); if (m === n) return; n = m; paintFoot(d); };
@@ -174,14 +175,13 @@ Screens.wallet = () => {
         if (a === 'rich') { s.tokens += 500; s.gems += 500; Store.log('هدیه‌ی نمایشی', 500, 500); Store.save(); render(); }
         if (a === 'win') { Store.demoWin(); go('/won'); }
         if (a === 'color') { const at = BRANDS.findIndex((b) => b?.main === s.theme?.main); s.theme = BRANDS[(at + 1) % BRANDS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : 'برگشت به رنگ فیلم‌نت'); }
-        if (a === 'reset') sheet('<h2 class="h1">از اول شروع کنیم؟</h2><p>توکن‌ها، جواب‌ها و جایزه‌های این مرورگر پاک می‌شن.</p><button type="button" class="btn primary" data-sheet="yes">از اول شروع کن</button><button type="button" class="btn text" data-sheet="no">نه، بمونه</button>', { label: 'شروع از اول', onAct: (x) => { closeSheet(); if (x === 'yes') { Store.reset(); shown = null; paint(DATA.theme); toast('همه‌چیز از اول شروع شد'); back('/'); } } });
       },
     },
     html: `${header(minePill())}<main class="wallet"><h1 class="h1">کیف من</h1>
       <div class="w-two">${DATA.raffles.length ? card(1, 'w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش توی قرعه‌کشی‌ها شانس می‌گیری.', 'قرعه‌کشی‌ها', '/prizes') : ''}${DATA.shop.length ? card(2, 'w-gem', gemIcon(28), s.gems, 'جم', 'باهاش جایزه رو مستقیم می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>
       ${goal ? `<button type="button" class="goal" data-act="go:/item/${goal.id}" style="--i:3">${pic(goal)}<span class="goal-b"><small>هدف بعدی</small><b>${goal.title}</b>${left > 0 ? `${meter(s.gems / goal.price)}<small>${fa(left)} جم دیگه مونده</small>` : '<small class="can">جمت می‌رسه، همین الان بگیرش</small>'}</span>${icon('left', 20)}</button>` : ''}
       <h2 class="h2">تاریخچه</h2>${days.map((g) => `<section class="day"><h3>${g.d}</h3><ul class="hist">${g.xs.map((h) => `<li style="--i:${i++}"><span class="hi">${icon(kindOf(h), 20)}</span><b>${esc(h.title)}</b><span class="amt">${amount(tokenIcon(17), h.tokens)}${amount(gemIcon(17), h.gems)}</span></li>`).join('')}</ul></section>`).join('')}
-      ${DATA.demo ? `<details class="demo"><summary>ابزار نمایش</summary><p>فقط برای امتحان کردن. توی نسخه‌ی واقعی خاموشش کن.</p><div>${btn('رنگ یه برند دیگه', 'demo:color', 'soft')}${btn('۵۰۰ توکن و جم بده', 'demo:rich', 'soft')}${btn('صفحه‌ی برنده شدن', 'demo:win', 'soft')}${btn('برو به فردا', 'demo:day', 'soft')}${btn('از اول شروع کن', 'demo:reset', 'soft')}</div></details>` : ''}</main>`,
+      ${demoBar()}${DATA.demo ? `<details class="demo"><summary>ابزار نمایش</summary><p>فقط برای امتحان کردن. توی نسخه‌ی واقعی خاموشش کن.</p><div>${btn('رنگ یه برند دیگه', 'demo:color', 'soft')}${btn('۵۰۰ توکن و جم بده', 'demo:rich', 'soft')}${btn('صفحه‌ی برنده شدن', 'demo:win', 'soft')}${btn('برو به فردا', 'demo:day', 'soft')}</div></details>` : ''}</main>`,
   };
 };
 

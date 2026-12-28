@@ -8,7 +8,7 @@ const profileDone = () => PROFILE.filter(([k]) => Store.s.profile[k]).length;
 function questMeta(q) {
   const s = Store.s;
   if (s.done[q.id]) return 'انجام شد';
-  if (q.type === 'video') return s.watched[q.id] ? 'ویدیو رو دیدی، سؤال‌ها مونده' : `ویدیوی ${fa(q.video.seconds)} ثانیه‌ای، ${fa(q.quiz.length)} سؤال`;
+  if (q.type === 'video') return s.watched[q.id] ? 'ویدیو رو دیدی، سؤال‌ها مونده' : tags([['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]]);
   if (q.type === 'profile') return `${fa(profileDone())} از ۳ قدم انجام شده`;
   if (q.type === 'survey') { const n = (s.survey[q.id]?.a || []).filter((x) => x >= 0).length; return n ? `${fa(n)} از ${fa(q.questions.length)} سؤال جواب دادی` : `نظرسنجی، ${fa(q.questions.length)} سؤال`; }
   if (q.type === 'daily') return Store.dailyReady() ? `امروز روز ${ORD[s.daily.count + 1]}ه` : 'امروز ثبت شد، فردا بیا';
@@ -51,8 +51,8 @@ Screens.quest = (id) => {
   const s = Store.s, done = s.done[id];
   let body = '', foot = '', kind = q.kind, extra = {};
   if (q.type === 'video') {
-    const w = s.watched[id];
-    body = steps([[w || done, `ویدیوی ${fa(q.video.seconds)} ثانیه‌ای رو تا آخر ببین`], [done, `به ${fa(q.quiz.length)} سؤال ازش جواب بده`, 'اشتباه کنی، یه بار دیگه می‌پرسیم']]);
+    const w = s.watched[id]; kind = done ? '' : questMeta(q);
+    body = steps([[w || done, 'ویدیو رو تا آخر ببین'], [done, 'به سؤال‌هاش جواب بده']]);
     foot = w ? btn('بریم سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('دوباره ببینمش', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
   }
   if (q.type === 'survey') {
@@ -142,7 +142,7 @@ Screens.play = (id) => {
     title: 'پخش ' + q.title, full: true,
     html: `<div class="player"><video playsinline preload="auto" poster="${q.video.poster}" src="${q.video.src}"></video><button type="button" class="hit" aria-label="توقف یا پخش"><span class="bigplay" hidden>${icon('play', 40)}</span><span class="spin" hidden></span></button>
       <div class="bar">${round('x', 'بستن', `back:/q/${id}`, 'dark')}<span class="segs">${['v', ...q.quiz].map(() => '<i><b></b></i>').join('')}</span><span class="bar-l">ویدیو</span></div>
-      <div class="player-b"><div class="player-t"><div><b>با دقت ببین</b><span>بعدش ${fa(q.quiz.length)} تا سؤال ازش می‌پرسیم</span></div><button type="button" class="round dark" data-mute aria-label="صدا"></button></div><div class="left" role="timer"><i></i><span></span></div></div></div>`,
+      <div class="player-b"><div class="player-t"><div><b>با دقت ببین</b>${tags([['ask', `${fa(q.quiz.length)} سؤال داره`]])}</div><button type="button" class="round dark" data-mute aria-label="صدا"></button></div><div class="left" role="timer"><i></i><span></span></div></div></div>`,
     mount(root) {
       const v = $('video', root), P = $('.player', root), big = $('.bigplay', root), spin = $('.spin', root), seg = $('.segs b', root), fill = $('.left i', root), txt = $('.left span', root), mb = $('[data-mute]', root);
       let max = 0, raf, off = false; const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });

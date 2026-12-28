@@ -1,7 +1,9 @@
 // همه‌ی محتوا اینجاست. متن، جایزه، قیمت و ویدیو رو همین‌جا عوض کن؛ به بقیه‌ی فایل‌ها کاری نداشته باش.
 // رنگ‌ها: main (رنگ برند), wine, amber, sand, pink, blue. استیکرها: gloves, giraffe, pass, popcorn, calendar, seats
 const DATA = {
-  demo: true, // ابزار نمایش ته صفحه‌ی «کیف من». برای نسخه‌ی واقعی false کن.
+  demo: true, // انتخاب جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «کیف من». برای نسخه‌ی واقعی false کن.
+
+  menu: 'bottom', // جای منو: bottom (پایین صفحه) یا top (بالا، زیر لوگو)
 
   // رنگ برند. کل صفحه‌ها از همین سه تا رنگ می‌گیرن.
   theme: { main: '#D32A4C', deep: '#6B1230', soft: '#F4A3B5' },
@@ -9,7 +11,7 @@ const DATA = {
   quests: [
     {
       id: 'fight', type: 'video', color: 'main', art: 'gloves', tokens: 40, gems: 40, until: '2027-01-20',
-      title: 'وقت مبارزه‌ست!', kind: 'ویدیو و سؤال',
+      title: 'وقت مبارزه‌ست!',
       desc: 'تیزر رئالیتی‌شوی جدید رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/fight-time.mp4', poster: 'media/fight-time.jpg', seconds: 27 },
       quiz: [ // گزینه‌ی اول همیشه جواب درسته؛ موقع نمایش جابه‌جا می‌شن.
@@ -21,7 +23,7 @@ const DATA = {
     },
     {
       id: 'zarafeh', type: 'video', color: 'blue', art: 'giraffe', tokens: 40, gems: 40, until: '2027-01-20',
-      title: 'زرافه کیه؟', kind: 'ویدیو و سؤال',
+      title: 'زرافه کیه؟',
       desc: 'سریال معمایی جدید فیلم‌نت رو قبل از بقیه بشناس.',
       video: { src: 'media/zarafeh.mp4', poster: 'media/zarafeh.jpg', seconds: 28 },
       quiz: [

@@ -94,10 +94,30 @@ function nav(tab) {
   $$('button', n).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 
+// هر ثانیه، تایمر قرعه‌کشی‌های صفحه‌ی فعلی
+function tick() {
+  let over = false;
+  $$('[data-end]', cur.el).forEach((e) => {
+    if (+e.dataset.end <= Date.now()) { over = true; e.removeAttribute('data-end'); return; }
+    const p = leftOf(+e.dataset.end); e.classList.toggle('soon', !p[0]);
+    if (e.className.startsWith('tm-big')) cells(p).forEach(([t, u], i) => { const c = $$('.tm-c', e)[i], b = $('b', c); $('small', c).textContent = u; if (b.textContent !== t) { b.textContent = t; move(b, [{ transform: 'translateY(-45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } });
+    else { $('.tm-d span', e).textContent = fa(p[0]); $('.tm-t', e).innerHTML = clockText(p); }
+  });
+  if (!over) return;
+  if (cur.name === 'raffle') { back('/prizes'); toast('زمان این قرعه‌کشی تموم شد'); } else render();
+}
+const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); };
+
 const ACTS = {
   go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; if (p !== here()) go(p); },
   back: (p) => back(p), next: (p) => go(p, { replace: true }), home: () => back('/'),
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
+  menu: (at) => {
+    if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
+    $$('.mseg button', cur.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
+    move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
+  },
+  reset: () => { Store.reset(); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
   close: () => { emit('close'); if (window.parent === window) toast('این دکمه برمی‌گرده به خود فیلم‌نت'); },
   copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = 'کپی'; } }, 1800); },
 };
@@ -115,9 +135,9 @@ document.addEventListener('keydown', (e) => {
 const warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: x.image }));
 
 // شروع
-Store.load(); paint(Store.s.theme || DATA.theme);
+Store.load(); paint(Store.s.theme || DATA.theme); $('#app').dataset.menu = menuAt();
 $('#app').innerHTML = `<nav class="nav" aria-label="بخش‌ها"><i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i)}</span>${l}</button>`).join('')}</nav>`;
 try { stack = JSON.parse(sessionStorage.getItem('fn-stack')) || []; } catch { stack = []; }
 if (history.state?.idx != null && stack.length > history.state.idx) idx = history.state.idx;
 else { stack = [here()]; idx = 0; history.replaceState({ idx: 0 }, '', '#' + here()); }
-stack[idx] = here(); keep(); render(); emit('ready');
+stack[idx] = here(); keep(); render(); beat(); emit('ready');
