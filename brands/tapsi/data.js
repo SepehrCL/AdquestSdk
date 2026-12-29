@@ -5,7 +5,7 @@ BRANDS.tapsi = {
   name: 'تپسی', club: 'باشگاه تپسی', logo: 'art/logo.svg', logoOnMain: 'art/logo-white.svg', favicon: 'art/icon.svg',
   art: { strip: 'ticket', win: 'coin' }, artType: 'webp', artStyle: '3d', questIcon: 'route',
 
-  demo: true, // انتخاب برند و جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «کیف من». برای نسخه‌ی واقعی false کن.
+  demo: true, // انتخاب برند و جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «تاریخچه». برای نسخه‌ی واقعی false کن.
   menu: 'bottom', // جای منو: bottom (پایین صفحه) یا top (بالا، زیر لوگو)
 
   // رنگ برند: نارنجی روشن #F15623، سرمه‌ای تیره #172549، کهربایی #FFC247، فیروزه‌ای #18B7A6، طلایی شنی #DBD3A9
@@ -81,6 +81,16 @@ BRANDS.tapsi = {
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'TP-X7K2', share: 'با کد TP-X7K2 تو تپسی ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
+    {
+      id: 'club', type: 'survey', color: 'pink', art: 'scooter', tokens: 60, gems: 60, until: '2027-01-20',
+      title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
+      desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
+      questions: [
+        { q: 'کدوم بخش باشگاه رو بیشتر دوست داری؟', a: ['مأموریت‌ها', 'قرعه‌کشی', 'خرید با جم', 'ویدیوها'] },
+        { q: 'چند وقت یه بار سر می‌زنی؟', a: ['هر روز', 'چند بار در هفته', 'هفته‌ای یه بار', 'هر وقت یادم بیفته'] },
+        { q: 'دوست داری چی بیشتر بشه؟', a: ['جایزه', 'مأموریت', 'قرعه‌کشی', 'ویدیو'] },
+      ],
+    },
   ],
 
   // جایزه‌ها، قیمت‌ها و سقف تخفیف‌ها نمونه‌ان. توضیح گزینه‌ها توی راهنما هست.
@@ -100,13 +110,9 @@ BRANDS.tapsi = {
   codeDays: 30,
 
   startUser: {
-    tokens: 240, gems: 320, chances: { ride: [4096] }, dailyCount: 2, friends: 2, photo: true,
-    owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }],
+    tokens: 240, gems: 320, chances: { gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }, { id: 'ship', code: 'TS0-M8RE', active: false, daysAgo: 19 }],
     past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار اسمت درنیومد' }],
-    history: [
-      { title: 'هفت روز با تپسی', daysAgo: 1, tokens: 10, gems: 10 },
-      { title: 'خرید ۱ شانس قرعه‌کشی', daysAgo: 3, tokens: -100 },
-      { title: 'باشگاه رو بهتر کنیم', daysAgo: 4, tokens: 60, gems: 60 },
-    ],
+    done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

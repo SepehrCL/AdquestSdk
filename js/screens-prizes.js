@@ -1,4 +1,4 @@
-// جوایز (قرعه‌کشی با توکن، خرید با جم)، جوایز من و کیف
+// جوایز: قرعه‌کشی با توکن و خرید با جم
 const drawDay = (r) => faDate(r.drawAt), drawWeek = (r) => faDate(r.drawAt, { weekday: 'long' });
 const drawTime = (r) => new Date(r.drawAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Tehran' });
 const facts = (xs) => `<dl class="facts">${xs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
@@ -14,14 +14,14 @@ const DELIVERY = {
 };
 const deliveryOf = (o) => DELIVERY[prizeOf(o.id).delivery] || DELIVERY.code;
 
+const segText = (t) => `<p class="seg-d">${t}</p>`;
 const KINDS = {
-  token: { path: '/prizes', label: 'قرعه‌کشی', icon: tokenIcon, text: 'با توکن شانس بگیر. شانس بیشتر، احتمال برد بیشتر.' },
-  gem: { path: '/prizes/gem', label: 'خرید با جم', icon: gemIcon, text: 'قرعه‌کشی نداره؛ جمت برسه، همون لحظه مال توئه.' },
-  mine: { path: '/mine', label: 'جوایز من', icon: (n) => icon('gift', n) },
+  token: { path: '/prizes', label: 'قرعه‌کشی', icon: tokenIcon, body: () => segText('با توکن شانس بگیر. شانس بیشتر، احتمال برد بیشتر.') + prizeList('token') },
+  gem: { path: '/prizes/gem', label: 'خرید با جم', icon: gemIcon, body: () => segText('قرعه‌کشی نداره؛ جمت برسه، همون لحظه مال توئه.') + prizeList('gem') },
 };
 
 function raffleCard(r, i, big) {
-  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(big ? 20 : 18)}<b>${fa(r.price)}</b> هر شانس</span>`;
+  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(big ? 20 : 16)}<b>${fa(r.price)}</b> هر شانس</span>`;
   const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}${big ? ' شانس داری' : '<span class="sr"> شانس داری</span>'}</span>` : '';
   if (big) {
     return `<button type="button" class="rf rf-big" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="rf-pic">${pic(r)}${badge}</span>
@@ -33,53 +33,43 @@ function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   return `<button type="button" class="gx" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="price">${gemIcon(18)}<b>${fa(x.price)}</b></span>${miss > 0 ? `${meter(Store.s.gems / x.price)}<small>${fa(miss)} جم مونده</small>` : '<span class="go">بگیرش</span>'}</span></button>`;
 }
-function mineList() {
-  const s = Store.s, wins = DATA.raffles.filter((r) => Store.chancesOf(r).length);
-  const waiting = wins.length ? `<h2 class="h2">منتظر قرعه‌کشی</h2>${wins.map((r, i) => { const c = Store.chancesOf(r); return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i + 1}" ${isPast(r) ? 'disabled' : ''}>${pic(r)}<span class="rf-b"><b>${r.title}</b>${isPast(r) ? '<small>منتظر نتیجه</small>' : timer(r)}<small>${fa(c.length)} شانس: ${c.slice(-6).map(fa).join('، ')}${c.length > 6 ? ` و ${fa(c.length - 6)} تای دیگه` : ''}</small></span>${icon('left', 20)}</button>`; }).join('')}` : '';
-  const own = s.owned.length ? `<h2 class="h2">مال توئه</h2>${s.owned.map((o, i) => { const x = prizeOf(o.id), d = deliveryOf(o); return `<section class="own" style="--i:${i + 2}"><div class="own-h">${pic(x)}<div><b>${x.title}</b><small>${o.active ? 'فعال شده' : d.note(o)}</small></div></div>${codeBox(d.label, o.code)}${o.active || !d.action ? '' : btn('فعالش کن', 'activate:' + o.code)}</section>`; }).join('')}` : '';
-  const old = s.past.length ? `<h2 class="h2">قبلی‌ها</h2>${s.past.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
-  const none = !wins.length && !s.owned.length ? `<section class="none">${icon('gift', 56, 1.5)}<b>هنوز جایزه‌ای نداری</b><p>با یه شانس قرعه‌کشی شروع کن.</p>${btn('برو سراغ جوایز', 'kind:' + kindsNow()[0])}</section>` : '';
-  return none + waiting + own + old;
-}
 function prizeList(kind) {
   if (kind === 'gem') return `<div class="grid">${DATA.shop.map(gemCard).join('')}</div>`;
   const main = mainRaffle(), rest = DATA.raffles.filter((r) => r !== main).sort((a, b) => isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt));
   return (main ? raffleCard(main, 1, true) : '') + rest.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 
-const kindsNow = () => ['token', 'gem', 'mine'].filter((k) => (k === 'token' ? DATA.raffles.length : k === 'gem' ? DATA.shop.length : true));
-Screens.prizes = (sub) => {
-  const kinds = kindsNow(); let kind = kinds.includes(sub) ? sub : kinds[0];
-  const body = () => (kind === 'mine' ? mineList() : `<p class="seg-d">${KINDS[kind].text}</p>${prizeList(kind)}`);
-  const unused = () => Store.s.owned.some((o) => !o.active);
+// قالب صفحه‌هایی که بخش دارن (جوایز، تاریخچه). اگه فقط یه بخش بمونه، کلیدش هم نمیاد
+function segPage({ tab, title, kinds, start, after = '', act }) {
+  const ids = Object.keys(kinds); let kind = ids.includes(start) ? start : ids[0];
   return {
-    tab: 'prizes', title: 'جوایز',
-    html: `${header()}<main class="prizes"><h1 class="sr">جوایز</h1>
-      <div class="seg" role="tablist" aria-label="بخش‌های جوایز" style="--n:${kinds.length};--at:${kinds.indexOf(kind)}">${kinds.map((k) => `<button type="button" role="tab" id="seg-${k}" aria-controls="seg-panel" aria-selected="${k === kind}" data-kind="${k}">${KINDS[k].icon(18)}${KINDS[k].label}${k === 'mine' && unused() ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>
-      <div class="seg-panel" id="seg-panel" role="tabpanel">${body()}</div></main>`,
+    tab, title,
+    html: `${header()}<main class="prizes"><h1 class="sr">${title}</h1>
+      ${ids.length > 1 ? `<div class="seg" role="tablist" aria-label="بخش‌های ${title}" style="--n:${ids.length};--at:${ids.indexOf(kind)}">${ids.map((k) => `<button type="button" role="tab" id="seg-${k}" aria-controls="seg-panel" aria-selected="${k === kind}" data-kind="${k}">${kinds[k].icon(18)}${kinds[k].label}${kinds[k].dot?.() ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>` : ''}
+      <div class="seg-panel" id="seg-panel" ${ids.length > 1 ? 'role="tabpanel"' : ''}>${kinds[kind]?.body() || ''}</div>${after}</main>`,
     mount(root) {
-      const seg = $('.seg', root), panel = $('.seg-panel', root);
+      const seg = $('.seg', root), panel = $('.seg-panel', root); this.act = act?.(root) || {}; if (!seg) return;
       const pick = (k) => {
-        if (!kinds.includes(k) || k === kind) return;
-        const dir = Math.sign(kinds.indexOf(k) - kinds.indexOf(kind)); kind = k; setPath(KINDS[k].path); buzz(8);
-        seg.style.setProperty('--at', kinds.indexOf(k)); $$('[data-kind]', seg).forEach((b) => b.setAttribute('aria-selected', b.dataset.kind === k));
-        panel.innerHTML = body(); root.scrollTop = 0; move(panel, [{ transform: `translateX(${dir * -36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
+        if (!ids.includes(k) || k === kind) return;
+        const dir = Math.sign(ids.indexOf(k) - ids.indexOf(kind)); kind = k; setPath(kinds[k].path); buzz(8);
+        seg.style.setProperty('--at', ids.indexOf(k)); $$('[data-kind]', seg).forEach((b) => b.setAttribute('aria-selected', b.dataset.kind === k));
+        panel.innerHTML = kinds[k].body(); root.scrollTop = 0; move(panel, [{ transform: `translateX(${dir * -36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
       };
       seg.onclick = (e) => pick(e.target.closest('[data-kind]')?.dataset.kind);
-      seg.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key], k = d && kinds[kinds.indexOf(kind) + d]; if (k) { pick(k); $(`[data-kind=${k}]`, seg).focus(); } };
-      this.act = {
-        kind: pick,
-        activate: async (code) => { const card = $(`[data-act="copy:${code}"]`, root)?.closest('.own'); await activate(code); const sm = card && $('.own-h small', card); if (sm) sm.textContent = 'فعال شده'; if (!unused()) $('.dot', seg)?.classList.add('off'); },
-      };
+      seg.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key], k = d && ids[ids.indexOf(kind) + d]; if (k) { pick(k); $(`[data-kind=${k}]`, seg).focus(); } };
     },
   };
+}
+Screens.prizes = (sub) => {
+  const { token, gem } = KINDS;
+  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(DATA.shop.length ? { gem } : {}) }, start: sub || 'token' });
 };
-Screens.mine = () => Screens.prizes('mine');
 
 // قالب صفحه‌ی هر جایزه؛ فقط عکس، متن و رنگش عوض می‌شه
 const prizePage = ({ x, chip, body, foot, back: to }) => `<div class="pz"><div class="pz-pic">${pic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
   <main class="info pz-b"><h1 class="h1">${x.title}</h1><p class="desc">${x.desc || ''}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
 
+const numbers = (c) => c.slice(-3).map(fa).join('، ') + (c.length > 3 ? ` و ${fa(c.length - 3)} تای دیگه` : '');
 Screens.raffle = (id) => {
   const r = raffle(id); if (!r || isPast(r)) return null;
   const s = Store.s, have = Store.chancesOf(r).length, room = r.cap - have, P = r.price;
@@ -87,7 +77,7 @@ Screens.raffle = (id) => {
     title: r.title,
     html: prizePage({
       x: r, back: '/prizes', chip: tokenIcon(18) + fa(s.tokens),
-      body: timer(r, true) + facts([['قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['هر شانس', `${tokenIcon(17)}${fa(P)} توکن`], ['شانس‌های تو', `${fa(have)} از ${fa(r.cap)}`]]),
+      body: timer(r, true) + facts([['قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['هر شانس', `${tokenIcon(17)}${fa(P)} توکن`], ['شانس‌های تو', `${fa(have)} از ${fa(r.cap)}`], ...(have ? [['شماره‌ها', numbers(Store.chancesOf(r))]] : [])]),
       foot: `<div class="step"><div><b>چند تا شانس؟</b><small></small></div><div class="step-c"><button type="button" data-up aria-label="یکی بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یکی کمتر">${icon('minus', 22, 2.5)}</button></div></div><div class="buy"></div>`,
     }),
     mount(root) {
@@ -121,7 +111,7 @@ Screens.ticket = () => {
     title: 'شانس ثبت شد', full: true,
     html: `<div class="tk">${beam()}<div class="top">${round('x', 'بستن', 'back:/prizes')}</div><h1 class="shout sm">شانست ثبت شد!</h1>
       <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت شانس"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="stub-n"><span>شماره‌ی<br>شانس‌هات</span><b>${t.n.slice(0, 2).map(fa).join('<br>')}</b></div>${t.n.length > 2 ? `<small class="stub-m">و ${fa(t.n.length - 2)} شماره‌ی دیگه</small>` : ''}<div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
-      <footer class="foot"><p class="say2"><b>حالا ${fa(Store.chancesOf(r).length)} شانس داری.</b> روز قرعه‌کشی، نتیجه رو همین‌جا می‌گیم.</p>${btn('یه مأموریت دیگه', 'home')}${btn('شانس‌های من', 'next:/mine', 'text')}</footer></div>`,
+      <footer class="foot"><p class="say2"><b>حالا ${fa(Store.chancesOf(r).length)} شانس داری.</b> روز قرعه‌کشی، نتیجه رو همین‌جا می‌گیم.</p>${btn('یه مأموریت دیگه', 'home')}${btn('شانس‌های من', 'next:/history/prizes', 'text')}</footer></div>`,
     async mount(root) {
       const p = $('.paper', root);
       p.onpointermove = (e) => { if (calm.matches) return; const b = p.getBoundingClientRect(); p.style.setProperty('--rx', `${(0.5 - (e.clientY - b.top) / b.height) * 14}deg`); p.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 18}deg`); };
@@ -132,7 +122,7 @@ Screens.ticket = () => {
 };
 
 const ownedFoot = (o) => { const d = deliveryOf(o); return !d.action ? '' : o.active ? `<p class="note ok">${icon('check', 18, 3)} فعال شد</p>` : btn(d.action, 'activate:' + o.code); };
-const activate = async (code) => { if (!Store.activate(code)) return; const b = $(`[data-act="activate:${code}"]`); buzz(20); if (b) b.outerHTML = `<p class="note ok in">${icon('check', 18, 3)} فعال شد</p>`; toast('فعال شد، مبارکت باشه!'); };
+const activate = async (code) => { if (!Store.activate(code)) return; const b = $(`[data-act="activate:${code}"]`); buzz(20); if (b) b.outerHTML = `<p class="note ok in">${icon('check', 18, 3)} فعال شد</p>`; if (!$('.sheet-wrap')) toast('فعال شد، مبارکت باشه!'); };
 
 Screens.item = (id) => {
   const x = shopItem(id); if (!x) return null;
@@ -152,37 +142,9 @@ Screens.item = (id) => {
         await fly(b, $('.pz-pic'), gemIcon(28), 9); const v = $('.pz'); if (!v) return;
         confetti({ n: 90, y: 0.3 }); pop($('.pz-pic .pic'));
         $('.info', v).innerHTML = `<div class="in"><h1 class="h1" tabindex="-1">مال تو شد!</h1><p class="desc">${x.title}. ${deliveryOf(o).note(o)}.</p>${codeBox(deliveryOf(o).label, o.code)}</div>`;
-        $('.foot', v).innerHTML = ownedFoot(o) + btn('جوایز من', 'next:/mine', 'text'); $('.info .h1', v).focus({ preventScroll: true });
+        $('.foot', v).innerHTML = ownedFoot(o) + btn('جوایز من', 'next:/history/prizes', 'text'); $('.info .h1', v).focus({ preventScroll: true });
       },
     },
-  };
-};
-
-const PAINTS = [null, { main: '#2456E6', deep: '#14236B', soft: '#A9C1FF' }, { main: '#0B8A5F', deep: '#0B3F32', soft: '#A5E3C8' }, { main: '#FFC21A', deep: '#6A4300', soft: '#FFE7A3' }];
-Screens.wallet = () => {
-  const s = Store.s;
-  const card = (id, cls, ic, n, unit, text, link, to) => `<button type="button" class="w-card ${cls}" data-act="go:${to}" style="--i:${id}"><span class="w-n">${ic}<b>${fa(n)}</b>${unit}</span><span class="w-t">${text}</span><span class="w-l">${link}${icon('left', 16, 2.4)}</span></button>`;
-  // نزدیک‌ترین چیزی که با جم می‌تونه بگیره
-  const shop = [...DATA.shop].sort((a, b) => a.price - b.price), goal = shop.find((x) => x.price > s.gems) || shop[shop.length - 1], left = goal ? goal.price - s.gems : 0;
-  const kindOf = (h) => (h.tokens < 0 ? 'ticket' : h.gems < 0 ? 'gift' : questIcon());
-  const amount = (ic, n) => (n ? `<span>${ic}${plus(n)}</span>` : '');
-  const days = []; for (const h of s.history.slice(0, 14)) { const d = faDay(h.at); if (days[days.length - 1]?.d !== d) days.push({ d, xs: [] }); days[days.length - 1].xs.push(h); }
-  let i = 4;
-  return {
-    tab: 'wallet', title: 'کیف من',
-    act: {
-      demo: (a) => {
-        if (a === 'day') { s.daily.last = ''; Store.save(); toast('فردا شد! روز تازه باز شد'); }
-        if (a === 'rich') { s.tokens += 500; s.gems += 500; Store.log('هدیه‌ی نمایشی', 500, 500); Store.save(); render(); }
-        if (a === 'win') { Store.demoWin(); go('/won'); }
-        if (a === 'color') { const at = PAINTS.findIndex((b) => b?.main === s.theme?.main); s.theme = PAINTS[(at + 1) % PAINTS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : `برگشت به رنگ ${DATA.name}`); }
-      },
-    },
-    html: `${header(minePill())}<main class="wallet"><h1 class="h1">کیف من</h1>
-      <div class="w-two">${DATA.raffles.length ? card(1, 'w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش توی قرعه‌کشی‌ها شانس می‌گیری.', 'قرعه‌کشی‌ها', '/prizes') : ''}${DATA.shop.length ? card(2, 'w-gem', gemIcon(28), s.gems, 'جم', 'باهاش جایزه رو مستقیم می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>
-      ${goal ? `<button type="button" class="goal" data-act="go:/item/${goal.id}" style="--i:3">${pic(goal)}<span class="goal-b"><small>هدف بعدی</small><b>${goal.title}</b>${left > 0 ? `${meter(s.gems / goal.price)}<small>${fa(left)} جم دیگه مونده</small>` : '<small class="can">جمت می‌رسه، همین الان بگیرش</small>'}</span>${icon('left', 20)}</button>` : ''}
-      <h2 class="h2">تاریخچه</h2>${days.map((g) => `<section class="day"><h3>${g.d}</h3><ul class="hist">${g.xs.map((h) => `<li style="--i:${i++}"><span class="hi">${icon(kindOf(h), 20)}</span><b>${esc(h.title)}</b><span class="amt">${amount(tokenIcon(17), h.tokens)}${amount(gemIcon(17), h.gems)}</span></li>`).join('')}</ul></section>`).join('')}
-      ${demoBar()}${DATA.demo ? `<details class="demo"><summary>ابزار نمایش</summary><p>فقط برای امتحان کردن. توی نسخه‌ی واقعی خاموشش کن.</p><div>${btn('رنگ یه برند دیگه', 'demo:color', 'soft')}${btn('۵۰۰ توکن و جم بده', 'demo:rich', 'soft')}${btn('صفحه‌ی برنده شدن', 'demo:win', 'soft')}${btn('برو به فردا', 'demo:day', 'soft')}</div></details>` : ''}</main>`,
   };
 };
 

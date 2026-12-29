@@ -1,0 +1,77 @@
+/* تایپوگرافی. مقیاس متریال ۳ با اصلاح خط فارسی، و تنها جایی که اندازه‌ی نوشته تعیین می‌شه.
+   قاعده‌ها:
+   ۱) هر نوشته یکی از نقش‌های پایینه؛ اندازه‌ی دلخواه نداریم.
+   ۲) فارسی جزو خط‌های «بلند» متریاله: از title به پایین ۱ پیکسل درشت‌تر، و فاصله‌ی خط ۰٫۱ اندازه‌ی نوشته بیشتر.
+   ۳) فاصله‌ی خط‌ها روی شبکه‌ی ۴ پیکسلیه.
+   ۴) فاصله‌ی حروف همیشه صفره؛ حروف فارسی به هم می‌چسبن.
+   ۵) سه وزن: ۴۰۰ متن، ۵۰۰ برچسب و گزینه، ۷۰۰ عنوان و دکمه. فونت تیتر برند فقط از title-l به بالا. */
+:root {
+  --text: Vazir, Tahoma, sans-serif;
+  --display-l: 400 57px/72px var(--title);   /* متریال 57/64 */
+  --display-m: 400 45px/56px var(--title);   /* 45/52 */
+  --display-s: 400 36px/48px var(--title);   /* 36/44 */
+  --headline-l: 400 32px/44px var(--title);  /* 32/40 */
+  --headline-m: 400 28px/40px var(--title);  /* 28/36 */
+  --headline-s: 400 24px/36px var(--title);  /* 24/32 */
+  --title-l: 400 23px/32px var(--title);     /* 22/28 */
+  --title-m: 700 17px/28px var(--text);      /* 16/24 */
+  --title-s: 700 15px/24px var(--text);      /* 14/20 */
+  --body-l: 400 17px/28px var(--text);       /* 16/24 */
+  --body-m: 400 15px/24px var(--text);       /* 14/20 */
+  --body-s: 400 13px/20px var(--text);       /* 12/16 */
+  --label-l: 700 15px/24px var(--text);      /* 14/20 */
+  --label-m: 500 13px/20px var(--text);      /* 12/16 */
+}
+b, strong { font-weight: 700; }
+.h1, .h2, .shout, .lead { text-wrap: balance; } .desc, .say, .note, .panel p, .w-t { text-wrap: pretty; }   /* کلمه‌ی تنها توی خط آخر نمونه */
+
+/* جشن */
+.shout { font: var(--display-l); }
+.shout.sm { font: var(--display-s); }
+
+/* تیترها، با فونت برند */
+.h1, .step output { font: var(--headline-l); }
+.sheet .h1, .w-n b, .stub-n b { font: var(--headline-m); }
+.head .h1, .qz .h1, .rf-big .rf-b > b, .stub-t b { font: var(--headline-s); }
+.h2, .lead, .tiles button, .film li, .player-t b, .none b, .tm-c b { font: var(--title-l); }
+
+/* عنوان کارت و دکمه‌ی اصلی */
+.btn, .row-t b, .rf-b > b, .price b, .step b, .panel-h, .got > span, .big-win .note.ok { font: var(--title-m); }
+.gx-b > b, .cnt, .strip b, .old b, .pays b { font: var(--title-s); }
+
+/* متن */
+.say2, .opts button, .field input, .field select { font: var(--body-l); }
+.desc, .say, .note, .panel p, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo { font: var(--body-m); }
+small, .w-t, .stub-n { font: var(--body-s); }
+.opts button, .steps b, .line { font-weight: 500; }
+.say b, .step small.warn { font-weight: 700; }
+
+/* برچسب و دکمه‌ی کوچیک */
+.btn.text, .demo .btn, .demo summary, .go, .hero-go, .hero-p, .copy, .link, .balance b, .seg button, .mseg button, .reset, .row-p, .kind, .n, .bar-l, .left, .opts em, .note.ok, .note.warn, .err, .toast, .have, .w-l, .facts dd, .tm-t, .won-n, .genres button, [data-menu=top] .nav button { font: var(--label-l); }
+.chip, .nav button, .row-n { font: var(--label-m); }
+.rf > .have { font: var(--label-m); font-weight: 700; }
+.genres button, [data-menu=top] .nav button { font-weight: 500; }
+.nav [aria-current], [data-menu=top] .nav [aria-current] { font-weight: 700; }
+
+/* کد جایزه لاتینه */
+.code b { font: 700 17px/28px "Segoe UI", Roboto, "Helvetica Neue", sans-serif; letter-spacing: .02em; }
+
+/* توی هر کارت فقط عنوان پررنگه؛ زمان و قیمت خط‌های پشتیبانن: یه اندازه، یه رنگ، بدون رقابت با عنوان */
+:is(.rf:not(.rf-big), .row) :is(.tm, .price) { font: var(--body-s); }
+:is(.rf:not(.rf-big), .row) :is(.tm-t, .price b) { font: inherit; font-weight: 500; color: inherit; }
+.rf-f .price b { font: var(--title-s); } .gx .price b { font: var(--body-m); font-weight: 500; }
+
+/* نوشته‌ای که جای عکس جایزه یا توی شمارش میاد، تصویره نه متن؛ با قاب خودش بزرگ و کوچیک می‌شه */
+.pic { font-size: 24px; } .pic > b { font: 400 1em/1.2 var(--title); } .tile .big { font: var(--title-l); }
+.rf-pic .pic { font-size: 69px; } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
+.pic > b, .row .pic > b, .old .pic > b { font: 400 1em/1.2 var(--title); }
+.disc b { font: 400 min(107px, 15.6cqh)/1 var(--title); }
+
+/* گوشی کوچیک: به جای اندازه‌ی دلخواه، یه پله پایین‌تر */
+@container app (max-width: 359px) {
+  .hero-b .h1 { font: var(--headline-m); }
+  .w-n b { font: var(--title-l); } .w-n { font: var(--body-s); }
+  .seg button, .strip b, [data-menu=top] .nav button { font: var(--label-m); font-weight: 700; }
+}
+@container app (max-height: 760px) { .tk > .shout { font: var(--headline-l); } .say2 { font: var(--body-m); } }
+@container app (max-height: 660px) { .shout { font: var(--display-m); } .tk > .shout { font: var(--headline-m); } .got > span { font: var(--label-l); } }

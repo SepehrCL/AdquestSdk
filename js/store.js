@@ -9,19 +9,19 @@ const Store = {
     const u = JSON.parse(JSON.stringify(DATA.startUser));
     return {
       tokens: u.tokens, gems: u.gems, chances: u.chances, owned: u.owned.map(({ daysAgo, ...o }) => ({ ...o, at: Date.now() - daysAgo * DAY })), past: u.past,
-      history: u.history.map(({ daysAgo, ...h }) => ({ ...h, at: Date.now() - daysAgo * DAY })),
-      done: {}, watched: {}, survey: {}, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
+      done: Object.fromEntries(Object.entries(u.done || {}).map(([k, daysAgo]) => [k, Date.now() - daysAgo * DAY])), watched: {}, survey: u.survey || {}, v: 3, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
       friends: u.friends, muted: false, last: null, won: false, seenIntro: false,
     };
   },
   load() {
     try { this.s = JSON.parse(localStorage.getItem(keyOf())); } catch { this.s = null; }
-    this.s = { ...this.fresh(), ...(this.s || {}) };
+    const f = this.fresh(), old = this.s || {};
+    this.s = { ...f, ...old, ...(old.v >= 3 ? {} : { done: { ...f.done, ...old.done }, survey: { ...f.survey, ...old.survey }, ...(DATA.demo ? { chances: { ...f.chances, ...old.chances }, owned: [...(old.owned || []), ...f.owned.filter((o) => !old.owned?.some((x) => x.code === o.code))] } : {}), v: 3 }) }; // حساب‌های قبل از صفحه‌ی تاریخچه
+    delete this.s.history;
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
   reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
-  log(title, tokens = 0, gems = 0) { this.s.history.unshift({ title, tokens, gems, at: Date.now() }); this.s.history.length = Math.min(this.s.history.length, 30); },
 
   // جایزه‌ی یه مأموریت
   reward(q, { finish = true } = {}) {
@@ -29,7 +29,7 @@ const Store = {
     this.s.last = { id: q.id, tokens: q.tokens, gems: q.gems, from: this.s.tokens };
     this.s.tokens += q.tokens; this.s.gems += q.gems;
     if (finish) this.s.done[q.id] = Date.now();
-    this.log(q.title, q.tokens, q.gems); this.save();
+    this.save();
     emit('reward', { quest: q.id, tokens: q.tokens, gems: q.gems });
     return true;
   },
@@ -50,7 +50,7 @@ const Store = {
     while (got.length < n) { const x = 1000 + Math.floor(Math.random() * 9000); if (!used.has(x)) { used.add(x); got.push(x); } }
     got.sort((a, b) => a - b);
     this.s.tokens -= n * r.price; this.s.chances[r.id] = [...this.chancesOf(r), ...got]; this.s.ticket = { id: r.id, n: got };
-    this.log(`${fa(n)} شانس ${r.title}`, -n * r.price); this.save();
+    this.save();
     emit('chance', { raffle: r.id, count: n });
     return got;
   },
@@ -59,14 +59,14 @@ const Store = {
     if (this.s.gems < item.price) return null;
     const o = { id: item.id, code: this.code(item.prefix), active: false, at: Date.now() };
     this.s.gems -= item.price; this.s.owned.unshift(o);
-    this.log('خرید ' + item.title, 0, -item.price); this.save();
+    this.save();
     emit('purchase', { item: item.id });
     return o;
   },
   activate(code) { const o = this.s.owned.find((x) => x.code === code); if (!o || o.active) return false; o.active = true; this.save(); emit('activate', { item: o.id, code }); return true; },
   // فقط برای نمایش: برنده رو در حالت واقعی سرور مشخص می‌کنه
   demoWin() {
-    const r = DATA.raffles.find((x) => this.chancesOf(x).length) || mainRaffle();
+    const mine = DATA.raffles.filter((x) => this.chancesOf(x).length), r = mine.find((x) => x.delivery === 'code') || mine[0] || mainRaffle();
     const o = { id: r.id, code: this.code(r.prefix || 'WIN'), active: false, at: Date.now() };
     this.s.owned.unshift(o); delete this.s.chances[r.id]; this.s.won = o.code; this.save();
     return o;

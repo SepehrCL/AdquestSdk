@@ -1,10 +1,10 @@
 // مسیرها، جابه‌جایی بین صفحه‌ها و کلیک‌ها
 const ROUTES = [
-  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/ticket$/, 'ticket'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/mine$/, 'mine'], [/^\/wallet$/, 'wallet'], [/^\/won$/, 'won'],
+  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/ticket$/, 'ticket'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(prizes))?$/, 'history'], [/^\/won$/, 'won'],
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
-const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['wallet', '/wallet', 'کیف من', 'wallet']];
-const DEPTH = { home: 0, prizes: 0, wallet: 0, mine: 1, quest: 1, raffle: 1, item: 1 };
+const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['history', '/history', 'تاریخچه', 'history']];
+const DEPTH = { home: 0, prizes: 0, history: 0, quest: 1, raffle: 1, item: 1 };
 
 let idx = 0, stack = [], cur = null, shown = null, origin = null;
 const scrolls = {};
@@ -94,6 +94,12 @@ function nav(tab) {
   const n = $('.nav'); n.classList.toggle('off', !tab); n.inert = !tab; if (!tab) return;
   const i = TABS.findIndex((t) => t[0] === tab); n.style.setProperty('--at', i);
   $$('button', n).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  newDot();
+}
+// نقطه‌ی کنار «تاریخچه»: جایزه‌ای داری که هنوز ازش استفاده نکردی
+function newDot() {
+  const b = $('.nav button:last-of-type'), on = unusedPrize(); b.classList.toggle('has-new', on); if (on) b.setAttribute('aria-label', 'تاریخچه، یه جایزه‌ی استفاده‌نشده داری'); else b.removeAttribute('aria-label');
+  $('.seg .dot', cur?.el)?.classList.toggle('off', !on);
 }
 
 // هر ثانیه، تایمر قرعه‌کشی‌های صفحه‌ی فعلی
@@ -112,13 +118,15 @@ const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); 
 
 const ACTS = {
   go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; if (p !== here()) go(p); },
-  back: (p) => back(p), next: (p) => go(p, { replace: true }), home: () => back('/'),
+  // بستن یه صفحه، برمی‌گرده به همون بخشی که ازش باز شده
+  back: (p) => { const from = stack[idx - 1]; back(['quest', 'raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'),
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
     $$('[data-act^="menu:"]', cur.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
+  purse: () => purse(),
   brand: (id) => swapBrand(id),
   reset: () => { Store.reset(); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
   close: () => { emit('close'); if (window.parent === window) toast(`این دکمه برمی‌گرده به خود ${DATA.name}`); },

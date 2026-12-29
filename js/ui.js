@@ -9,7 +9,7 @@ const PATHS = {
   route: 'M6.5 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M17.5 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M9 17.5h6a3.25 3.25 0 0 0 0-6.5H9a2.25 2.25 0 0 1 0-4.5h6',
   clap: 'M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10l-.8-3.2L18.6 3l.9 3.2zM8 6l2.4 2.6M13 4.6l2.4 2.6',
   gift: 'M4 11h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5C6 7 9 7 12 7c3 0 6 0 6-1.5C18 3 14 3 12 7',
-  wallet: 'M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H5a1 1 0 0 1-1-1M16 13.5h.01',
+  history: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5M12 8v4.3l3 1.7',
   ticket: 'M4 6.5h16v3.6a2 2 0 0 0 0 3.8v3.6H4v-3.6a2 2 0 0 0 0-3.8zM14.5 7v2M14.5 11v2M14.5 15v2',
   ask: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 3.5V17H6a2 2 0 0 1-2-2zM10 8.7a2 2 0 1 1 3 1.7c-.7.4-1 .7-1 1.3M12 14.1h.01',
   copy: 'M9 9h10v11H9zM5 15V4h10', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 13v6h14v-6',
@@ -34,7 +34,7 @@ const beam = (cls = '') => `<i class="beam ${cls}" aria-hidden="true"></i>`;
 
 const round = (name, label, act, cls = '') => `<button type="button" class="round ${cls}" data-act="${act}" aria-label="${label}">${icon(name)}</button>`;
 const btn = (label, act, cls = 'primary', attrs = '') => `<button type="button" class="btn ${cls}" data-act="${act}" ${attrs}>${label}</button>`;
-const balance = () => `<button type="button" class="balance" data-act="go:/wallet" aria-label="کیف من: ${fa(Store.s.tokens)} توکن و ${fa(Store.s.gems)} جم"><span id="b-tok">${tokenIcon(20)}<b>${fa(Store.s.tokens)}</b></span><span id="b-gem">${gemIcon(20)}<b>${fa(Store.s.gems)}</b></span></button>`;
+const balance = () => `<button type="button" class="balance" data-act="purse" aria-label="${fa(Store.s.tokens)} توکن و ${fa(Store.s.gems)} جم داری"><span id="b-tok">${tokenIcon(20)}<b>${fa(Store.s.tokens)}</b></span><span id="b-gem">${gemIcon(20)}<b>${fa(Store.s.gems)}</b></span></button>`;
 const menuAt = () => ((DATA.demo && Store.s.menu) || DATA.menu) === 'top' ? 'top' : 'bottom';
 const menuIcon = (at) => `<svg class="i" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 ${at === 'top' ? 7 : 17}h6" stroke-width="3" stroke-linecap="round"/></svg>`;
 // فقط برای نسخه‌ی نمایشی: عوض کردن برند، انتخاب جای منو، و برگردوندن توکن، جم، شانس‌ها و مأموریت‌ها به حالت شروع
@@ -49,10 +49,9 @@ const clockText = (p) => [...(p[0] ? p.slice(1, 3) : p.slice(1)).map(two).join('
 const timer = (r, big) => {
   const end = +new Date(r.drawAt), p = leftOf(end), soon = p[0] ? '' : ' soon';
   return big ? `<span class="tm-big${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${cells(p).map(([n, u]) => `<span class="tm-c" aria-hidden="true"><b>${n}</b><small>${u}</small></span>`).join('')}</span>`
-    : `<span class="tm${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${icon('clock', 15)}<span class="tm-d" aria-hidden="true"><span>${fa(p[0])}</span> روز و</span><span class="tm-t" dir="ltr" aria-hidden="true">${clockText(p)}</span></span>`;
+    : `<span class="tm${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${icon('clock', 16)}<span class="tm-d" aria-hidden="true"><span>${fa(p[0])}</span> روز و</span><span class="tm-t" dir="ltr" aria-hidden="true">${clockText(p)}</span></span>`;
 };
-const minePill = () => { const n = Store.s.owned.length; return `<button type="button" class="minepill" data-act="go:/mine">${icon('gift', 20)}<b>جوایز من</b>${n ? `<span>${fa(n)}</span>` : ''}</button>`; };
-const header = (side = balance()) => `<header class="head">${round('right', `برگشت به ${DATA.name}`, 'close')}<img class="logo" src="${asset(DATA.logo)}" alt="${DATA.name}"><i class="grow"></i>${side}</header>`;
+const header = () => `<header class="head">${round('right', `برگشت به ${DATA.name}`, 'close')}<img class="logo" src="${asset(DATA.logo)}" alt="${DATA.name}"><i class="grow"></i>${balance()}</header>`;
 const codeBox = (label, code) => `<div class="code"><span><small>${label}</small><b dir="ltr">${esc(code)}</b></span><button type="button" class="copy" data-act="copy:${esc(code)}">${icon('copy', 18)}<span>کپی</span></button></div>`;
 // قاب جایزه: عکس، گیف یا ویدیو؛ اگه نبود متن کوتاه؛ اگه اونم نبود آیکون هدیه
 function pic(x) {

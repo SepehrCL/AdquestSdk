@@ -1,13 +1,14 @@
 // صفحه‌ی مأموریت‌ها و مسیر انجام هر مأموریت
 const Screens = {};
-const rewardChips = (q) => `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(q.tokens)} توکن</b><small>برای قرعه‌کشی</small></span></div><div>${gemIcon(28)}<span><b>${plus(q.gems)} جم</b><small>برای خرید جایزه</small></span></div></div>`;
+const gain = (q, k) => q[k] * (q.type === 'daily' && Store.s.done[q.id] ? 7 : 1); // هفت روز که کامل شد، جمع هر هفت روز
+const rewardChips = (q) => { const got = Store.s.done[q.id]; return `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(gain(q, 'tokens'))} توکن</b><small>${got ? 'گرفتی' : 'برای قرعه‌کشی'}</small></span></div><div>${gemIcon(28)}<span><b>${plus(gain(q, 'gems'))} جم</b><small>${got ? 'گرفتی' : 'برای خرید جایزه'}</small></span></div></div>`; };
 const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'];
 const profileSteps = () => [['photo', 'عکس پروفایل'], ['name', 'اسم و سال تولد'], ['genres', DATA.quests.find((q) => q.type === 'profile')?.pick.label]];
 const profileDone = () => profileSteps().filter(([k]) => Store.s.profile[k]).length;
 
 function questMeta(q) {
   const s = Store.s;
-  if (s.done[q.id]) return 'انجام شد';
+  if (s.done[q.id]) return tags([['check', `${faDay(s.done[q.id])} انجام شد`]]);
   if (q.type === 'video') return s.watched[q.id] ? 'ویدیو رو دیدی، سؤال‌ها مونده' : tags([['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]]);
   if (q.type === 'profile') return `${fa(profileDone())} از ۳ قدم انجام شده`;
   if (q.type === 'survey') { const n = (s.survey[q.id]?.a || []).filter((x) => x >= 0).length; return n ? `${fa(n)} از ${fa(q.questions.length)} سؤال جواب دادی` : `نظرسنجی، ${fa(q.questions.length)} سؤال`; }
@@ -15,24 +16,25 @@ function questMeta(q) {
   return 'برای هر دوست تازه';
 }
 
+// یه ردیف مأموریت؛ توی خونه و تاریخچه یه‌جوره. فقط «روزانه»‌ای که امروز ثبت شده کم‌رنگ می‌شه
+function questRow(q, i) {
+  const ok = !Store.isOpen(q) && !Store.s.done[q.id];
+  return `<button type="button" class="row ${ok ? 'is-done' : ''}" data-act="go:/q/${q.id}" data-quest="${q.id}" style="--i:${i}"><span class="tile c-${q.color}">${sticker(q.art)}</span><span class="row-t"><b>${q.title}</b><small>${questMeta(q)}</small></span>${ok ? `<span class="tick" aria-hidden="true">${icon('check', 18, 3)}</span>` : `<span class="row-p" aria-label="${fa(gain(q, 'tokens'))} توکن و ${fa(gain(q, 'gems'))} جم"><span>${tokenIcon(17)}${plus(gain(q, 'tokens'))}</span><span>${gemIcon(17)}${plus(gain(q, 'gems'))}</span></span>`}</button>`;
+}
+
 Screens.home = () => {
-  const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q));
+  const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]); // تموم‌شده‌ها توی تاریخچه‌ان
   const hero = open.find((q) => q.type === 'video') || open[0];
   const list = [...open.filter((q) => q !== hero), ...rest];
   const big = mainRaffle(), n = Store.maxChances(big), short = big ? big.price - (s.tokens % big.price) : 0;
-  const row = (q, i) => {
-    const ok = !Store.isOpen(q);
-    return `<button type="button" class="row ${ok ? 'is-done' : ''}" data-act="go:/q/${q.id}" data-quest="${q.id}" style="--i:${i + 3}"><span class="tile c-${q.color}">${sticker(q.art)}</span><span class="row-t"><b>${q.title}</b><small>${questMeta(q)}</small></span>${ok ? `<span class="tick" aria-hidden="true">${icon('check', 18, 3)}</span>` : `<span class="row-p" aria-label="${fa(q.tokens)} توکن و ${fa(q.gems)} جم"><span>${tokenIcon(17)}${plus(q.tokens)}</span><span>${gemIcon(17)}${plus(q.gems)}</span></span>`}</button>`;
-  };
   return {
     tab: 'home', title: 'مأموریت‌ها',
     html: `${header()}<main class="home">
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : hero.type === 'video' ? 'ببینش' : 'شروع کن'}</span></span></span></button>`
-        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو رفتی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
+        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو رفتی!</h1><span class="hero-m">قبلی‌ها توی تاریخچه‌ان. مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
       ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
-      <h2 class="h2" style="--i:2">مأموریت‌های دیگه</h2>
-      <div class="rows">${list.map(row).join('')}</div></main>`,
+      ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌های دیگه</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}</main>`,
   };
 };
 
@@ -44,7 +46,8 @@ function detail({ color, stage, chip, kind, title, desc, body, foot, back = '/' 
     <div class="top">${round('x', 'بستن', 'back:' + back, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
     <main class="info">${kind ? `<p class="kind">${kind}</p>` : ''}<h1 class="h1">${title}</h1><p class="desc">${desc}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
 }
-const doneFoot = () => `<p class="note ok">${icon('check', 18, 3)} این رو انجام دادی</p>${btn('مأموریت‌های دیگه', 'back:/', 'soft')}`;
+// مأموریت تموم‌شده از تاریخچه باز می‌شه: جواب‌ها و ویدیوش هنوز همون‌جاست
+const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'دوباره ببینمش', `go:/q/${q.id}/play`) : '') + btn('مأموریت‌های دیگه', 'home', q.type === 'video' ? 'text' : 'soft');
 
 Screens.quest = (id) => {
   const q = quest(id); if (!q) return null;
@@ -52,12 +55,12 @@ Screens.quest = (id) => {
   let body = '', foot = '', kind = q.kind, extra = {};
   if (q.type === 'video') {
     const w = s.watched[id]; kind = done ? '' : questMeta(q);
-    body = steps([[w || done, 'ویدیو رو تا آخر ببین'], [done, 'به سؤال‌هاش جواب بده']]);
+    body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[w, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
     foot = w ? btn('بریم سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('دوباره ببینمش', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
   }
   if (q.type === 'survey') {
     const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length;
-    body = steps([[done, `به ${fa(q.questions.length)} سؤال جواب بده`, 'جواب درست و غلط نداره'], [done, 'جایزه‌ت رو بگیر', 'همون لحظه میاد تو کیفت']]);
+    body = done ? steps(q.questions.map((x, i) => [1, x.q, x.a[s.survey[id]?.a[i]]])) : steps([[0, `به ${fa(q.questions.length)} سؤال جواب بده`, 'جواب درست و غلط نداره'], [0, 'جایزه‌ت رو بگیر', 'همون لحظه می‌گیریش']]);
     foot = btn(n ? 'ادامه‌ی نظرسنجی' : 'شروع نظرسنجی', `go:/q/${id}/survey`);
   }
   if (q.type === 'profile') {
@@ -72,7 +75,7 @@ Screens.quest = (id) => {
     const c = s.daily.count, ready = Store.dailyReady(), t = c + (ready ? 1 : 0);
     kind = ready ? `هر روز، امروز روز ${ORD[t]}ه` : 'هر روز، امروز ثبت شد';
     body = `<div class="film"><i class="holes"></i><ol aria-label="هفت روز">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<li class="${d <= c ? 'on' : d === t ? 'now' : ''}" data-d="${d}">${d <= c ? icon('check', 20, 3) : fa(d)}</li>`).join('')}</ol><i class="holes"></i></div>`;
-    foot = ready ? btn(`روز ${ORD[t]} رو ثبت کن`, 'checkin') : `<p class="note">روز ${ORD[Math.min(7, c + 1)]} از فردا صبح باز می‌شه</p>${btn('مأموریت‌های دیگه', 'back:/', 'soft')}`;
+    foot = ready ? btn(`روز ${ORD[t]} رو ثبت کن`, 'checkin') : `<p class="note">روز ${ORD[Math.min(7, c + 1)]} از فردا صبح باز می‌شه</p>${btn('مأموریت‌های دیگه', 'home', 'soft')}`;
     extra.act = { checkin: () => checkIn(q) };
   }
   if (q.type === 'invite') {
@@ -80,8 +83,8 @@ Screens.quest = (id) => {
     foot = btn(icon('share', 20) + 'برای دوستت بفرست', 'share');
     extra.act = { share: () => shareInvite(q) };
   }
-  if (done) foot = doneFoot();
-  return { title: q.title, quest: id, ...extra, html: detail({ color: q.color, stage: sticker(q.art), chip: icon('clock', 16) + timeLeft(q.until), kind, title: q.title, desc: q.desc, body: rewardChips(q) + body, foot }) };
+  if (done) { foot = doneFoot(q); kind = `${faDay(done)} انجامش دادی`; }
+  return { title: q.title, quest: id, ...extra, html: detail({ back: done ? '/history' : '/', color: q.color, stage: sticker(q.art), chip: done ? icon('check', 16, 3) + 'انجام شد' : icon('clock', 16) + timeLeft(q.until), kind, title: q.title, desc: q.desc, body: rewardChips(q) + body, foot }) };
 };
 
 async function checkIn(q) {
@@ -138,11 +141,12 @@ function profileSheet(q, step) {
 // پخش ویدیو: جلو زدن نداره، چون سؤال‌ها از خود ویدیوئه
 Screens.play = (id) => {
   const q = quest(id); if (q?.type !== 'video') return null;
+  const done = Store.s.done[id]; // دوباره دیدن: دیگه سؤالی بعدش نیست
   return {
     title: 'پخش ' + q.title, full: true,
     html: `<div class="player"><video playsinline preload="auto" poster="${asset(q.video.poster)}" src="${asset(q.video.src)}"></video><button type="button" class="hit" aria-label="توقف یا پخش"><span class="bigplay" hidden>${icon('play', 40)}</span><span class="spin" hidden></span></button>
-      <div class="bar">${round('x', 'بستن', `back:/q/${id}`, 'dark')}<span class="segs">${['v', ...q.quiz].map(() => '<i><b></b></i>').join('')}</span><span class="bar-l">ویدیو</span></div>
-      <div class="player-b"><div class="player-t"><div><b>با دقت ببین</b>${tags([['ask', `${fa(q.quiz.length)} سؤال داره`]])}</div><button type="button" class="round dark" data-mute aria-label="صدا"></button></div><div class="left" role="timer"><i></i><span></span></div></div></div>`,
+      <div class="bar">${round('x', 'بستن', `back:/q/${id}`, 'dark')}<span class="segs">${['v', ...(done ? [] : q.quiz)].map(() => '<i><b></b></i>').join('')}</span><span class="bar-l">ویدیو</span></div>
+      <div class="player-b"><div class="player-t"><div><b>${done ? q.title : 'با دقت ببین'}</b>${done ? '' : tags([['ask', `${fa(q.quiz.length)} سؤال داره`]])}</div><button type="button" class="round dark" data-mute aria-label="صدا"></button></div><div class="left" role="timer"><i></i><span></span></div></div></div>`,
     mount(root) {
       const v = $('video', root), P = $('.player', root), big = $('.bigplay', root), spin = $('.spin', root), seg = $('.segs b', root), fill = $('.left i', root), txt = $('.left span', root), mb = $('[data-mute]', root);
       let max = 0, raf, off = false; const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
@@ -160,7 +164,7 @@ Screens.play = (id) => {
       v.addEventListener('seeking', () => { if (v.currentTime > max + 0.6) v.currentTime = max; });
       v.addEventListener('play', () => { big.hidden = true; }); v.addEventListener('pause', () => { if (!v.ended) big.hidden = false; });
       v.addEventListener('waiting', () => { spin.hidden = false; }); v.addEventListener('playing', () => { spin.hidden = true; });
-      v.addEventListener('ended', () => { Store.s.watched[id] = Date.now(); Store.save(); emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
+      v.addEventListener('ended', () => { if (done) { back(`/q/${id}`); return; } Store.s.watched[id] = Date.now(); Store.save(); emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
       v.addEventListener('error', () => { if (off) return; spin.hidden = true; sheet(`<h2 class="h1">ویدیو باز نشد</h2><p>اینترنتت رو چک کن و دوباره بزن.</p><button type="button" class="btn primary" data-sheet="again">${icon('again', 20)}دوباره</button>`, { label: 'خطای پخش', onAct: () => { closeSheet(); v.load(); play(); } }); });
       $('.hit', root).onclick = () => (v.paused ? play() : v.pause());
       mb.onclick = () => { Store.s.muted = !Store.s.muted; Store.save(); mute(); };

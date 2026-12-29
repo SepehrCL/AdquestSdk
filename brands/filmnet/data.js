@@ -5,7 +5,7 @@ BRANDS.filmnet = {
   name: 'فیلم‌نت', club: 'باشگاه فیلم‌نت', logo: 'art/logo.svg', favicon: 'art/popcorn.png',
   art: { strip: 'tickets', win: 'coin' }, // استیکر نوار قرعه‌کشی و صفحه‌ی آفرین
 
-  demo: true, // انتخاب جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «کیف من». برای نسخه‌ی واقعی false کن.
+  demo: true, // انتخاب جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «تاریخچه». برای نسخه‌ی واقعی false کن.
 
   menu: 'bottom', // جای منو: bottom (پایین صفحه) یا top (بالا، زیر لوگو)
 
@@ -64,6 +64,16 @@ BRANDS.filmnet = {
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'FN-X7K2', share: 'با کد FN-X7K2 تو فیلم‌نت ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
+    {
+      id: 'club', type: 'survey', color: 'main', art: 'tickets', tokens: 60, gems: 60, until: '2027-01-20',
+      title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
+      desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
+      questions: [
+        { q: 'کدوم بخش باشگاه رو بیشتر دوست داری؟', a: ['مأموریت‌ها', 'قرعه‌کشی', 'خرید با جم', 'ویدیوها'] },
+        { q: 'چند وقت یه بار سر می‌زنی؟', a: ['هر روز', 'چند بار در هفته', 'هفته‌ای یه بار', 'هر وقت یادم بیفته'] },
+        { q: 'دوست داری چی بیشتر بشه؟', a: ['جایزه', 'مأموریت', 'قرعه‌کشی', 'ویدیو'] },
+      ],
+    },
   ],
 
   // جایزه‌ها. هر جایزه یکی از این دو تا رو داره:
@@ -90,13 +100,9 @@ BRANDS.filmnet = {
 
   // کاربر نمونه برای شروع
   startUser: {
-    tokens: 240, gems: 320, chances: { year: [4096] }, dailyCount: 2, friends: 2, photo: true,
-    owned: [{ id: 'week', code: 'FN7-9K3T', active: false, daysAgo: 6 }],
+    tokens: 240, gems: 320, chances: { console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    owned: [{ id: 'week', code: 'FN7-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }, { id: 'gift', code: 'GC-M8RE', active: false, daysAgo: 19 }],
     past: [{ title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', note: 'قرعه‌کشی ۳۰ آذر، این بار اسمت درنیومد' }],
-    history: [
-      { title: 'هفت روز با فیلم‌نت', daysAgo: 1, tokens: 10, gems: 10 },
-      { title: 'خرید ۱ شانس قرعه‌کشی', daysAgo: 3, tokens: -100 },
-      { title: 'باشگاه رو بهتر کنیم', daysAgo: 4, tokens: 60, gems: 60 },
-    ],
+    done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };
