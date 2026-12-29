@@ -67,7 +67,7 @@ function raffleTile(r, i) {
   const have = Store.chancesOf(r).length, badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '', side = peopleTag(r), to = `/raffle/${r.id}`;
   if (isLive(r)) return tile(r, i, to, { badge, side, price: liveTag, cta: cta('تماشا کن') });
   if (isPast(r)) return tile(r, i, to, { badge, side, price: '<small>تمام شده</small>', cta: cta('دیدن نتیجه', true) });
-  return tile(r, i, to, { badge, side, price: `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span></span>`, cta: cta('خرید بلیت') });
+  return tile(r, i, to, { badge, side, price: `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`, cta: cta('خرید بلیت') });
 }
 function gemTile(x, i) {
   const miss = x.price - Store.s.gems, price = `<span class="price">${gemIcon(20)}<b>${fa(x.price)}</b><span class="sr"> جم</span></span>`, to = `/item/${x.id}`;
