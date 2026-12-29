@@ -42,7 +42,7 @@ const beam = (cls = '') => `<i class="beam ${cls}" aria-hidden="true"></i>`;
 
 const round = (name, label, act, cls = '') => `<button type="button" class="round ${cls}" data-act="${act}" aria-label="${label}">${icon(name)}</button>`;
 const btn = (label, act, cls = 'primary', attrs = '') => `<button type="button" class="btn ${cls}" data-act="${act}" ${attrs}>${label}</button>`;
-const balance = () => `<button type="button" class="balance" data-act="purse" aria-label="${fa(Store.s.tokens)} توکن و ${fa(Store.s.gems)} جم داری"><span id="b-tok">${tokenIcon(20)}<b>${fa(Store.s.tokens)}</b></span><span id="b-gem">${gemIcon(20)}<b>${fa(Store.s.gems)}</b></span></button>`;
+const balance = () => `<button type="button" class="balance" data-act="purse" aria-label="${fa(Store.s.tokens)} توکن${shopOn() ? ` و ${fa(Store.s.gems)} جم` : ''} داری"><span id="b-tok">${tokenIcon(20)}<b>${fa(Store.s.tokens)}</b></span>${shopOn() ? `<span id="b-gem">${gemIcon(20)}<b>${fa(Store.s.gems)}</b></span>` : ''}</button>`;
 const menuAt = () => ((DATA.demo && Store.s.menu) || DATA.menu) === 'top' ? 'top' : 'bottom';
 const menuIcon = (at) => `<svg class="i" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 ${at === 'top' ? 7 : 17}h6" stroke-width="3" stroke-linecap="round"/></svg>`;
 // فقط برای نسخه‌ی نمایشی: عوض کردن برند، انتخاب جای منو، و برگردوندن توکن، جم، بلیت‌ها و مأموریت‌ها به حالت شروع

@@ -12,7 +12,7 @@ const ranks = (g) => { const n = weekOf(g); return [...g.board.map(([name, x]) =
 const NTH = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم'];
 // سه نفر اول روی سکو، بقیه توی لیست؛ ردیف خود کاربر همیشه پایین صفحه پیداست
 Screens.board = (id) => {
-  const g = gameOf(id); if (!g) return null; const xs = ranks(g), me = (x) => (x.me ? 'me' : ''), ps = g.prizes || DATA.gamePrizes || [];
+  const g = gameOf(id); if (!g) return null; const xs = ranks(g), me = (x) => (x.me ? 'me' : ''), ps = (g.prizes || DATA.gamePrizes || []).map(payOf);
   const prize = (i) => (ps[i] ? `<span class="won-p">${ps[i].tokens ? `<span aria-label="${fa(ps[i].tokens)} توکن">${tokenIcon(18)}${fa(ps[i].tokens)}</span>` : ''}${ps[i].gems ? `<span aria-label="${fa(ps[i].gems)} جم">${gemIcon(18)}${fa(ps[i].gems)}</span>` : ''}</span>` : '');
   return {
     title: `جدول امتیازهای ${g.title}`,

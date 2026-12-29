@@ -22,7 +22,7 @@ const MINE = {
   results: { label: 'نتایج قرعه‌کشی‌ها', none: 'هنوز قرعه‌کشی تموم‌شده‌ای نداری.' },
 };
 let mineBy = 'all';
-const mineBar = () => `<div class="fls fls-row" role="group" aria-label="فیلتر جوایز من">${Object.entries(MINE).map(([k, f]) => `<button type="button" class="fl" data-act="mine:${k}" aria-pressed="${mineBy === k}"><span>${f.label}</span></button>`).join('')}</div>`;
+const mineBar = () => `<div class="fls fls-row" role="group" aria-label="فیلتر جوایز من">${Object.entries(MINE).filter(([k]) => k !== 'gem' || shopOn()).map(([k, f]) => `<button type="button" class="fl" data-act="mine:${k}" aria-pressed="${mineBy === k}"><span>${f.label}</span></button>`).join('')}</div>`;
 function mineList() { return Store.s.owned.length + Store.s.past.length || DATA.raffles.some((r) => Store.chancesOf(r).length) ? `${mineBar()}<div class="mine">${mineRows()}</div>` : mineRows('all'); }
 function mineRows(by = mineBy) {
   const head = (t, n) => (by === 'all' ? countH2(t, n) : ''), s = Store.s, ends = (r) => +new Date(r.drawAt), all = DATA.raffles.filter((r) => Store.chancesOf(r).length), wins = all.filter((r) => !isPast(r)).sort((a, b) => isLive(b) - isLive(a) || ends(a) - ends(b)), ended = all.filter(isPast).sort((a, b) => ends(b) - ends(a));
@@ -63,5 +63,5 @@ Screens.history = (sub) => (cur && ['history', 'raffle', 'live'].includes(cur.na
 // موجودی بالای صفحه رو که بزنی: هر کدوم به چه دردی می‌خوره
 function purse() {
   const s = Store.s, card = (cls, ic, n, unit, text, link, to) => `<button type="button" class="w-card ${cls}" data-sheet="${to}"><span class="w-n">${ic}<b>${fa(n)}</b>${unit}</span><span class="w-t">${text}</span><span class="w-l">${link}${icon('left', 16, 2.4)}</span></button>`;
-  sheet(`<h2 class="h1">موجودی تو</h2><div class="w-two">${DATA.raffles.length ? card('w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش بلیت قرعه‌کشی می‌گیری.', 'قرعه‌کشی', '/prizes') : ''}${DATA.shop.length ? card('w-gem', gemIcon(28), s.gems, 'جم', 'باهاش از فروشگاه جم جایزه می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>`, { label: 'موجودی تو', onAct: (to) => { closeSheet(); ACTS.tab(to); } });
+  sheet(`<h2 class="h1">موجودی تو</h2><div class="w-two">${DATA.raffles.length ? card('w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش بلیت قرعه‌کشی می‌گیری.', 'قرعه‌کشی', '/prizes') : ''}${shopOn() ? card('w-gem', gemIcon(28), s.gems, 'جم', 'باهاش از فروشگاه جم جایزه می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>`, { label: 'موجودی تو', onAct: (to) => { closeSheet(); ACTS.tab(to); } });
 }

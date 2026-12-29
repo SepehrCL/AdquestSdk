@@ -14,6 +14,11 @@ function raffleCode(rand = Math.random) {
 // کدهای چهاررقمی قدیمی که توی گوشی کسی مونده؛ هر عدد همیشه همون یه کد می‌شه
 const fromNumber = (n) => { let x = n; return raffleCode(() => { x = (x * 48271) % 2147483647; return x / 2147483647; }); };
 
+// فروشگاه جم روشنه یا نه: توی پنل ادمین خاموش و روشن می‌شه (برای هر برند جدا)، و اگه shop توی data.js خالی باشه خودش خاموشه.
+// خاموش که باشه جم هم مصرفی نداره: از موجودی، مأموریت‌ها و جدول بازی‌ها می‌ره، و جایزه‌ای که فقط جم بود همون‌قدر توکن می‌شه
+const shopOn = () => DATA.shop.length > 0 && !(DATA.demo && Store.s?.noShop);
+const payOf = (p) => (shopOn() || !p?.gems ? p || {} : { ...p, tokens: p.tokens || p.gems, gems: 0 });
+
 const Store = {
   s: null,
   fresh() {
@@ -34,12 +39,12 @@ const Store = {
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances.map(fromNumber) }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
-  reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
+  reset() { this.s = { ...this.fresh(), menu: this.s.menu, noShop: this.s.noShop }; this.save(); }, // جای منو و کلید فروشگاه جم با ریست عوض نمی‌شن
 
   // جایزه‌ی یه مأموریت
   reward(q, { finish = true, pay = q } = {}) {
     if (finish && this.s.done[q.id]) return false;
-    const { tokens = 0, gems = 0 } = pay;
+    const { tokens = 0, gems = 0 } = payOf(pay);
     this.s.last = { id: q.id, tokens, gems, from: this.s.tokens };
     this.s.tokens += tokens; this.s.gems += gems;
     if (finish) this.s.done[q.id] = Date.now();
@@ -73,7 +78,7 @@ const Store = {
   code(prefix) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return prefix + '-' + Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); },
   bought(item) { return this.s.owned.find((o) => o.id === item.id); }, // هر جایزه‌ی فروشگاه فقط یه بار خریده می‌شه، حتی اگه کدش منقضی شده باشه
   buyItem(item) {
-    if (this.bought(item) || this.s.gems < item.price) return null;
+    if (!shopOn() || this.bought(item) || this.s.gems < item.price) return null;
     const o = { id: item.id, code: this.code(item.prefix), active: false, at: Date.now() };
     this.s.gems -= item.price; this.s.owned.unshift(o);
     this.save();

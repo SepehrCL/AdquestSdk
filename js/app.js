@@ -128,7 +128,7 @@ function morph(el, s) {
 
 function balances(el) {
   const s = Store.s, was = shown, box = $('.balance', el); if (!box) return; shown = { t: s.tokens, g: s.gems }; if (!was) return;
-  for (const [id, a, b] of [['#b-tok', was.t, s.tokens], ['#b-gem', was.g, s.gems]]) if (a !== b) { const e = $(id, box); $('b', e).textContent = fa(a); setTimeout(() => { countUp($('b', e), a, b, 800); pop(e); }, calm.matches ? 0 : 350); }
+  for (const [id, a, b] of [['#b-tok', was.t, s.tokens], ['#b-gem', was.g, s.gems]]) if (a !== b && $(id, box)) { const e = $(id, box); $('b', e).textContent = fa(a); setTimeout(() => { countUp($('b', e), a, b, 800); pop(e); }, calm.matches ? 0 : 350); }
 }
 
 function nav(tab) {
@@ -171,7 +171,7 @@ const ACTS = {
   codes: (id, b) => { b.closest('.codes').outerHTML = raffleCodes(raffle(id), true); },
   copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).join('، '), b),
   brand: (id) => { closeSheet(); swapBrand(id); },
-  admin: () => adminPanel(), demo: (a) => demoAct(a),
+  admin: () => adminPanel(), demo: (a, b) => demoAct(a, b),
   reset: () => { closeSheet(true); Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
   close: () => { emit('close'); if (window.parent === window) toast(`این دکمه برمی‌گرده به خود ${DATA.name}`); },
   copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.dataset.t ||= t.textContent; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = b.dataset.t; } }, 1800); },

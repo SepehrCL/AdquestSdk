@@ -77,10 +77,10 @@ function gemTile(x, i) {
 const prizeRow = (id, title, xs) => (xs.length ? `<section class="p-row" id="${id}"><h2 class="h2">${title}</h2><div class="tds" role="group" aria-label="${title}" data-keep="${id}">${xs.join('')}</div></section>` : '');
 const prizeRows = (sub) => ({
   tab: 'prizes', title: 'جوایز',
-  html: `${header()}<main class="prizes p-all"><h1 class="sr">جوایز</h1>${DATA.raffles.length ? (raffleList().length ? banners() : noRaffle()) : ''}${prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2)))}${prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 3)))}</main>`,
+  html: `${header()}<main class="prizes p-all"><h1 class="sr">جوایز</h1>${DATA.raffles.length ? (raffleList().length ? banners() : noRaffle()) : ''}${prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2)))}${shopOn() ? prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 3))) : ''}</main>`,
   mount(root) { if (sub === 'gem') { setPath('/prizes'); root.scrollTop = ($('#shop', root)?.offsetTop || 0) - 12; } }, // از «کیف» که میاد، صاف می‌ره سر فروشگاه جم
 });
-const shopPath = () => (DATA.prizeRows ? '/prizes' : '/prizes/gem');
+const shopPath = () => (DATA.prizeRows || !shopOn() ? '/prizes' : '/prizes/gem');
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
@@ -120,7 +120,7 @@ function segPage({ tab, title, kinds, start, after = '', act }) {
 Screens.prizes = (sub) => {
   if (DATA.prizeRows) return prizeRows(sub);
   const { token, gem } = KINDS;
-  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(DATA.shop.length ? { gem } : {}) }, start: sub || 'token' });
+  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(shopOn() ? { gem } : {}) }, start: sub || 'token' });
 };
 
 // قالب صفحه‌ی هر جایزه؛ فقط عکس، متن و رنگش عوض می‌شه
@@ -277,7 +277,7 @@ const activate = async (code) => { if (!Store.activate(code)) return; const b = 
 
 Screens.item = (id) => {
   const x = shopItem(id); if (!x) return null;
-  const s = Store.s, miss = x.price - s.gems, o = Store.bought(x);
+  const s = Store.s, miss = x.price - s.gems, o = Store.bought(x); if (!o && !shopOn()) return null; // فروشگاه خاموشه؛ فقط چیزی که قبلا خریده باز می‌شه
   // قبلا خریده: به جای خرید، کدش رو نشون بده
   if (o) {
     const over = expired(o), f = over ? '' : ownedFoot(o);
