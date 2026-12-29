@@ -8,6 +8,13 @@ const move = (el, frames, opt) => (el && !calm.matches ? el.animate(frames, { ea
 const pop = (el) => move(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 360, easing: SPRING });
 const shake = (el) => move(el, [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420, easing: 'ease-out' });
 
+// کارت بزرگ خودش باز می‌شه و صفحه رو پر می‌کنه؛ با برگشتن هم جمع می‌شه سر جاش
+function grow(el, r, close) {
+  const b = el.getBoundingClientRect(), k = r.width / b.width, small = { transform: `translate(${r.left - b.left}px,${r.top - b.top}px) scale(${k})`, clipPath: `inset(0 0 ${Math.max(0, b.height - r.height / k)}px 0 round 27px)` }, full = { transform: 'none', clipPath: 'inset(0 0 0px 0 round 0px)' };
+  el.style.transformOrigin = '0 0';
+  return close ? move(el, [{ ...full, opacity: 1 }, { opacity: 1, offset: 0.6 }, { ...small, opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }) : move(el, [{ ...small, opacity: 0 }, { opacity: 1, offset: 0.22 }, { ...full, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3,1.08,.4,1)' });
+}
+
 function countUp(el, from, to, ms = 900) {
   if (!el) return;
   if (calm.matches || from === to) { el.textContent = fa(to); return; }

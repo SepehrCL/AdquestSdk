@@ -56,6 +56,8 @@ const liveMark = (t) => `<span class="live"><i aria-hidden="true"></i>${t}</span
 function raffleCard(r, i) {
   const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`;
   const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
+  // آزمایشی (raffleBig: true توی data.js): کارت بزرگ تمام‌عرض، شبیه Today اپ استور. عکس کامله و پایینش توی رنگ خودش محو می‌شه
+  if (DATA.raffleBig) return `<button type="button" class="td" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="td-bg" aria-hidden="true">${pic(r)}</span>${pic(r)}${badge}<span class="td-b"><b class="h1">${r.title}</b><span class="td-r">${peopleTag(r)}<span class="td-p">${isLive(r) ? liveTag : past ? 'تمام شده' : price}</span></span></span></button>`;
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }

@@ -104,6 +104,7 @@ BRANDS.filmnet = {
   // جایزه‌ی هفتگی جدول هر بازی، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه. یه بازی می‌تونه prizes خودش رو داشته باشه
   gamePrizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }],
 
+  raffleBig: true, // آزمایشی: هر قرعه‌کشی یه کارت بزرگ تمام‌عرض، شبیه اپ استور. برای برگشتن به کارت قبلی، این خط رو پاک کن
   raffles: [
     { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
     { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', image: 'media/prizes/year.webp', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },

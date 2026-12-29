@@ -104,6 +104,11 @@ function view(s, path) {
 
 function leave(a, b, from, to) {
   const d = Math.sign((DEPTH[to.name] ?? 2) - (DEPTH[from.name] ?? 2)); let x = 0, y = 0;
+  const big = d && $(`.td[data-act="go:${d > 0 ? to.path : from.path}"]`, d > 0 ? a : b), br = big && big.getBoundingClientRect(); // کارت بزرگ قرعه‌کشی
+  if (br && br.bottom > 0 && br.top < innerHeight && (d < 0 || origin)) {
+    a.inert = true; a.classList.add('leaving'); a.style.zIndex = d < 0 ? 3 : 0; origin = null;
+    const z = grow(d > 0 ? b : a, br, d < 0); if (z) z.finished.catch(() => {}).then(() => { a.remove(); b.style.transformOrigin = ''; }); setTimeout(() => a.remove(), 900); return;
+  }
   if (d === 0 && to.tab && from.tab) x = Math.sign(TABS.findIndex((t) => t[0] === from.tab) - TABS.findIndex((t) => t[0] === to.tab)) * -28 || 0; else y = d * 36;
   a.inert = true; a.classList.add('leaving'); a.style.zIndex = d < 0 ? 3 : 0;
   const o = d < 0 ? move(a, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(48px)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }) : move(a, [{ opacity: 1 }, { opacity: d ? 1 : 0 }], { duration: d ? 300 : 160, fill: 'forwards' });
@@ -153,7 +158,7 @@ function tick() {
 const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); };
 
 const ACTS = {
-  go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; opener = b; if (p !== here()) go(p); opener = null; },
+  go: (p, b) => { const k = b?.classList.contains('td') ? b : $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; opener = b; if (p !== here()) go(p); opener = null; },
   // بستن یه صفحه، برمی‌گرده به همون بخشی که ازش باز شده
   back: (p) => { const from = stack[idx - 1]; back(['raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'), drop: () => { if (popup) back(cur.path); },
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
