@@ -16,7 +16,7 @@ BRANDS['3click'] = {
     amber: '#FFC247', cream: '#FFFFFF', sand: '#FFE3EB', blue: '#1A74CB', violet: '#304372', good: '#7FDDA3',
     'out-bg': '#E3E8F1', frame: '#FFFFFF', bar: '#FFFFFF', s1: '#F6F8FB', s2: '#EFF2F7', s3: '#EFF2F7', s35: '#EFF2F7', s4: '#E2E7EF', s5: '#C6CFDE', s6: '#A9B4C9', off: '#6C7792',
     glass: 'rgba(255,255,255,.94)', glass2: 'rgba(255,255,255,.94)', have: 'rgba(255,255,255,.95)', scrim: 'rgba(20,29,58,.45)', ink2: '#566180', drop: 'rgba(29,42,77,.22)', sep: '#E1E6EF', track: '#E2E7EF', focus: '#1D2A4D', slot: '#1D2A4D', veil: 'rgba(20,29,58,.7)',
-    card: '#F3F5F9', 'card-b': '#DEE4ED', 'card-e': '#C7D0DE', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور، لبه‌ی پایین
+    card: '#F3F5F9', 'card-b': '#DEE4ED', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور
     'on-dark': '#FFFFFF', 'on-glass': '#1D2A4D', hi: '#C81E52', 'have-t': '#C81E52', link: '#C81E52', bad: '#C62F22', cost: '#C62F22', wait: '#9E6500', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
     tint: '#FFE8EF', pick: '#FC4174', 'pick-bg': '#FFF1F5', 'tile-pick': '#FC4174', toast: '#1D2A4D', 'toast-t': '#FFFFFF',
     'main-bg': 'linear-gradient(165deg, #FF6C94 0%, #FC4174 32%, #D3225A 100%)', btn: 'linear-gradient(180deg, #E93365, #CF1F55)',

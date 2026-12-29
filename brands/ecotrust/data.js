@@ -16,7 +16,7 @@ BRANDS.ecotrust = {
     amber: '#FFC247', cream: '#FFFFFF', sand: '#E0E6FF', blue: '#1C7F61', violet: '#352C9A', good: '#7FDDA3',
     'out-bg': '#E2E5F6', frame: '#FFFFFF', bar: '#FFFFFF', s1: '#F6F7FD', s2: '#EEF0F9', s3: '#EEF0F9', s35: '#EEF0F9', s4: '#E1E4F1', s5: '#C6CBE0', s6: '#AAB0CA', off: '#6F748E',
     glass: 'rgba(255,255,255,.94)', glass2: 'rgba(255,255,255,.94)', have: 'rgba(255,255,255,.95)', scrim: 'rgba(20,16,60,.45)', ink2: '#5A5D75', drop: 'rgba(37,30,120,.22)', sep: '#E3E5F2', track: '#E1E4F1', focus: '#17152B', slot: '#17152B', veil: 'rgba(20,16,60,.7)',
-    card: '#F3F4FC', 'card-b': '#DFE2F1', 'card-e': '#C8CCE2', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور، لبه‌ی پایین
+    card: '#F3F4FC', 'card-b': '#DFE2F1', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور
     'on-dark': '#FFFFFF', 'on-glass': '#17152B', hi: '#4840BA', 'have-t': '#4840BA', link: '#4840BA', bad: '#C62F22', cost: '#C62F22', wait: '#9E6500', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
     tint: '#E0E6FF', pick: '#4840BA', 'pick-bg': '#EFF1FF', 'tile-pick': '#4840BA', toast: '#17152B', 'toast-t': '#FFFFFF',
     'main-bg': 'linear-gradient(165deg, #665CDD 0%, #4840BA 42%, #2A2386 100%)', btn: 'linear-gradient(180deg, #554CC8, #4038AC)',

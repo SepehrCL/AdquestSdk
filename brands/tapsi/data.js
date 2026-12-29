@@ -17,7 +17,7 @@ BRANDS.tapsi = {
     amber: '#FFC247', cream: '#FFFFFF', sand: '#DBD3A9', blue: '#0E8F84', violet: '#172549', good: '#7FDDA3',
     'out-bg': '#E3E7ED', frame: '#FFFFFF', bar: '#FFFFFF', s1: '#F7F8FA', s2: '#EFF0F1', s3: '#EFF0F1', s35: '#EFF0F1', s4: '#E5E7E9', s5: '#C9D0DC', s6: '#AEB7C7', off: '#737D92',
     glass: 'rgba(255,255,255,.94)', glass2: 'rgba(255,255,255,.94)', have: 'rgba(255,255,255,.95)', scrim: 'rgba(16,26,54,.45)', ink2: '#525E78', drop: 'rgba(23,37,73,.22)', sep: '#E4E6E8', track: '#DFE2E4', focus: '#2A4187', slot: '#172549', veil: 'rgba(16,26,54,.7)',
-    card: '#F3F4F4', 'card-b': '#E0E2E3', 'card-e': '#CBCED0', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور، لبه‌ی پایین
+    card: '#F3F4F4', 'card-b': '#E0E2E3', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور
     'on-dark': '#FFFFFF', 'on-glass': '#172549', hi: '#C23C0C', 'have-t': '#C23C0C', link: '#C23C0C', bad: '#C62F22', cost: '#C62F22', wait: '#9E6500', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
     tint: '#FFE6DB', pick: '#F15623', 'pick-bg': '#FFF1EA', 'tile-pick': '#F15623', toast: '#172549', 'toast-t': '#FFFFFF',
     'main-bg': 'linear-gradient(165deg, #F8703C 0%, #F15623 30%, #D92D0B 100%)', btn: 'linear-gradient(180deg, #F05320, #DB3B0B)',
