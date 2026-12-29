@@ -8,7 +8,7 @@ const HISTORY = {
 };
 
 function doneList() {
-  const at = Store.s.done, xs = DATA.quests.filter((q) => at[q.id]).sort((a, b) => at[b.id] - at[a.id]);
+  const xs = doneQuests();
   if (!xs.length) return `<section class="none">${icon('history', 56, 1.5)}<b>هنوز مأموریتی انجام ندادی</b><p>هر مأموریتی که انجام بدی، این‌جا می‌مونه.</p>${btn('برو سراغ مأموریت‌ها', 'tab:/')}</section>`;
   return `<p class="seg-d">روی هر مأموریت بزنی، جزئیاتش باز می‌شه.</p><div class="rows">${xs.map((q, i) => questRow(q, i + 1)).join('')}</div>`;
 }

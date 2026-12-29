@@ -16,12 +16,15 @@
 
 .rf { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 8px 8px 12px; border-radius: 20px; background: var(--surf); transition: transform .25s var(--spring); } .rf:not(:disabled):active, .gx:active, .w-card:active { transform: scale(.975); } .rf:disabled { opacity: .6; }
 .rf > .pic { flex: none; width: 96px; height: 96px; border-radius: 14px; } .rf-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .rf-b small { color: var(--mute); } .rf-b .price { margin-top: 2px; } .rf > .i { color: var(--mute); }
-.rf { position: relative; } .rf > .have, .rf-pic .have { position: absolute; right: 13px; bottom: 13px; } .rf-pic .have { right: 12px; bottom: 12px; }
+.rf { position: relative; } .rf > .have { position: absolute; right: 13px; bottom: 13px; }
 .tm { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; color: var(--mute); white-space: nowrap; } .tm-t { color: var(--ink); } .tm-t i { display: inline-block; width: .66em; text-align: center; font-style: normal; } .tm.soon, .tm.soon .tm-t { color: var(--hi); } .soon .tm-d { display: none; }
 .tm-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .tm-c { display: flex; flex-direction: column; align-items: center; padding: 8px 0 5px; border-radius: 14px; background: var(--s2); overflow: hidden; } .tm-c b { color: var(--ink); } .tm-c small { color: var(--mute); } .tm-big.soon b { color: var(--hi); } .pz-b .tm-big { margin-top: 10px; }
 .have { flex: none; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px; background: var(--have, rgba(22,15,18,.82)); color: var(--have-t, var(--amber)); }
-.rf-big { flex-direction: column; align-items: stretch; gap: 0; padding: 0 0 14px; border-radius: 22px; overflow: hidden; } .rf-pic { position: relative; } .rf-pic .pic { aspect-ratio: 16 / 9; } .rf-pic .chip { position: absolute; right: 12px; top: 12px; }
-.rf-big .rf-b { padding: 12px 16px 0; } .rf-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 0; }
+/* بنر قرعه‌کشی اصلی: پایین و راست عکس محو می‌شه، پس نوشته همیشه روی رنگ برنده و با هر عکسی خوناست */
+.hero-pic { position: absolute; inset: 0 auto auto 0; width: 80%; height: 166px; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+.hero-pic .pic > b { transform: translateX(-12%); } .hero-pic .pic { width: 100%; height: 100%; border-radius: 0; -webkit-mask-image: linear-gradient(#000 48%, transparent 94%); mask-image: linear-gradient(#000 48%, transparent 94%); }
+.hero-rf .tm-big { flex: none; gap: 6px; margin: 0; grid-template-columns: repeat(3, 46px); } .hero.hero-rf .tm-big .tm-c { padding: 4px 0 3px; border-radius: 12px; background: color-mix(in srgb, currentColor 17%, transparent); } .hero-rf .tm-c :is(b, small) { color: inherit; }
+@container app (max-width: 359px) { .hero-rf .tm-big { gap: 4px; grid-template-columns: repeat(3, 40px); } }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .gx { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: var(--surf); transition: transform .25s var(--spring); } .gx > .pic { width: 100%; aspect-ratio: 4 / 3; }
 .gx-b { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; } .gx-b small { color: var(--mute); } .gx .gm { margin-top: auto; } .gx .go { height: 40px; margin-top: auto; border-radius: 12px; }

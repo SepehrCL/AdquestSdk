@@ -1,7 +1,7 @@
 // صفحه‌ی مأموریت‌ها و مسیر انجام هر مأموریت
 const Screens = {};
 const gain = (q, k) => q[k] * (q.type === 'daily' && Store.s.done[q.id] ? 7 : 1); // هفت روز که کامل شد، جمع هر هفت روز
-const rewardChips = (q) => { const got = Store.s.done[q.id]; return `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(gain(q, 'tokens'))} توکن</b><small>${got ? 'گرفتی' : 'برای قرعه‌کشی'}</small></span></div><div>${gemIcon(28)}<span><b>${plus(gain(q, 'gems'))} جم</b><small>${got ? 'گرفتی' : 'برای خرید'}</small></span></div></div>`; };
+const rewardChips = (q) => { const got = Store.s.done[q.id]; return `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(gain(q, 'tokens'))} توکن</b><small>${got ? 'گرفتی' : 'برای قرعه‌کشی'}</small></span></div><div>${gemIcon(28)}<span><b>${plus(gain(q, 'gems'))} جم</b><small>${got ? 'گرفتی' : 'برای فروشگاه جم'}</small></span></div></div>`; };
 const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'];
 const profileSteps = () => [['photo', 'عکس پروفایل'], ['name', 'اسم و سال تولد'], ['genres', DATA.quests.find((q) => q.type === 'profile')?.pick.label]];
 const profileDone = () => profileSteps().filter(([k]) => Store.s.profile[k]).length;
@@ -16,14 +16,16 @@ function questMeta(q) {
   return 'برای هر دوست تازه';
 }
 
-// یه ردیف مأموریت؛ توی خونه و تاریخچه یه‌جوره. فقط «روزانه»‌ای که امروز ثبت شده کم‌رنگ می‌شه
-function questRow(q, i) {
-  const ok = !Store.isOpen(q) && !Store.s.done[q.id];
-  return `<button type="button" class="row ${ok ? 'is-done' : ''}" data-act="go:/q/${q.id}" data-quest="${q.id}" style="--i:${i}"><span class="tile c-${q.color}">${sticker(q.art)}</span><span class="row-t"><b>${q.title}</b><small>${questMeta(q)}</small></span>${ok ? `<span class="tick" aria-hidden="true">${icon('check', 18, 3)}</span>` : `<span class="row-p" aria-label="${fa(gain(q, 'tokens'))} توکن و ${fa(gain(q, 'gems'))} جم"><span>${tokenIcon(17)}${plus(gain(q, 'tokens'))}</span><span>${gemIcon(17)}${plus(gain(q, 'gems'))}</span></span>`}</button>`;
+// مأموریت‌های تموم‌شده، تازه‌ترین اول؛ هم ته صفحه‌ی مأموریت‌ها میان هم توی تاریخچه
+const doneQuests = () => { const at = Store.s.done; return DATA.quests.filter((q) => at[q.id]).sort((a, b) => at[b.id] - at[a.id]); };
+// یه ردیف مأموریت؛ توی خونه و تاریخچه یه‌جوره. کم‌رنگ با تیک: «روزانه»‌ای که امروز ثبت شده، و تموم‌شده‌های ته صفحه‌ی مأموریت‌ها
+function questRow(q, i, faded) {
+  const ok = faded || (!Store.isOpen(q) && !Store.s.done[q.id]);
+  return `<button type="button" class="row ${ok ? 'is-done' : ''}" data-act="go:/q/${q.id}" data-quest="${q.id}" style="--i:${i}"><span class="tile c-${q.color}">${sticker(q.art)}</span><span class="row-t"><b>${q.title}</b><small>${faded ? `${faDay(Store.s.done[q.id])} انجام شد` : questMeta(q)}</small></span>${ok ? `<span class="tick" aria-hidden="true">${icon('check', 18, 3)}</span>` : `<span class="row-p" aria-label="${fa(gain(q, 'tokens'))} توکن و ${fa(gain(q, 'gems'))} جم"><span>${tokenIcon(17)}${plus(gain(q, 'tokens'))}</span><span>${gemIcon(17)}${plus(gain(q, 'gems'))}</span></span>`}</button>`;
 }
 
 Screens.home = () => {
-  const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]); // تموم‌شده‌ها توی تاریخچه‌ان
+  const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), past = doneQuests();
   const hero = open.find((q) => q.type === 'video') || open[0];
   const list = [...open.filter((q) => q !== hero), ...rest];
   const big = mainRaffle(), n = Store.maxChances(big), short = big ? big.price - (s.tokens % big.price) : 0;
@@ -34,34 +36,37 @@ Screens.home = () => {
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : 'شروع کن'}</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
       ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
-      ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌ها</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}</main>`,
+      ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌ها</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}
+      ${past.length ? `<section class="past" style="--i:${list.length + 3}">${countH2('مأموریت‌های انجام‌شده', past.length)}<div class="rows">${past.map((q, i) => questRow(q, list.length + i + 4, true)).join('')}</div></section>` : ''}</main>`,
   };
 };
 
 const steps = (xs) => `<ol class="steps">${xs.map(([ok, t, sub, act], i) => `<li class="${ok ? 'ok' : ''}">${act ? `<button type="button" data-act="${act}">` : '<div>'}<span class="n">${ok ? icon('check', 17, 3) : fa(i + 1)}</span><span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>${act ? `<i class="grow"></i>${icon('left', 18)}</button>` : '</div>'}</li>`).join('')}</ol>`;
 
-// قالب پاپ‌آپ هر مأموریت، هم‌شکل پاپ‌آپ جایزه‌ها: عکس، عنوان، جایزه، قدم‌ها و دکمه
+// قالب پاپ‌آپ هر مأموریت، هم‌شکل پاپ‌آپ جایزه‌ها. نوشته‌ها وسط؛ جایزه‌ها و قدم‌ها توی کادر هم‌عرض عکس، که دو طرف صفحه هم‌وزن بمونه
+// مشخصات: آیکون + کوتاه‌ترین متن. بقیه‌ی جمله فقط برای صفحه‌خوان‌هاست
+const more = (t) => `<span class="sr"> ${t}</span>`;
 const questPop = ({ color, stage, kind, title, desc, body, foot }) => `<div class="pop-in"><div class="stage c-${color}">${beam()}<div class="stage-art">${stage}</div></div>
-    <p class="kind">${kind.map((t) => `<span>${t}</span>`).join('')}</p><h2 class="h1">${title}</h2><p class="desc">${desc}</p>${body}</div><footer class="foot">${foot}</footer>`;
+    <h2 class="h1">${title}</h2><p class="kind">${tags(kind, 18)}</p><p class="desc">${desc}</p>${body}</div><footer class="foot">${foot}</footer>`;
 // مأموریت تموم‌شده از تاریخچه باز می‌شه: جواب‌ها و ویدیوش هنوز همون‌جاست
-const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'دوباره ببین', `go:/q/${q.id}/play`) : btn('باشه', 'drop', 'soft'));
+const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'ویدیو رو دوباره ببین', `go:/q/${q.id}/play`) : btn('باشه', 'drop', 'soft'));
 
 Screens.quest = (id) => {
   const q = quest(id); if (!q) return null;
   const s = Store.s, done = s.done[id];
-  let body = '', foot = '', kind = [q.kind], extra = {};
+  let body = '', foot = '', kind = [], extra = {};
   if (q.type === 'video') {
-    const w = s.watched[id]; kind = [`${fa(q.video.seconds)} ثانیه`, `${fa(q.quiz.length)} سؤال`];
+    const w = s.watched[id]; kind = [['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]];
     body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[w, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
-    foot = w ? btn('برو سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('دوباره ببین', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
+    foot = w ? btn('برو سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('ویدیو رو دوباره ببین', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
   }
   if (q.type === 'survey') {
-    const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length;
+    const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length; kind = [['ask', `${fa(q.questions.length)} سؤال`]];
     body = done ? steps(q.questions.map((x, i) => [1, x.q, x.a[s.survey[id]?.a[i]]])) : steps([[0, `به ${fa(q.questions.length)} سؤال جواب بده`, 'جواب درست و غلط نداره'], [0, 'جایزه‌ت رو بگیر', 'همون لحظه می‌گیریش']]);
     foot = btn(n ? 'ادامه‌ی نظرسنجی' : 'شروع نظرسنجی', `go:/q/${id}/survey`);
   }
   if (q.type === 'profile') {
-    kind = [`پروفایل، ${fa(profileDone())} از ۳ قدم`];
+    kind = [['check', `${fa(profileDone())} از ۳${more('قدم انجام شده')}`]];
     const next = profileSteps().find(([k]) => !s.profile[k]);
     const sub = { name: s.profile.name && `${esc(s.profile.name)}، ${faText(s.profile.year)}`, genres: s.profile.genres?.join('، ') };
     body = steps(profileSteps().map(([k, t]) => [s.profile[k], t, sub[k], s.profile[k] || done ? '' : 'profile:' + k]));
@@ -70,7 +75,7 @@ Screens.quest = (id) => {
   }
   if (q.type === 'daily') {
     const c = s.daily.count, ready = Store.dailyReady(), t = c + (ready ? 1 : 0);
-    kind = [ready ? `امروز روز ${ORD[t]}ه` : 'امروز ثبت شد'];
+    kind = [['check', `${fa(c)} از ۷${more('روز ثبت شده')}`]];
     body = `<ol class="days" aria-label="هفت روز">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<li class="${d <= c ? 'on' : d === t ? 'now' : ''}" data-d="${d}">${d <= c ? icon('check', 20, 3) : fa(d)}</li>`).join('')}</ol>`;
     foot = ready ? btn(`روز ${ORD[t]} رو ثبت کن`, 'checkin') : `<p class="note">روز ${ORD[Math.min(7, c + 1)]} از فردا صبح باز می‌شه</p>${btn('باشه', 'drop', 'soft')}`;
     extra.act = { checkin: () => checkIn(q) };
@@ -80,7 +85,7 @@ Screens.quest = (id) => {
     foot = btn(icon('share', 20) + 'برای دوستت بفرست', 'share');
     extra.act = { share: () => shareInvite(q) };
   }
-  if (done) { foot = doneFoot(q); kind = [`${faDay(done)} انجامش دادی`]; } else kind.push(timeLeft(q.until));
+  if (done) { foot = doneFoot(q); kind = [['check', faDay(done) + more('انجام شد')]]; } else { const d = daysTo(q.until); kind.push(['cal', d ? `${fa(d)} روز${more('مونده')}` : 'روز آخره']); }
   return { title: q.title, pop: true, quest: id, ...extra, html: questPop({ color: q.color, stage: sticker(q.art), kind, title: q.title, desc: q.desc, body: rewardChips(q) + body, foot }) };
 };
 
@@ -180,7 +185,7 @@ Screens.quiz = (id) => {
     html: `<div class="qz"><div class="bar">${round('x', 'بستن', `back:/q/${id}`)}<span class="segs"></span><span class="bar-l"></span></div><div class="qz-body"></div><footer class="foot"></footer></div>`,
     mount(root) {
       const body = $('.qz-body', root), foot = $('.foot', root), segs = $('.segs', root);
-      const queue = q.quiz.map((_, i) => ({ i })), missed = new Set(); let at = 0;
+      const queue = q.quiz.map((_, i) => ({ i })), missed = new Set(); let at = 0, timer = 0;
       const show = () => {
         const { i, again } = queue[at], it = q.quiz[i], opts = it.a.map((t, k) => ({ t, ok: k === 0 })).sort(() => Math.random() - 0.5); let pick = -1, locked = false;
         segs.innerHTML = '<i class="full"><b></b></i>' + queue.map((_, k) => `<i class="${k < at ? 'full' : k === at ? 'now' : ''}"><b></b></i>`).join('');
@@ -189,22 +194,28 @@ Screens.quiz = (id) => {
         foot.innerHTML = '<button type="button" class="btn primary" disabled>یکی رو انتخاب کن</button>';
         const bs = $$('.opts button', body), main = $('.btn', foot), say = $('.say', body);
         bs.forEach((b, k) => { b.onclick = () => { if (locked) return; pick = k; bs.forEach((x, j) => x.setAttribute('aria-pressed', j === k)); pop(b); main.disabled = false; main.textContent = 'ثبت جواب'; }; });
+        const next = () => {
+          if (++at < queue.length) { const n = $('.qz-in', body); const a = move(n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }); if (a) a.finished.then(show); else show(); }
+          else go(`/done/${id}`, { replace: true });
+        };
         main.onclick = () => {
           if (pick < 0) return;
           if (!locked) {
             locked = true; const o = opts[pick], b = bs[pick]; b.classList.add(o.ok ? 'good' : 'bad'); $('em', b).textContent = o.ok ? 'درسته' : 'درست نبود';
             bs.forEach((x) => { x.tabIndex = -1; });
-            if (o.ok) { say.innerHTML = '<b class="yes">آفرین، درست گفتی!</b>'; pop(b); buzz(15); const r = b.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); confetti({ n: 26, spread: 0.55, x: (r.left + r.width / 2 - a.left) / a.width, y: (r.top - a.top) / a.height }); }
-            else {
+            if (o.ok) { say.innerHTML = '<b class="yes">آفرین، درست گفتی!</b>'; pop(b); buzz(15); const r = b.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); confetti({ n: 26, spread: 0.55, x: (r.left + r.width / 2 - a.left) / a.width, y: (r.top - a.top) / a.height });
+              // جواب درست، خودش می‌ره سؤال بعدی. جایزه همون لحظه ثبت می‌شه که با بستن صفحه از دست نره
+              if (at + 1 === queue.length) Store.reward(q);
+              main.disabled = true; main.classList.add('gone'); timer = setTimeout(next, 1100); return;
+            } else {
               shake(b); buzz([30, 40, 30]);
               if (missed.has(i)) { again2(); return; }
               missed.add(i); queue.push({ i, again: true }); say.innerHTML = '<b class="no">جوابت درست نبود.</b> آخر سؤال‌ها یه بار دیگه ازت می‌پرسیم.';
               segs.insertAdjacentHTML('beforeend', '<i class="new"><b></b></i>');
             }
-            main.textContent = at + 1 < queue.length ? 'سؤال بعدی' : 'جایزه‌ت رو بگیر'; return;
+            main.textContent = 'سؤال بعدی'; return;
           }
-          if (++at < queue.length) { const n = $('.qz-in', body); const a = move(n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }); if (a) a.finished.then(show); else show(); }
-          else { Store.reward(q); go(`/done/${id}`, { replace: true }); }
+          next();
         };
         $('.h1', body).focus({ preventScroll: true });
       };
@@ -213,6 +224,7 @@ Screens.quiz = (id) => {
         onAct: (a) => { closeSheet(); if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
       });
       show();
+      return () => clearTimeout(timer);
     },
   };
 };

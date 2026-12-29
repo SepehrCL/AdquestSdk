@@ -20,13 +20,12 @@ const KINDS = {
   gem: { path: '/prizes/gem', label: 'فروشگاه جم', icon: gemIcon, body: () => segText('با جم، جایزه رو مستقیم بخر؛ بدون قرعه‌کشی.') + prizeList('gem') },
 };
 
-function raffleCard(r, i, big) {
-  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(big ? 20 : 16)}<b>${fa(r.price)}</b> هر شانس</span>`;
-  const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}${big ? ' شانس داری' : '<span class="sr"> شانس داری</span>'}</span>` : '';
-  if (big) {
-    return `<button type="button" class="rf rf-big" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="rf-pic">${pic(r)}${badge}</span>
-      <span class="rf-b"><b>${r.title}</b><small>تا قرعه‌کشی</small>${timer(r, true)}</span><span class="rf-f">${price}<span class="go">شانس بگیر</span></span></button>`;
-  }
+// قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
+const raffleBanner = (r, i) => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero c-main hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(r)}</span>${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)} شانس<span class="sr"> داری</span></span>` : ''}
+  <span class="hero-b"><span class="h1">${r.title}</span><span class="hero-r"><span><span class="hero-m tags"><span>${icon('clock', 16)}${drawDay(r)}</span></span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} هر شانس</span></span></span>${timer(r, true)}</span></span></button>`; };
+function raffleCard(r, i) {
+  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(16)}<b>${fa(r.price)}</b> هر شانس</span>`;
+  const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> شانس داری</span></span>` : '';
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}" ${past ? 'disabled' : ''}>${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${past ? `<small>${have ? 'منتظر نتیجه' : 'قرعه‌کشی انجام شد'}</small>` : timer(r)}${price}</span>${icon('left', 20)}</button>`;
 }
 function gemCard(x, i) {
@@ -36,7 +35,7 @@ function gemCard(x, i) {
 function prizeList(kind) {
   if (kind === 'gem') return `<div class="grid">${DATA.shop.map(gemCard).join('')}</div>`;
   const main = mainRaffle(), rest = DATA.raffles.filter((r) => r !== main).sort((a, b) => isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt));
-  return (main ? raffleCard(main, 1, true) : '') + rest.map((r, i) => raffleCard(r, i + 2)).join('');
+  return (main ? raffleBanner(main, 1) : '') + rest.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 
 // قالب صفحه‌هایی که بخش دارن (جوایز، تاریخچه). اگه فقط یه بخش بمونه، کلیدش هم نمیاد

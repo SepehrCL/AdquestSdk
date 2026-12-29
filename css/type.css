@@ -32,7 +32,7 @@ b, strong { font-weight: 700; }
 /* تیترها، با فونت برند */
 .h1, .step output { font: var(--headline-l); }
 .sheet .h1, .w-n b, .stub-n b { font: var(--headline-m); }
-.head .h1, .qz .h1, .rf-big .rf-b > b, .stub-t b { font: var(--headline-s); }
+.head .h1, .qz .h1, .stub-t b { font: var(--headline-s); }
 .h2, .lead, .tiles button, .player-t b, .none b, .tm-c b { font: var(--title-l); }
 
 /* عنوان کارت و دکمه‌ی اصلی */
@@ -57,13 +57,13 @@ small, .w-t, .stub-n { font: var(--body-s); }
 .code b { font: 700 17px/28px "Segoe UI", Roboto, "Helvetica Neue", sans-serif; letter-spacing: .02em; }
 
 /* توی هر کارت فقط عنوان پررنگه؛ زمان و قیمت خط‌های پشتیبانن: یه اندازه، یه رنگ، بدون رقابت با عنوان */
-:is(.rf:not(.rf-big), .row) :is(.tm, .price) { font: var(--body-s); }
-:is(.rf:not(.rf-big), .row) :is(.tm-t, .price b) { font: inherit; font-weight: 500; color: inherit; }
-.rf-f .price b { font: var(--title-s); } .gx .price b { font: var(--body-m); font-weight: 500; }
+:is(.rf, .row) :is(.tm, .price) { font: var(--body-s); }
+:is(.rf, .row) :is(.tm-t, .price b) { font: inherit; font-weight: 500; color: inherit; }
+.gx .price b { font: var(--body-m); font-weight: 500; }
 
 /* نوشته‌ای که جای عکس جایزه یا توی شمارش میاد، تصویره نه متن؛ با قاب خودش بزرگ و کوچیک می‌شه */
 .pic { font-size: 24px; } .pic > b { font: 400 1em/1.2 var(--title); } .tile .big { font: var(--title-l); }
-.rf-pic .pic { font-size: 69px; } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
+.hero-rf .pic { font-size: 56px; } .hero-rf .tm-c b { font: var(--title-m); } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
 .pic > b, .row .pic > b, .old .pic > b { font: 400 1em/1.2 var(--title); }
 .disc b { font: 400 min(107px, 15.6cqh)/1 var(--title); }
 
