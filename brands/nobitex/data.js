@@ -21,6 +21,7 @@ BRANDS.nobitex = {
     // نقش پشت بنرها؛ جای نور پروژکتور فیلم‌نت
     beam: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.13' d='M196-60C330-40 420 70 400 190 388 262 330 330 250 352 330 270 330 60 196-60Z'/%3E%3Cpath opacity='.1' d='M164 360C30 340-60 230-40 110-28 38 30-30 110-52 30 30 30 240 164 360Z'/%3E%3Cpath opacity='.08' d='M196 40C250 70 280 120 270 180 262 222 236 250 206 262 236 200 236 110 196 40Z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat`,
     beam2: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%237630E8'%3E%3Cpath opacity='.13' d='M196-60C330-40 420 70 400 190 388 262 330 330 250 352 330 270 330 60 196-60Z'/%3E%3Cpath opacity='.1' d='M164 360C30 340-60 230-40 110-28 38 30-30 110-52 30 30 30 240 164 360Z'/%3E%3Cpath opacity='.08' d='M196 40C250 70 280 120 270 180 262 222 236 250 206 262 236 200 236 110 196 40Z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat`,
+    'live-dot': '#B79EF4', // نقطه‌ی «در حال برگزاری» روی بنر تیره
     'beam-clip': 'none', 'beam-inset': '-14%', 'stub-line': '#B79EF4',
     title: 'VazirBlack, Vazir, Tahoma, sans-serif',
   },
@@ -112,27 +113,30 @@ BRANDS.nobitex = {
   // جایزه‌ی هفتگی جدول هر بازی، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه. یه بازی می‌تونه prizes خودش رو داشته باشه
   gamePrizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }],
 
+  prizeRows: true, // توی هر دو تب جوایز (قرعه‌کشی و فروشگاه جم) بنرها بالا و زیرش یه ردیف کارت لمسی. برای برگشتن به نسخه‌ی اول، این خط رو پاک کن
+  // wide عکس افقی همون جایزه‌ست (۱۶ به ۹) که آیتمش کوچیک‌تره و دورش بازه؛ توی ردیف‌های لمسی میاد. اگه نباشه همون image میاد
+  // banner عکس بنر بزرگ بالاست (۱۲۰۰×۷۱۰، آیتم بالا سمت چپ) و shade رنگ تیره‌ی زیر نوشته‌ش
   raffles: [
-    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'btc', featured: true, title: 'یک‌صدم بیت‌کوین', desc: '۰٫۰۱ بیت‌کوین، مستقیم توی کیف پول نوبیتکست.', image: 'media/prizes/btc.webp', people: 9340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'NXB' },
-    { id: 'usdt', title: '۱۰۰ تتر', desc: '۱۰۰ تتر توی کیف پول نوبیتکست.', image: 'media/prizes/stack.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'NX100' },
-    { id: 'ledger', title: 'کیف پول سخت‌افزاری', desc: 'برای نگه داشتن رمزارزهات بیرون از اینترنت.', image: 'media/prizes/ledger.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', wide: 'media/prizes/wide/iphone.webp', banner: 'media/prizes/banner/iphone.webp', shade: '#3D1690', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'btc', featured: true, title: 'یک‌صدم بیت‌کوین', desc: '۰٫۰۱ بیت‌کوین، مستقیم توی کیف پول نوبیتکست.', image: 'media/prizes/btc.webp', wide: 'media/prizes/wide/btc.webp', banner: 'media/prizes/banner/btc.webp', shade: '#26124F', people: 9340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'NXB' },
+    { id: 'usdt', title: '۱۰۰ تتر', desc: '۱۰۰ تتر توی کیف پول نوبیتکست.', image: 'media/prizes/stack.webp', wide: 'media/prizes/wide/stack.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'NX100' },
+    { id: 'ledger', title: 'کیف پول سخت‌افزاری', desc: 'برای نگه داشتن رمزارزهات بیرون از اینترنت.', image: 'media/prizes/ledger.webp', wide: 'media/prizes/wide/ledger.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
     // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
-    { id: 'tether', live: true, chat: false, title: '۵۰ تتر', image: 'media/prizes/usdt.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'NX50' },
+    { id: 'tether', live: true, chat: false, title: '۵۰ تتر', image: 'media/prizes/usdt.webp', wide: 'media/prizes/wide/usdt.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'NX50' },
     // سه نمونه‌ی تموم‌شده برای «نتایج قرعه‌کشی‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
-    { id: 'past-won', title: '۲۰ تتر', image: 'media/prizes/usdt.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'NX20', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
-    { id: 'past-lost', title: 'سبد سه رمزارز', image: 'media/prizes/coins.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'NXS', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
-    { id: 'past-wait', title: 'یک میلیون اعتبار', image: 'media/prizes/wallet.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'NX1M' },
+    { id: 'past-won', title: '۲۰ تتر', image: 'media/prizes/usdt.webp', wide: 'media/prizes/wide/usdt.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'NX20', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
+    { id: 'past-lost', title: 'سبد سه رمزارز', image: 'media/prizes/coins.webp', wide: 'media/prizes/wide/coins.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'NXS', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
+    { id: 'past-wait', title: 'یک میلیون اعتبار', image: 'media/prizes/wallet.webp', wide: 'media/prizes/wide/wallet.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'NX1M' },
   ],
   // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true و وقتی چت روشنه نشون داده می‌شن
   liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۵۰ تتر خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر روز توی نوبیتکس معامله می‌کنم'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
   // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه)
   liveUsers: [['سارا م.', 'Y4P9KB'], ['علی ر.', 'BQ648R'], ['نگار ک.', 'G8Z4Y7'], ['امیر ح.', 'SWP595'], ['مریم ص.', '8KC8D6'], ['رضا ت.', 'DX87PG'], ['الهام ج.', 'F2ZJ3Y'], ['پویا ن.', '4GGT8S'], ['زهرا ق.', 'H7YC9S'], ['کیان ف.', 'B36M22'], ['مینا ش.', 'MK38N2'], ['حسین ب.', 'G8D4MH'], ['ترانه د.', 'C2Y57M'], ['آرش و.', 'GS9J7R']],
   shop: [
-    { id: 'course', title: 'دوره‌ی معامله‌گری', desc: 'یک دوره‌ی ویدیویی کوتاه برای شروع معامله.', image: 'media/prizes/course.webp', price: 300, delivery: 'code', prefix: 'NXC' },
-    { id: 'credit', title: '۵۰ هزار تومان اعتبار', desc: 'اعتبار کیف پول، برای معامله‌ی بعدیت.', image: 'media/prizes/wallet.webp', price: 900, delivery: 'code', prefix: 'NXW' },
-    { id: 'fee', title: '۵۰٪ تخفیف کارمزد', desc: 'روی کارمزد معامله‌هات، تا یک هفته.', image: 'media/prizes/fee.webp', price: 1200, delivery: 'code', prefix: 'NF50' },
-    { id: 'coin5', title: '۵ تتر', desc: 'مستقیم توی کیف پول نوبیتکست.', image: 'media/prizes/usdt.webp', price: 1500, delivery: 'code', prefix: 'NX5' },
+    { id: 'course', title: 'دوره‌ی معامله‌گری', desc: 'یک دوره‌ی ویدیویی کوتاه برای شروع معامله.', image: 'media/prizes/course.webp', wide: 'media/prizes/wide/course.webp', banner: 'media/prizes/banner/course.webp', shade: '#2A2390', price: 300, delivery: 'code', prefix: 'NXC' },
+    { id: 'credit', title: '۵۰ هزار تومان اعتبار', desc: 'اعتبار کیف پول، برای معامله‌ی بعدیت.', image: 'media/prizes/wallet.webp', wide: 'media/prizes/wide/wallet.webp', banner: 'media/prizes/banner/wallet.webp', shade: '#12395E', price: 900, delivery: 'code', prefix: 'NXW' },
+    { id: 'fee', title: '۵۰٪ تخفیف کارمزد', desc: 'روی کارمزد معامله‌هات، تا یک هفته.', image: 'media/prizes/fee.webp', wide: 'media/prizes/wide/fee.webp', banner: 'media/prizes/banner/fee.webp', shade: '#7A3D00', price: 1200, delivery: 'code', prefix: 'NF50' },
+    { id: 'coin5', title: '۵ تتر', desc: 'مستقیم توی کیف پول نوبیتکست.', image: 'media/prizes/usdt.webp', wide: 'media/prizes/wide/usdt.webp', banner: 'media/prizes/banner/usdt.webp', shade: '#07403D', price: 1500, delivery: 'code', prefix: 'NX5' },
   ],
   codeDays: 30,
 

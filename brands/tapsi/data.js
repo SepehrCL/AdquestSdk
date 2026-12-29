@@ -117,27 +117,30 @@ BRANDS.tapsi = {
   // جایزه‌ی هفتگی جدول هر بازی، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه. یه بازی می‌تونه prizes خودش رو داشته باشه
   gamePrizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }],
 
+  prizeRows: true, // توی هر دو تب جوایز (قرعه‌کشی و فروشگاه جم) بنرها بالا و زیرش یه ردیف کارت لمسی. برای برگشتن به نسخه‌ی اول، این خط رو پاک کن
+  // wide عکس افقی همون جایزه‌ست (۱۶ به ۹) که آیتمش کوچیک‌تره و دورش بازه؛ توی ردیف‌های لمسی میاد. اگه نباشه همون image میاد
+  // banner عکس بنر بزرگ بالاست (۱۲۰۰×۷۱۰، آیتم بالا سمت چپ) و shade رنگ تیره‌ی زیر نوشته‌ش
   raffles: [
-    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'ride', featured: true, title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
-    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
-    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', wide: 'media/prizes/wide/iphone.webp', banner: 'media/prizes/banner/iphone.webp', shade: '#8A2F0E', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'ride', featured: true, title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', wide: 'media/prizes/wide/ride.webp', banner: 'media/prizes/banner/ride.webp', shade: '#172549', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
+    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', wide: 'media/prizes/wide/credit.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
+    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', wide: 'media/prizes/wide/gold.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
     // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
-    { id: 'trips', live: true, chat: false, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
+    { id: 'trips', live: true, chat: false, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', wide: 'media/prizes/wide/trip.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
     // سه نمونه‌ی تموم‌شده برای «نتایج قرعه‌کشی‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
-    { id: 'past-won', title: 'یک میلیون اعتبار', image: 'media/prizes/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TP1M', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
-    { id: 'past-lost', title: '۵ سفر رایگان', image: 'media/prizes/trip.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TP05', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
-    { id: 'past-wait', title: 'سبد خرید رایگان', image: 'media/prizes/market.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'TPM' },
+    { id: 'past-won', title: 'یک میلیون اعتبار', image: 'media/prizes/credit.webp', wide: 'media/prizes/wide/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TP1M', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
+    { id: 'past-lost', title: '۵ سفر رایگان', image: 'media/prizes/trip.webp', wide: 'media/prizes/wide/trip.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TP05', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
+    { id: 'past-wait', title: 'سبد خرید رایگان', image: 'media/prizes/market.webp', wide: 'media/prizes/wide/market.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'TPM' },
   ],
   // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true نشون داده می‌شن
   liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۱۰ تا سفر خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر روز با تپسی می‌رم سر کار'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
   // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه): اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
   liveUsers: [['سارا م.', 'Y4P9KB'], ['علی ر.', 'BQ648R'], ['نگار ک.', 'G8Z4Y7'], ['امیر ح.', 'SWP595'], ['مریم ص.', '8KC8D6'], ['رضا ت.', 'DX87PG'], ['الهام ج.', 'F2ZJ3Y'], ['پویا ن.', '4GGT8S'], ['زهرا ق.', 'H7YC9S'], ['کیان ف.', 'B36M22'], ['مینا ش.', 'MK38N2'], ['حسین ب.', 'G8D4MH'], ['ترانه د.', 'C2Y57M'], ['آرش و.', 'GS9J7R']],
   shop: [
-    { id: 'ship', title: 'ارسال رایگان', desc: 'برای ۲ سفارش بعدیت از تپسی‌شاپ.', image: 'media/prizes/ship.webp', price: 300, delivery: 'promo', prefix: 'TS0' },
-    { id: 'food', title: '۴۰٪ تخفیف غذا', desc: 'توی تپسی‌فود، تا سقف ۱۰۰ هزار تومان، برای ۲ سفارش.', image: 'media/prizes/food.webp', price: 900, delivery: 'promo', prefix: 'TF40' },
-    { id: 'trip', title: '۳۰٪ تخفیف سفر', desc: 'سفر شهری، تا سقف ۶۰ هزار تومان، برای ۳ سفر.', image: 'media/prizes/trip.webp', price: 1200, delivery: 'code', prefix: 'TR30' },
-    { id: 'market', title: 'اعتبار تپسی‌مارکت', desc: '۵۰ هزار تومان، برای خرید بالای ۳۰۰ هزار تومان.', image: 'media/prizes/market.webp', price: 1500, delivery: 'promo', prefix: 'TM50' },
+    { id: 'ship', title: 'ارسال رایگان', desc: 'برای ۲ سفارش بعدیت از تپسی‌شاپ.', image: 'media/prizes/ship.webp', wide: 'media/prizes/wide/ship.webp', banner: 'media/prizes/banner/ship.webp', shade: '#4C2468', price: 300, delivery: 'promo', prefix: 'TS0' },
+    { id: 'food', title: '۴۰٪ تخفیف غذا', desc: 'توی تپسی‌فود، تا سقف ۱۰۰ هزار تومان، برای ۲ سفارش.', image: 'media/prizes/food.webp', wide: 'media/prizes/wide/food.webp', banner: 'media/prizes/banner/food.webp', shade: '#0C4A2B', price: 900, delivery: 'promo', prefix: 'TF40' },
+    { id: 'trip', title: '۳۰٪ تخفیف سفر', desc: 'سفر شهری، تا سقف ۶۰ هزار تومان، برای ۳ سفر.', image: 'media/prizes/trip.webp', wide: 'media/prizes/wide/trip.webp', banner: 'media/prizes/banner/trip.webp', shade: '#0A464C', price: 1200, delivery: 'code', prefix: 'TR30' },
+    { id: 'market', title: 'اعتبار تپسی‌مارکت', desc: '۵۰ هزار تومان، برای خرید بالای ۳۰۰ هزار تومان.', image: 'media/prizes/market.webp', wide: 'media/prizes/wide/market.webp', banner: 'media/prizes/banner/market.webp', shade: '#7A2A10', price: 1500, delivery: 'promo', prefix: 'TM50' },
   ],
   codeDays: 30,
 

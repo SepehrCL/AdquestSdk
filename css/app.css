@@ -188,12 +188,12 @@ button.hero { transition: transform .3s var(--spring); } button.hero:active { tr
 /* برند روشن (tone: 'light'). چیدمان و اندازه‌ها همون قالبه و این‌جا عوض نمی‌شه؛ فقط رنگ، خط دور و سایه.
    هر کارتی که می‌شه روش زد: زمینه‌ی جدا از صفحه + یه خط دور نازک + یه ذره سایه‌ی نرم، بدون لبه‌ی پایین. هر چی فقط خوندنیه: تخت */
 [data-tone=light] { color-scheme: light; }
-[data-tone=light] :is(.row:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 85%, #fff), 0 2px 5px rgba(23,37,73,.11); }
+[data-tone=light] :is(.row:not(.is-done), .td:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 85%, #fff), 0 2px 5px rgba(23,37,73,.11); }
 [data-tone=light] :is(.head .round, .bar .round, .balance, .btn.soft, .reset) { background: var(--surf); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 85%, #fff), 0 2px 5px rgba(23,37,73,.11); }
 [data-tone=light] :is(.pays > div, .n, .old, .seg, .tm-c, .mseg, .sw, .is-done, .rf:disabled) { background: var(--flat); } [data-tone=light] .rf .tm-c { background: var(--surf); } [data-tone=light] .steps .ok .n { background: var(--good); }
 [data-tone=light] .seg::before, [data-tone=light] .mseg [aria-pressed=true] { background: var(--surf); box-shadow: 0 1px 4px rgba(23,37,73,.2); } [data-tone=light] .reset, [data-tone=light] .opts button { border-color: transparent; }
 [data-tone=light] .opts [aria-pressed=true] { border-color: var(--pick); background: var(--pick-bg); } [data-tone=light] :is(.row, .gx) .gm { background: var(--surf); box-shadow: inset 0 0 0 1px var(--card-b); } [data-tone=light] .gm i { background: #7C5CF0; }
-[data-tone=light] .genres [aria-pressed=true] { background: var(--amber); }
+[data-tone=light] .tds { margin-block: -3px -9px; padding-block: 3px 9px; } /* جا برای سایه‌ی کارت‌ها */ [data-tone=light] .genres [aria-pressed=true] { background: var(--amber); }
 [data-tone=light] .panel:not(.clear) { background: var(--surf); color: var(--ink); } [data-tone=light] .panel .meter { background: var(--s4); } [data-tone=light] .btn:disabled { background: var(--s4); }
 [data-tone=light] .tk { --beam: var(--beam2); } [data-tone=light] .paper { filter: drop-shadow(0 10px 22px rgba(23,37,73,.18)); } [data-tone=light] .toast { box-shadow: 0 8px 24px rgba(23,37,73,.25); }
 /* پرده‌ی عوض شدن برند */

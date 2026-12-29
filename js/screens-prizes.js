@@ -64,7 +64,7 @@ function raffleCard(r, i) {
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }
-// آزمایشی (prizeRows: true توی data.js): دکمه‌های بالا، بعد بنرها و زیرش یه ردیف کارت که با انگشت جابه‌جا می‌شه؛ قرعه‌کشی و فروشگاه جم هر کدوم تب خودشون رو دارن. عکس تمیز بالای کارته و نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
+// چیدمان جوایز (prizeRows: true توی data.js): دکمه‌های بالا، بعد بنرها و زیرش یه ردیف کارت که با انگشت جابه‌جا می‌شه؛ قرعه‌کشی و فروشگاه جم هر کدوم تب خودشون رو دارن. عکس تمیز بالای کارته و نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
 // ترتیب کارت: عکس و تعداد بلیتت روش، اسم، قیمت و تعداد شرکت‌کننده‌ها، دکمه. کل کارت کلیک می‌خوره و صفحه‌ی خودش رو باز می‌کنه؛ خرید همون‌جا تأیید می‌شه
 const tile = (x, i, act, { badge = '', price = '', side = '', cta, cls = '' }) => `<button type="button" class="td ${cls}" data-act="go:${act}" style="--i:${i}">${pic({ ...x, image: x.wide || x.image })}${badge}<span class="td-b"><b>${x.title}</b><span class="td-r">${price}${side}</span>${cta}</span></button>`;
 const cta = (label, soft) => `<span class="go ${soft ? 'soft' : ''}">${label}</span>`;

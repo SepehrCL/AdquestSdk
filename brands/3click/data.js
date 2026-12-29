@@ -114,27 +114,30 @@ BRANDS['3click'] = {
   // جایزه‌ی هفتگی جدول هر بازی، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه. یه بازی می‌تونه prizes خودش رو داشته باشه
   gamePrizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }],
 
+  prizeRows: true, // توی هر دو تب جوایز (قرعه‌کشی و فروشگاه جم) بنرها بالا و زیرش یه ردیف کارت لمسی. برای برگشتن به نسخه‌ی اول، این خط رو پاک کن
+  // wide عکس افقی همون جایزه‌ست (۱۶ به ۹) که آیتمش کوچیک‌تره و دورش بازه؛ توی ردیف‌های لمسی میاد. اگه نباشه همون image میاد
+  // banner عکس بنر بزرگ بالاست (۱۲۰۰×۷۱۰، آیتم بالا سمت چپ) و shade رنگ تیره‌ی زیر نوشته‌ش
   raffles: [
-    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'antalya', featured: true, title: 'تور دونفره‌ی آنتالیا', desc: 'پرواز و هتل برای دو نفر.', image: 'media/prizes/antalya.webp', people: 9340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'contact' },
-    { id: 'kish', title: 'تور دونفره‌ی کیش', desc: 'پرواز و هتل برای دو نفر.', image: 'media/prizes/kish.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
-    { id: 'hotel', title: 'دو شب هتل', desc: 'دو شب اقامت توی هتل پنج‌ستاره.', image: 'media/prizes/hotel.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', wide: 'media/prizes/wide/iphone.webp', banner: 'media/prizes/banner/iphone.webp', shade: '#8E1440', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'antalya', featured: true, title: 'تور دونفره‌ی آنتالیا', desc: 'پرواز و هتل برای دو نفر.', image: 'media/prizes/antalya.webp', wide: 'media/prizes/wide/antalya.webp', banner: 'media/prizes/banner/antalya.webp', shade: '#0B478C', people: 9340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'contact' },
+    { id: 'kish', title: 'تور دونفره‌ی کیش', desc: 'پرواز و هتل برای دو نفر.', image: 'media/prizes/kish.webp', wide: 'media/prizes/wide/kish.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
+    { id: 'hotel', title: 'دو شب هتل', desc: 'دو شب اقامت توی هتل پنج‌ستاره.', image: 'media/prizes/hotel.webp', wide: 'media/prizes/wide/hotel.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
     // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
-    { id: 'flight-gift', live: true, chat: false, title: 'پرواز رایگان', image: 'media/prizes/flight.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TCF' },
+    { id: 'flight-gift', live: true, chat: false, title: 'پرواز رایگان', image: 'media/prizes/flight.webp', wide: 'media/prizes/wide/flight.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TCF' },
     // سه نمونه‌ی تموم‌شده برای «نتایج قرعه‌کشی‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
-    { id: 'past-won', title: '۵۰۰ هزار تومان اعتبار', image: 'media/prizes/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TC5', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
-    { id: 'past-lost', title: 'پرواز رایگان', image: 'media/prizes/flight.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TCP', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
-    { id: 'past-wait', title: 'تشریفات فرودگاه', image: 'media/prizes/cip.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'TCI' },
+    { id: 'past-won', title: '۵۰۰ هزار تومان اعتبار', image: 'media/prizes/credit.webp', wide: 'media/prizes/wide/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TC5', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
+    { id: 'past-lost', title: 'پرواز رایگان', image: 'media/prizes/flight.webp', wide: 'media/prizes/wide/flight.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TCP', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
+    { id: 'past-wait', title: 'تشریفات فرودگاه', image: 'media/prizes/cip.webp', wide: 'media/prizes/wide/cip.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'TCI' },
   ],
   // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true و وقتی چت روشنه نشون داده می‌شن
   liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', 'پرواز رایگان خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من همیشه از سه‌کلیک می‌خرم'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
   // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه)
   liveUsers: [['سارا م.', 'Y4P9KB'], ['علی ر.', 'BQ648R'], ['نگار ک.', 'G8Z4Y7'], ['امیر ح.', 'SWP595'], ['مریم ص.', '8KC8D6'], ['رضا ت.', 'DX87PG'], ['الهام ج.', 'F2ZJ3Y'], ['پویا ن.', '4GGT8S'], ['زهرا ق.', 'H7YC9S'], ['کیان ف.', 'B36M22'], ['مینا ش.', 'MK38N2'], ['حسین ب.', 'G8D4MH'], ['ترانه د.', 'C2Y57M'], ['آرش و.', 'GS9J7R']],
   shop: [
-    { id: 'insurance', title: 'بیمه‌ی مسافرتی', desc: 'برای سفر بعدیت، تا ۱۰ روز.', image: 'media/prizes/insurance.webp', price: 300, delivery: 'code', prefix: 'TCB' },
-    { id: 'stay', title: '۲۰٪ تخفیف هتل', desc: 'برای رزرو بعدی هتل توی سه‌کلیک.', image: 'media/prizes/hotel.webp', price: 900, delivery: 'promo', prefix: 'TH20' },
-    { id: 'credit', title: '۵۰۰ هزار تومان اعتبار', desc: 'برای پرواز، هتل یا تور بعدیت.', image: 'media/prizes/credit.webp', price: 1200, delivery: 'code', prefix: 'TC5' },
-    { id: 'cip', title: 'تشریفات فرودگاه', desc: 'ورود یک نفر به سالن تشریفات فرودگاه.', image: 'media/prizes/cip.webp', price: 1500, delivery: 'code', prefix: 'TCI' },
+    { id: 'insurance', title: 'بیمه‌ی مسافرتی', desc: 'برای سفر بعدیت، تا ۱۰ روز.', image: 'media/prizes/insurance.webp', wide: 'media/prizes/wide/insurance.webp', banner: 'media/prizes/banner/insurance.webp', shade: '#253459', price: 300, delivery: 'code', prefix: 'TCB' },
+    { id: 'stay', title: '۲۰٪ تخفیف هتل', desc: 'برای رزرو بعدی هتل توی سه‌کلیک.', image: 'media/prizes/hotel.webp', wide: 'media/prizes/wide/hotel.webp', banner: 'media/prizes/banner/hotel.webp', shade: '#7A3D00', price: 900, delivery: 'promo', prefix: 'TH20' },
+    { id: 'credit', title: '۵۰۰ هزار تومان اعتبار', desc: 'برای پرواز، هتل یا تور بعدیت.', image: 'media/prizes/credit.webp', wide: 'media/prizes/wide/credit.webp', banner: 'media/prizes/banner/credit.webp', shade: '#12497C', price: 1200, delivery: 'code', prefix: 'TC5' },
+    { id: 'cip', title: 'تشریفات فرودگاه', desc: 'ورود یک نفر به سالن تشریفات فرودگاه.', image: 'media/prizes/cip.webp', wide: 'media/prizes/wide/cip.webp', banner: 'media/prizes/banner/cip.webp', shade: '#35246B', price: 1500, delivery: 'code', prefix: 'TCI' },
   ],
   codeDays: 30,
 
