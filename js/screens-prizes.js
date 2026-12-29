@@ -59,15 +59,15 @@ function raffleCard(r, i) {
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }
-// آزمایشی (raffleRow: true توی data.js): قرعه‌کشی اصلی بنر بزرگه و بقیه یه ردیف کارت سبک‌تر که با انگشت جابه‌جا می‌شه. پایین هر دو، همون عکسه که مات شده و نوشته روشه
+// آزمایشی (raffleRow: true توی data.js): قرعه‌کشی اصلی بنر بزرگه و بقیه یه ردیف کارت سبک‌تر که با انگشت جابه‌جا می‌شه. عکس تمیز بالاست و همه‌ی نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
 function raffleTile(r, i, wide) {
-  const have = Store.chancesOf(r).length, n = peopleOf(r), k = wide ? 20 : 18;
-  const state = isLive(r) ? liveTag : isPast(r) ? 'تمام شده' : `<span class="cost">${tokenIcon(k)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', k)}${plus(1)}</span></span>`;
-  return `<button type="button" class="td ${wide ? 'wide' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="td-bg" aria-hidden="true">${pic(r)}</span>${pic(r)}<span class="td-c">${have ? `<span class="have">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${n ? `<span class="have ppl">${icon('users', 16)}${fa(n)} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span><span class="td-b"><span class="td-t"><b class="h1">${r.title}</b><span class="td-p">${state}</span></span>${wide ? timer(r) : ''}</span></button>`;
+  const have = Store.chancesOf(r).length, k = wide ? 20 : 18, mine = have ? `<span class="mine-n">${icon('ticket', k)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
+  const state = isLive(r) ? liveTag : isPast(r) ? '<small>تمام شده</small>' : `<span class="cost">${tokenIcon(k)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', k)}${plus(1)}</span></span>`;
+  return `<button type="button" class="td ${wide ? 'wide' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic({ ...r, image: r.wide || r.image })}<span class="td-b"><span class="td-r"><b class="h1">${r.title}</b>${mine}</span><span class="td-r">${wide ? `<span class="td-t">${peopleTag(r)}${state}</span>${timer(r)}` : peopleTag(r) + state}</span></span></button>`;
 }
 function raffleRow(xs) {
   const main = mainRaffle(), rest = xs.filter((r) => r !== main);
-  return `${main ? raffleTile(main, 1, true) : ''}<div class="tds" role="group" aria-label="قرعه‌کشی‌ها" data-keep="raffles">${rest.map((r, i) => raffleTile(r, i + 2)).join('')}</div>`;
+  return `${main ? raffleTile(main, 1, true) : ''}${rest.length ? `<h2 class="h2">قرعه‌کشی‌ها</h2><div class="tds" role="group" aria-label="قرعه‌کشی‌ها" data-keep="raffles">${rest.map((r, i) => raffleTile(r, i + 2)).join('')}</div>` : ''}`;
 }
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;

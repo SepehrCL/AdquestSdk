@@ -33,7 +33,7 @@ b, strong { font-weight: 700; }
 .h1, .step output { font: var(--headline-l); }
 .sheet .h1, .w-n b, .stub-n b { font: var(--headline-m); }
 .qz .asks .h1 { font: var(--headline-m); } @container app (max-height: 660px) { .qz .asks .h1 { font: var(--headline-s); } }
-.head .h1, .qz .h1, .stub-t b, .mg-s, .bd-t .h1 { font: var(--headline-s); } .td .h1 { font: var(--title-m); } .td.wide .h1 { font: var(--headline-m); } @container app (max-width: 379px) { .td.wide .h1 { font: var(--headline-s); } }
+.head .h1, .qz .h1, .stub-t b, .mg-s, .bd-t .h1 { font: var(--headline-s); } .td .h1 { font: var(--title-m); } .td :is(.cost, .mine-n) { font: var(--label-l); font-weight: 700; } .td.wide :is(.cost, .mine-n) { font: var(--title-m); } .td.wide .h1 { font: var(--headline-m); } @container app (max-width: 379px) { .td.wide .h1 { font: var(--headline-s); } }
 .h2, .lead, .tiles button, .player-t b, .none b, .tm-c b, .pod b { font: var(--title-l); }
 
 /* عنوان کارت و دکمه‌ی اصلی */
