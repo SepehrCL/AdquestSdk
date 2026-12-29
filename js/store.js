@@ -1,7 +1,8 @@
 // وضعیت کاربر: توی مرورگر ذخیره می‌شه. برای اتصال واقعی، همین تابع‌ها باید به سرور وصل بشن.
 const keyOf = () => `${DATA.id}-club-v1`; // هر برند حساب خودش رو داره
 const DAY = 864e5;
-const today = () => new Date().toLocaleDateString('en-CA');
+const dayKey = (ago = 0, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() - ago); return d.toLocaleDateString('en-CA'); };
+const today = () => dayKey();
 
 const Store = {
   s: null,
@@ -25,21 +26,25 @@ const Store = {
   reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
 
   // جایزه‌ی یه مأموریت
-  reward(q, { finish = true } = {}) {
+  reward(q, { finish = true, pay = q } = {}) {
     if (finish && this.s.done[q.id]) return false;
-    this.s.last = { id: q.id, tokens: q.tokens, gems: q.gems, from: this.s.tokens };
-    this.s.tokens += q.tokens; this.s.gems += q.gems;
+    const { tokens = 0, gems = 0 } = pay;
+    this.s.last = { id: q.id, tokens, gems, from: this.s.tokens };
+    this.s.tokens += tokens; this.s.gems += gems;
     if (finish) this.s.done[q.id] = Date.now();
     this.save();
-    emit('reward', { quest: q.id, tokens: q.tokens, gems: q.gems });
+    emit('reward', { quest: q.id, tokens, gems });
     return true;
   },
-  dailyReady() { return this.s.daily.last !== today() && this.s.daily.count < 7; },
+  // چند روز پشت سر هم اومده؛ اگه یه روز جا بیفته، از صفر شروع می‌شه
+  streak() { const { count, last } = this.s.daily; return count < 7 && last && last !== today() && last !== dayKey(1) ? 0 : count; },
+  dailyReady() { return this.s.daily.last !== today() && this.streak() < 7; },
+  // روزهای ۱ تا ۶ جایزه‌ی کوچیک همون روز (day)، روز هفتم جایزه‌ی بزرگ خود مأموریت
   checkIn(q) {
     if (!this.dailyReady()) return false;
-    this.s.daily.count++; this.s.daily.last = today();
-    if (this.s.daily.count >= 7) this.s.done[q.id] = Date.now();
-    return this.reward(q, { finish: false });
+    const n = this.streak() + 1, full = n >= 7; this.s.daily = { count: n, last: today() };
+    if (full) this.s.done[q.id] = Date.now();
+    return this.reward(q, { finish: false, pay: full ? q : q.day || {} });
   },
   isOpen(q) { return !this.s.done[q.id] && (q.type !== 'daily' || this.dailyReady()); },
 

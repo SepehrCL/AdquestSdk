@@ -20,10 +20,11 @@ const KINDS = {
   gem: { path: '/prizes/gem', label: 'فروشگاه جم', icon: gemIcon, body: () => segText('با جم جایزه بخر. هر جایزه رو فقط یه بار می‌تونی بخری.') + prizeList('gem') },
 };
 
-// اگه جا تنگ باشه، قیمت کامل می‌ره خط بعد ولی عدد از «توکن» جدا نمی‌شه
-const perTicket = (r) => `<span>هر بلیت قرعه‌کشی <span class="nb">${fa(r.price)} توکن</span></span>`;
+// چند نفر شرکت کردن؛ توی نمونه، خود کاربر هم وقتی بلیت بگیره اضافه می‌شه
+const peopleOf = (r) => (r.people ? r.people + (DATA.demo && !isPast(r) && !isLive(r) && Store.chancesOf(r).length ? 1 : 0) : 0);
+const peopleTag = (r) => (peopleOf(r) ? `<small class="ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></small>` : '');
 // قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
-const raffleBanner = (r, i, tone = 'c-main') => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero ${tone} hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(isLive(r) ? { ...r, image: r.liveImage || r.image } : r)}</span>${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)} بلیت<span class="sr"> داری</span></span>` : ''}
+const raffleBanner = (r, i, tone = 'c-main') => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero ${tone} hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(isLive(r) ? { ...r, image: r.liveImage || r.image } : r)}</span><span class="chips">${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${peopleOf(r) ? `<span class="chip ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span>
   <span class="hero-b"><span class="h1">${r.title}</span>${isLive(r) ? `<span class="hero-r">${liveTag}<span class="hero-go">تماشا کن</span></span>` : `<span class="hero-r"><span><span class="hero-m">هر بلیت قرعه‌کشی</span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} توکن</span></span></span>${timer(r, true)}</span>`}</span></button>`; };
 // بنرها ورق می‌خورن: قرعه‌کشی اصلی، بعد در حال برگزاری، بعد بقیه‌ی قرعه‌کشی‌هایی که featured دارن
 const BAN_TONES = ['c-main', 'c-wine', 'c-blue'];
@@ -51,11 +52,12 @@ document.addEventListener('pointerdown', (e) => {
   addEventListener('pointermove', drag); addEventListener('pointerup', end, { once: true });
 });
 const liveMark = (t) => `<span class="live"><i aria-hidden="true"></i>${t}</span>`, liveTag = liveMark('در حال برگزاری');
+// کارت خلوت: عکس، اسم، تعداد شرکت‌کننده‌ها، زیرش قیمت با قرمز و کنارش یه بلیت که می‌گیره، و فلش سمت چپ. زمان و بقیه‌ی جزئیات توی صفحه‌ی خودشه
 function raffleCard(r, i) {
-  const have = Store.chancesOf(r).length, past = isPast(r), price = past ? '' : `<span class="price">${tokenIcon(16)}${perTicket(r)}</span>`;
+  const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`;
   const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
-  if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${liveTag}<small>برای تماشا بزن</small></span>${icon('left', 20)}</button>`;
-  return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${past ? '<small>تمام شده</small>' : timer(r)}${price}</span>${icon('left', 20)}</button>`;
+  if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
+  return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
@@ -131,7 +133,7 @@ function runReel(root) {
 }
 
 const noTicket = '<p class="desc">توی این قرعه‌کشی بلیت نداری.</p>';
-const peopleRow = (r) => (r.people ? [['تعداد شرکت‌کننده‌ها', `${fa(r.people)} نفر`]] : []);
+const peopleRow = (r) => (r.people ? [['تعداد شرکت‌کننده‌ها', `${fa(peopleOf(r))} نفر`]] : []);
 // ساعت شروع. قرعه‌کشی نمونه همیشه زنده‌ست، پس شروعش رو آخرین نیم‌ساعت امروز نشون می‌ده
 const began = (r) => { const at = DATA.demo ? new Date(Date.now() - (Date.now() % 18e5)) : new Date(r.drawAt), x = { drawAt: at }; return `${faDate(at) === faDate(Date.now()) ? 'امروز' : `${drawWeek(x)} ${drawDay(x)}`}، ${drawTime(x)}`; };
 // روی گوشی‌های کوتاه جا نداره و پنهونه
@@ -146,19 +148,21 @@ const livePage = (r) => ({
 // چت پخش زنده. پیام‌های بقیه نمونه‌ان (liveChat توی data.js) و پیام کاربر فقط همین‌جا دیده می‌شه؛ نسخه‌ی واقعی باید به سرور وصل بشه
 const chats = {}; // تا وقتی برنامه بازه، با رفتن و برگشتن پیام‌ها پاک نمی‌شن
 const chatLine = (m) => `<li class="${m.me ? 'me' : ''}"><b>${esc(m.name)}</b> <span dir="auto">${esc(m.text)}</span></li>`;
-const chatBox = () => `<section class="talk" aria-label="چت"><ul class="talk-l" role="log" aria-live="off" aria-label="پیام‌ها" tabindex="0"></ul><form class="talk-f"><input type="text" name="msg" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="پیام تو" placeholder="پیام بنویس"><button type="submit" class="round" aria-label="فرستادن" disabled>${icon('send', 22)}</button></form></section>`;
+const chatBox = () => `<section class="talk" aria-label="چت"><button type="button" class="talk-x"></button><ul class="talk-l" role="log" aria-live="off" aria-label="پیام‌ها" tabindex="0"></ul><form class="talk-f"><input type="text" name="msg" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="پیام تو" placeholder="پیام بنویس"><button type="submit" class="round" aria-label="فرستادن" disabled>${icon('send', 22)}</button></form></section>`;
 function runChat(root, r) {
   const list = $('.talk-l', root), form = $('.talk-f', root); if (!list) return undefined;
   const demo = (DATA.demo && DATA.liveChat) || [], sample = (i) => { const [name, text] = demo[i % demo.length]; return { name, text }; }, chat = (chats[r.id] ||= { next: Math.min(3, demo.length), all: demo.slice(0, 3).map((_, i) => sample(i)) });
+  const box = $('.talk', root), tog = $('.talk-x', root); // یه دکمه هم می‌بنده هم باز می‌کنه؛ وقتی بسته‌ست فقط همین دکمه روی تصویر می‌مونه
+  const fold = (off) => { chat.off = off; box.classList.toggle('off', off); tog.setAttribute('aria-expanded', !off); tog.innerHTML = off ? `<span>${icon('chat', 20)}چت<i class="dot off"></i></span>` : `<span>${icon('x', 18)}بستن چت</span>`; if (!off) down(); };
   const input = form.msg, send = $('button', form), down = () => { list.scrollTop = list.scrollHeight; }; let timer = 0;
   const add = (m, mine) => {
     const stay = !mine && list.scrollHeight - list.scrollTop - list.clientHeight > 40; // داره پیام‌های قبلی رو می‌خونه؛ نپره پایین
     chat.all.push(m); list.insertAdjacentHTML('beforeend', chatLine(m)); list.lastElementChild.classList.add('new');
     if (chat.all.length > 60) { chat.all.shift(); const h = list.scrollHeight; list.firstElementChild.remove(); if (stay) list.scrollTop -= h - list.scrollHeight; }
-    if (!stay) down();
+    if (!stay) down(); if (chat.off) $('.dot', tog)?.classList.remove('off'); // پیام تازه وقتی چت بسته‌ست
   };
   const later = () => { timer = setTimeout(() => { add(sample(chat.next++)); later(); }, 2200 + Math.random() * 2300); };
-  list.innerHTML = chat.all.map(chatLine).join(''); down(); if (demo.length) later();
+  list.innerHTML = chat.all.map(chatLine).join(''); fold(!!chat.off); tog.addEventListener('click', () => { fold(!chat.off); buzz(8); move(chat.off ? tog : list, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); }); down(); if (demo.length) later();
   input.addEventListener('input', () => { send.disabled = !input.value.trim(); });
   send.addEventListener('mousedown', (e) => e.preventDefault()); // کیبورد گوشی بعد از فرستادن باز بمونه
   form.addEventListener('submit', (e) => { e.preventDefault(); const text = input.value.trim(); if (!text) return; add({ name: 'تو', text, me: true }, true); input.value = ''; send.disabled = true; emit('chat', { raffle: r.id, text }); });
@@ -198,7 +202,7 @@ Screens.raffle = (id) => {
     title: r.title,
     html: prizePage({
       x: r, back: '/prizes', chip: tokenIcon(18) + fa(s.tokens),
-      body: timer(r, true) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`], ...codesRow(r)]),
+      body: timer(r, true) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`], ...peopleRow(r), ...codesRow(r)]),
       foot: `<div class="step"><div><b>چند تا بلیت؟</b><small></small></div><div class="step-c"><button type="button" data-up aria-label="یه بلیت بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یه بلیت کمتر">${icon('minus', 22, 2.5)}</button></div></div><div class="buy"></div>`,
     }),
     mount(root) {

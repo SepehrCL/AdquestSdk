@@ -45,7 +45,7 @@ Screens.history = (sub) => segPage({
     activate: async (code) => { await activate(code); $('.sheet [data-until]')?.remove(); const row = $(`[data-act="prize:${code}"]`, root); if (row) { $('small', row).textContent = 'فعال شده'; $('.dot', row)?.classList.add('off'); } newDot(); },
     demo: (a) => {
       const s = Store.s;
-      if (a === 'day') { s.daily.last = ''; Store.save(); toast('فردا شد! روز تازه باز شد'); }
+      if (a === 'day') { const n = Store.streak(); s.daily.last = s.daily.last ? dayKey(1, `${s.daily.last}T12:00`) : dayKey(1); Store.save(); toast(Store.streak() < n ? 'فردا شد! یه روز جا افتاد و از روز اول شروع شد' : 'فردا شد! روز تازه باز شد'); }
       if (a === 'rich') { s.tokens += 500; s.gems += 500; Store.save(); render(); }
       if (a === 'win') { Store.demoWin(); go('/won'); }
       if (a === 'color') { const at = PAINTS.findIndex((b) => b?.main === s.theme?.main); s.theme = PAINTS[(at + 1) % PAINTS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : `برگشت به رنگ ${DATA.name}`); }

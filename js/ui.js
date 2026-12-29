@@ -4,6 +4,9 @@ const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PATHS = {
+  lock: 'M7.500 11V8a4.500 4.500 0 0 1 9 0v3M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z',
+  users: 'M9 11.500a3.700 3.700 0 1 0 0-7.400a3.700 3.700 0 0 0 0 7.400M2.500 20c0-3.300 2.900-5.500 6.500-5.500s6.500 2.200 6.500 5.500M16 4.500a3.600 3.600 0 0 1 0 6.700M18.300 15c2 .8 3.200 2.600 3.200 5',
+  chat: 'M7.5 18.5L4 21.500V6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500V16a2.500 2.500 0 0 1-2.500 2.500z',
   right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7.5',
   clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7.5V12l3 2',
   route: 'M6.5 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M17.5 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M9 17.5h6a3.25 3.25 0 0 0 0-6.5H9a2.25 2.25 0 0 1 0-4.5h6',
@@ -23,7 +26,7 @@ const tokenIcon = (s = 18) => `<svg class="i" aria-hidden="true" width="${s}" he
 const gemIcon = (s = 18) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M6.5 3h11L23 9.5 12 22 1 9.5z" fill="#8B6CFF"/><path d="M6.5 3L1 9.5h22L17.5 3z" fill="#B7A2FF"/><path d="M12 3L7.5 9.5 12 22l4.5-12.5z" fill="#DDD2FF" opacity=".75"/></svg>`;
 // مشخصات کوتاه با آیکون، مثل ساعت + «۲۸ ثانیه»
 const tags = (xs, s = 16) => `<span class="tags">${xs.map(([i, t]) => `<span>${icon(i, s)}${t}</span>`).join('')}</span>`;
-const plus = (n) => `<span dir="ltr">${n < 0 ? '−' : '+'}${fa(Math.abs(n))}</span>`;
+const plus = (n) => `<span dir="ltr">${n < 0 ? '<i class="mn"></i>' : '+'}${fa(Math.abs(n))}</span>`; // فونت برند منفی نداره، خطش رو css می‌کشه
 
 // استیکرها. دستکش و پاپ‌کورن چندلایه‌ان تا جدا حرکت کنن.
 const img = (n, c = '') => `<img src="${asset(`art/${n}.${DATA.artType || 'png'}`)}" alt="" draggable="false" class="${c}">`;

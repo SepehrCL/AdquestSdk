@@ -3,7 +3,7 @@
 // رنگ کارت‌ها: main (نارنجی), blue (فیروزه‌ای), amber (کهربایی), wine و violet (سرمه‌ای), sand (شنی), pink (هلویی). آیکون‌ها: پوشه‌ی art
 BRANDS.tapsi = {
   name: 'تپسی', club: 'باشگاه تپسی', logo: 'art/logo.svg', logoOnMain: 'art/logo-white.svg', favicon: 'art/icon.svg',
-  art: { strip: 'ticket', win: 'coin' }, artType: 'webp', artStyle: '3d', questIcon: 'route',
+  art: { strip: 'ticket', win: 'coin', prize: 'prize' }, artType: 'webp', artStyle: '3d', questIcon: 'route',
 
   demo: true, // انتخاب برند و جای منو، دکمه‌ی «ریست همه‌چیز» و ابزار نمایش ته صفحه‌ی «تاریخچه». برای نسخه‌ی واقعی false کن.
   menu: 'bottom', // جای منو: bottom (پایین صفحه) یا top (بالا، زیر لوگو)
@@ -18,7 +18,7 @@ BRANDS.tapsi = {
     'out-bg': '#E3E7ED', frame: '#FFFFFF', bar: '#FFFFFF', s1: '#F7F8FA', s2: '#EFF0F1', s3: '#EFF0F1', s35: '#EFF0F1', s4: '#E5E7E9', s5: '#C9D0DC', s6: '#AEB7C7', off: '#737D92',
     glass: 'rgba(255,255,255,.94)', glass2: 'rgba(255,255,255,.94)', have: 'rgba(255,255,255,.95)', scrim: 'rgba(16,26,54,.45)', ink2: '#525E78', drop: 'rgba(23,37,73,.22)', sep: '#E4E6E8', track: '#DFE2E4', focus: '#2A4187', slot: '#172549', veil: 'rgba(16,26,54,.7)',
     card: '#F3F4F4', 'card-b': '#E0E2E3', 'card-e': '#CBCED0', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور، لبه‌ی پایین
-    'on-dark': '#FFFFFF', 'on-glass': '#172549', hi: '#C23C0C', 'have-t': '#C23C0C', link: '#C23C0C', bad: '#C62F22', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
+    'on-dark': '#FFFFFF', 'on-glass': '#172549', hi: '#C23C0C', 'have-t': '#C23C0C', link: '#C23C0C', bad: '#C62F22', cost: '#C62F22', wait: '#9E6500', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
     tint: '#FFE6DB', pick: '#F15623', 'pick-bg': '#FFF1EA', 'tile-pick': '#F15623', toast: '#172549', 'toast-t': '#FFFFFF',
     'main-bg': 'linear-gradient(165deg, #F8703C 0%, #F15623 30%, #D92D0B 100%)', btn: 'linear-gradient(180deg, #F05320, #DB3B0B)',
     // به‌جای نور پروژکتور سینما، خط‌های مورب حرکت
@@ -70,10 +70,10 @@ BRANDS.tapsi = {
         { q: 'دوست داری جایزه‌ت چی باشه؟', a: ['سفر رایگان', 'تخفیف غذا', 'اعتبار', 'خرید رایگان'] },
       ],
     },
-    {
-      id: 'daily', type: 'daily', color: 'sand', art: 'trophy', tokens: 10, gems: 10, until: '2027-01-20',
+    { // tokens و gems جایزه‌ی بزرگ روز هفتمه و باید از همه‌ی مأموریت‌ها بیشتر باشه؛ day جایزه‌ی کوچیک هر روزه (توکن، جم یا هر دو)
+      id: 'daily', type: 'daily', color: 'sand', art: 'trophy', tokens: 300, gems: 300, day: { tokens: 5 }, until: '2027-01-20',
       title: 'هفت روز با تپسی', kind: 'هر روز',
-      desc: 'هر روز یه سر به تپسی بزن و جایزه‌ی همون روز رو بگیر.',
+      desc: 'هر روز یه سر به تپسی بزن و جایزه‌ت رو بگیر.',
     },
     {
       id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, gems: 100, until: '2027-01-20',
@@ -101,12 +101,12 @@ BRANDS.tapsi = {
     prizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }] }],
 
   raffles: [
-    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'ride', featured: true, title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
-    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
-    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
-    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false چت رو برمی‌داره. عکس نمونه از Dylan Nolte، Unsplash
-    { id: 'trips', live: true, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
+    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'ride', featured: true, title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
+    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
+    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
+    { id: 'trips', live: true, chat: false, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
     // سه نمونه‌ی تموم‌شده برای «منقضی‌شده‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
     { id: 'past-won', title: 'یک میلیون اعتبار', image: 'media/prizes/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TP1M', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
     { id: 'past-lost', title: '۵ سفر رایگان', image: 'media/prizes/trip.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TP05', winners: [['نگار ک.', 7032], ['حسین ب.', 7761], ['الهام ج.', 6124], ['آرش و.', 6650], ['زهرا ق.', 9207]] },
