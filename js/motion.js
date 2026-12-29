@@ -26,7 +26,7 @@ function confetti({ x = 0.5, y = 0.35, n = 90, spread = 1 } = {}) {
   const app = $('#app'), c = document.createElement('canvas'), w = app.clientWidth, h = app.clientHeight, d = Math.min(2, devicePixelRatio || 1);
   c.className = 'fx'; c.width = w * d; c.height = h * d; app.append(c);
   const g = c.getContext('2d'); g.scale(d, d);
-  const col = ['#F5B02E', '#FFF1DC', '#F4A3B5', '#6B1230', '#FFDC85'];
+  const css = getComputedStyle(document.documentElement), col = [...['amber', 'cream', 'soft', 'deep'].map((k) => css.getPropertyValue('--' + k).trim()), '#FFDC85'];
   const P = Array.from({ length: n }, (_, i) => {
     const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 11) * spread;
     return { x: w * x, y: h * y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6 * spread, s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: col[i % col.length], o: i % 5 === 0 };

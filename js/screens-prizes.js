@@ -9,6 +9,7 @@ const meter = (p) => `<span class="gm" aria-hidden="true"><i style="--p:${Math.m
 const DELIVERY = {
   code: { label: 'کد فعال‌سازی', note: (o) => `تا ${codeUntil(o)} فعالش کن`, action: 'همین الان فعالش کن' },
   show: { label: 'کد استفاده', note: (o) => `تا ${codeUntil(o)} موقع خرید نشونش بده` },
+  promo: { label: 'کد تخفیف', note: (o) => `تا ${codeUntil(o)} موقع سفارش واردش کن` },
   contact: { label: 'کد پیگیری', note: () => 'برای تحویل، باهات تماس می‌گیریم' },
 };
 const deliveryOf = (o) => DELIVERY[prizeOf(o.id).delivery] || DELIVERY.code;
@@ -157,13 +158,13 @@ Screens.item = (id) => {
   };
 };
 
-const BRANDS = [null, { main: '#2456E6', deep: '#14236B', soft: '#A9C1FF' }, { main: '#0B8A5F', deep: '#0B3F32', soft: '#A5E3C8' }, { main: '#FFC21A', deep: '#6A4300', soft: '#FFE7A3' }];
+const PAINTS = [null, { main: '#2456E6', deep: '#14236B', soft: '#A9C1FF' }, { main: '#0B8A5F', deep: '#0B3F32', soft: '#A5E3C8' }, { main: '#FFC21A', deep: '#6A4300', soft: '#FFE7A3' }];
 Screens.wallet = () => {
   const s = Store.s;
   const card = (id, cls, ic, n, unit, text, link, to) => `<button type="button" class="w-card ${cls}" data-act="go:${to}" style="--i:${id}"><span class="w-n">${ic}<b>${fa(n)}</b>${unit}</span><span class="w-t">${text}</span><span class="w-l">${link}${icon('left', 16, 2.4)}</span></button>`;
   // نزدیک‌ترین چیزی که با جم می‌تونه بگیره
   const shop = [...DATA.shop].sort((a, b) => a.price - b.price), goal = shop.find((x) => x.price > s.gems) || shop[shop.length - 1], left = goal ? goal.price - s.gems : 0;
-  const kindOf = (h) => (h.tokens < 0 ? 'ticket' : h.gems < 0 ? 'gift' : 'clap');
+  const kindOf = (h) => (h.tokens < 0 ? 'ticket' : h.gems < 0 ? 'gift' : questIcon());
   const amount = (ic, n) => (n ? `<span>${ic}${plus(n)}</span>` : '');
   const days = []; for (const h of s.history.slice(0, 14)) { const d = faDay(h.at); if (days[days.length - 1]?.d !== d) days.push({ d, xs: [] }); days[days.length - 1].xs.push(h); }
   let i = 4;
@@ -174,7 +175,7 @@ Screens.wallet = () => {
         if (a === 'day') { s.daily.last = ''; Store.save(); toast('فردا شد! روز تازه باز شد'); }
         if (a === 'rich') { s.tokens += 500; s.gems += 500; Store.log('هدیه‌ی نمایشی', 500, 500); Store.save(); render(); }
         if (a === 'win') { Store.demoWin(); go('/won'); }
-        if (a === 'color') { const at = BRANDS.findIndex((b) => b?.main === s.theme?.main); s.theme = BRANDS[(at + 1) % BRANDS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : 'برگشت به رنگ فیلم‌نت'); }
+        if (a === 'color') { const at = PAINTS.findIndex((b) => b?.main === s.theme?.main); s.theme = PAINTS[(at + 1) % PAINTS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : `برگشت به رنگ ${DATA.name}`); }
       },
     },
     html: `${header(minePill())}<main class="wallet"><h1 class="h1">کیف من</h1>

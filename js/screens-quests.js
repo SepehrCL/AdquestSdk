@@ -2,8 +2,8 @@
 const Screens = {};
 const rewardChips = (q) => `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(q.tokens)} توکن</b><small>برای قرعه‌کشی</small></span></div><div>${gemIcon(28)}<span><b>${plus(q.gems)} جم</b><small>برای خرید جایزه</small></span></div></div>`;
 const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'];
-const PROFILE = [['photo', 'عکس پروفایل'], ['name', 'اسم و سال تولد'], ['genres', 'سه ژانر محبوبت']];
-const profileDone = () => PROFILE.filter(([k]) => Store.s.profile[k]).length;
+const profileSteps = () => [['photo', 'عکس پروفایل'], ['name', 'اسم و سال تولد'], ['genres', DATA.quests.find((q) => q.type === 'profile')?.pick.label]];
+const profileDone = () => profileSteps().filter(([k]) => Store.s.profile[k]).length;
 
 function questMeta(q) {
   const s = Store.s;
@@ -29,8 +29,8 @@ Screens.home = () => {
     html: `${header()}<main class="home">
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : hero.type === 'video' ? 'ببینش' : 'شروع کن'}</span></span></span></button>`
-        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker('coin')}</span><span class="hero-b"><h1 class="h1">همه رو رفتی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
-      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img('tickets')}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
+        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو رفتی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
+      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
       <h2 class="h2" style="--i:2">مأموریت‌های دیگه</h2>
       <div class="rows">${list.map(row).join('')}</div></main>`,
   };
@@ -62,9 +62,9 @@ Screens.quest = (id) => {
   }
   if (q.type === 'profile') {
     kind = `پروفایل، ${fa(profileDone())} از ۳ قدم`;
-    const next = PROFILE.find(([k]) => !s.profile[k]);
+    const next = profileSteps().find(([k]) => !s.profile[k]);
     const sub = { name: s.profile.name && `${esc(s.profile.name)}، ${faText(s.profile.year)}`, genres: s.profile.genres?.join('، ') };
-    body = steps(PROFILE.map(([k, t]) => [s.profile[k], t, sub[k], s.profile[k] || done ? '' : 'profile:' + k]));
+    body = steps(profileSteps().map(([k, t]) => [s.profile[k], t, sub[k], s.profile[k] || done ? '' : 'profile:' + k]));
     foot = next ? btn(next[1], 'profile:' + next[0]) : '';
     extra.act = { profile: (k) => profileSheet(q, k) };
   }
@@ -93,7 +93,7 @@ async function checkIn(q) {
 }
 
 async function shareInvite(q) {
-  const text = `با کد ${q.code} تو فیلم‌نت ثبت‌نام کن تا هر دومون جایزه بگیریم.`;
+  const text = q.share;
   if (navigator.share) { try { await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; if (await copyText(text)) toast('متن دعوت کپی شد'); } }
   else toast(await copyText(text) ? 'متن دعوت کپی شد، برای دوستت بفرست' : `کد دعوتت: ${q.code}`);
   emit('invite', { code: q.code });
@@ -122,8 +122,8 @@ function profileSheet(q, step) {
     });
   } else {
     const pick = new Set();
-    const w = sheet(`<h2 class="h1">سه ژانر محبوبت</h2><div class="genres">${q.genres.map((g) => `<button type="button" aria-pressed="false" data-sheet="g:${g}">${g}</button>`).join('')}</div><button type="button" class="btn primary" data-sheet="save" disabled>۳ تای دیگه انتخاب کن</button>`, {
-      label: 'ژانرهای محبوب',
+    const w = sheet(`<h2 class="h1">${q.pick.label}</h2><div class="genres">${q.pick.options.map((g) => `<button type="button" aria-pressed="false" data-sheet="g:${g}">${g}</button>`).join('')}</div><button type="button" class="btn primary" data-sheet="save" disabled>۳ تای دیگه انتخاب کن</button>`, {
+      label: q.pick.label,
       onAct: (a, _w, b) => {
         if (a === 'save') { p.genres = [...pick]; finish(); return; }
         const g = a.slice(2);
@@ -140,7 +140,7 @@ Screens.play = (id) => {
   const q = quest(id); if (q?.type !== 'video') return null;
   return {
     title: 'پخش ' + q.title, full: true,
-    html: `<div class="player"><video playsinline preload="auto" poster="${q.video.poster}" src="${q.video.src}"></video><button type="button" class="hit" aria-label="توقف یا پخش"><span class="bigplay" hidden>${icon('play', 40)}</span><span class="spin" hidden></span></button>
+    html: `<div class="player"><video playsinline preload="auto" poster="${asset(q.video.poster)}" src="${asset(q.video.src)}"></video><button type="button" class="hit" aria-label="توقف یا پخش"><span class="bigplay" hidden>${icon('play', 40)}</span><span class="spin" hidden></span></button>
       <div class="bar">${round('x', 'بستن', `back:/q/${id}`, 'dark')}<span class="segs">${['v', ...q.quiz].map(() => '<i><b></b></i>').join('')}</span><span class="bar-l">ویدیو</span></div>
       <div class="player-b"><div class="player-t"><div><b>با دقت ببین</b>${tags([['ask', `${fa(q.quiz.length)} سؤال داره`]])}</div><button type="button" class="round dark" data-mute aria-label="صدا"></button></div><div class="left" role="timer"><i></i><span></span></div></div></div>`,
     mount(root) {
@@ -222,7 +222,7 @@ Screens.survey = (id) => {
     title: q.title, full: true,
     html: `<div class="qz"><div class="bar"><button type="button" class="round" data-leave aria-label="بستن">${icon('x')}</button><span class="segs"></span><span class="bar-l"></span></div><div class="qz-body"></div><footer class="foot two"></footer></div>`,
     mount(root) {
-      const n = q.questions.length, sv = (Store.s.survey[id] ||= { a: Array(n).fill(-1) }), C = ['amber', 'red', 'pink', 'wine'];
+      const n = q.questions.length, sv = (Store.s.survey[id] ||= { a: Array(n).fill(-1) }), C = ['amber', 'main', 'pink', 'wine'];
       let at = Math.max(0, sv.a.findIndex((x) => x < 0)); if (sv.a.every((x) => x >= 0)) at = n - 1;
       const body = $('.qz-body', root), foot = $('.foot', root);
       const show = (dir = 1) => {
@@ -251,7 +251,7 @@ Screens.done = (id) => {
   const next = DATA.quests.find((x) => x.id !== id && x.type !== 'invite' && Store.isOpen(x));
   return {
     title: 'آفرین', full: true,
-    html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main><div class="coin3d">${img('coin')}</div><h1 class="shout">آفرین!</h1><p class="sr">${fa(l.tokens)} توکن و ${fa(l.gems)} جم گرفتی</p>
+    html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main><div class="coin3d">${img(DATA.art.win)}</div><h1 class="shout">آفرین!</h1><p class="sr">${fa(l.tokens)} توکن و ${fa(l.gems)} جم گرفتی</p>
       <div class="got" aria-hidden="true"><span>${tokenIcon(24)}<span dir="ltr">+<b data-t>۰</b></span> توکن</span><span>${gemIcon(24)}<span dir="ltr">+<b data-g>۰</b></span> جم</span></div></main>
       <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>${fa(left)} تا دیگه جمع کنی، می‌شه ${fa(n + 1)} شانس</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
       ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : btn('برو سراغ قرعه‌کشی', 'next:/prizes')}${btn('همه‌ی مأموریت‌ها', 'back:/', 'text')}</section></div>`,

@@ -1,5 +1,5 @@
 // وضعیت کاربر: توی مرورگر ذخیره می‌شه. برای اتصال واقعی، همین تابع‌ها باید به سرور وصل بشن.
-const KEY = 'filmnet-club-v1';
+const keyOf = () => `${DATA.id}-club-v1`; // هر برند حساب خودش رو داره
 const DAY = 864e5;
 const today = () => new Date().toLocaleDateString('en-CA');
 
@@ -15,11 +15,11 @@ const Store = {
     };
   },
   load() {
-    try { this.s = JSON.parse(localStorage.getItem(KEY)); } catch { this.s = null; }
+    try { this.s = JSON.parse(localStorage.getItem(keyOf())); } catch { this.s = null; }
     this.s = { ...this.fresh(), ...(this.s || {}) };
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
+  save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
   reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
   log(title, tokens = 0, gems = 0) { this.s.history.unshift({ title, tokens, gems, at: Date.now() }); this.s.history.length = Math.min(this.s.history.length, 30); },
 
@@ -75,8 +75,8 @@ const Store = {
 
 // خبر دادن به صفحه‌ای که باشگاه توش باز شده
 function emit(type, detail = {}) {
-  window.dispatchEvent(new CustomEvent('filmnet-club', { detail: { type, ...detail } }));
-  if (window.parent !== window) window.parent.postMessage({ source: 'filmnet-club', type, ...detail }, '*');
+  window.dispatchEvent(new CustomEvent(`${DATA.id}-club`, { detail: { type, ...detail } }));
+  if (window.parent !== window) window.parent.postMessage({ source: `${DATA.id}-club`, type, ...detail }, '*');
 }
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: Math.abs(n) >= 10000 });

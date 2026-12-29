@@ -6,6 +6,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const PATHS = {
   right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7.5',
   clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7.5V12l3 2',
+  route: 'M6.5 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M17.5 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M9 17.5h6a3.25 3.25 0 0 0 0-6.5H9a2.25 2.25 0 0 1 0-4.5h6',
   clap: 'M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10l-.8-3.2L18.6 3l.9 3.2zM8 6l2.4 2.6M13 4.6l2.4 2.6',
   gift: 'M4 11h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5C6 7 9 7 12 7c3 0 6 0 6-1.5C18 3 14 3 12 7',
   wallet: 'M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H5a1 1 0 0 1-1-1M16 13.5h.01',
@@ -23,7 +24,7 @@ const tags = (xs, s = 16) => `<span class="tags">${xs.map(([i, t]) => `<span>${i
 const plus = (n) => `<span dir="ltr">${n < 0 ? '−' : '+'}${fa(Math.abs(n))}</span>`;
 
 // استیکرها. دستکش و پاپ‌کورن چندلایه‌ان تا جدا حرکت کنن.
-const img = (n, c = '') => `<img src="art/${n}.png" alt="" draggable="false" class="${c}">`;
+const img = (n, c = '') => `<img src="${asset(`art/${n}.${DATA.artType || 'png'}`)}" alt="" draggable="false" class="${c}">`;
 function sticker(art) {
   if (art === 'gloves') return `<span class="stk stk-gloves">${img('gloves-burst', 'g-burst')}${img('gloves-red', 'g-red')}${img('gloves-amber', 'g-amber')}</span>`;
   if (art === 'popcorn') return `<span class="stk stk-popcorn">${img('kernel', 'k k1')}${img('kernel', 'k k2')}${img('kernel', 'k k3')}${img('popcorn', 'base')}</span>`;
@@ -36,8 +37,9 @@ const btn = (label, act, cls = 'primary', attrs = '') => `<button type="button" 
 const balance = () => `<button type="button" class="balance" data-act="go:/wallet" aria-label="کیف من: ${fa(Store.s.tokens)} توکن و ${fa(Store.s.gems)} جم"><span id="b-tok">${tokenIcon(20)}<b>${fa(Store.s.tokens)}</b></span><span id="b-gem">${gemIcon(20)}<b>${fa(Store.s.gems)}</b></span></button>`;
 const menuAt = () => ((DATA.demo && Store.s.menu) || DATA.menu) === 'top' ? 'top' : 'bottom';
 const menuIcon = (at) => `<svg class="i" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 ${at === 'top' ? 7 : 17}h6" stroke-width="3" stroke-linecap="round"/></svg>`;
-// فقط برای نسخه‌ی نمایشی: انتخاب جای منو، و برگردوندن توکن، جم، شانس‌ها و مأموریت‌ها به حالت شروع
-const demoBar = () => (DATA.demo ? `<div class="tools"><div class="mseg" role="group" aria-label="جای منو">${[['bottom', 'منو پایین'], ['top', 'منو بالا']].map(([k, t]) => `<button type="button" data-act="menu:${k}" aria-pressed="${menuAt() === k}">${menuIcon(k)}${t}</button>`).join('')}</div><button type="button" class="reset" data-act="reset">${icon('again', 18, 2.4)}ریست همه‌چیز</button></div>` : '');
+// فقط برای نسخه‌ی نمایشی: عوض کردن برند، انتخاب جای منو، و برگردوندن توکن، جم، شانس‌ها و مأموریت‌ها به حالت شروع
+const brandSeg = () => { const ids = Object.keys(BRANDS); return ids.length < 2 ? '' : `<div class="mseg mseg-b" role="group" aria-label="برند">${ids.map((k) => `<button type="button" data-act="brand:${k}" aria-pressed="${k === DATA.id}"><i style="background:${BRANDS[k].theme.main}"></i>${BRANDS[k].name}</button>`).join('')}</div>`; };
+const demoBar = () => (DATA.demo ? `<div class="tools">${brandSeg()}<div class="mseg" role="group" aria-label="جای منو">${[['bottom', 'منو پایین'], ['top', 'منو بالا']].map(([k, t]) => `<button type="button" data-act="menu:${k}" aria-pressed="${menuAt() === k}">${menuIcon(k)}${t}</button>`).join('')}</div><button type="button" class="reset" data-act="reset">${icon('again', 18, 2.4)}ریست همه‌چیز</button></div>` : '');
 // تایمر زنده‌ی قرعه‌کشی، همیشه سه تا عدد: تا روزی مونده روز و ساعت و دقیقه، روز آخر ساعت و دقیقه و ثانیه.
 // big سه تا خونه‌ست، معمولی یه خط. هر ثانیه tick توی app.js عوضش می‌کنه
 const two = (n) => faText(String(n).padStart(2, '0'));
@@ -50,11 +52,11 @@ const timer = (r, big) => {
     : `<span class="tm${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${icon('clock', 15)}<span class="tm-d" aria-hidden="true"><span>${fa(p[0])}</span> روز و</span><span class="tm-t" dir="ltr" aria-hidden="true">${clockText(p)}</span></span>`;
 };
 const minePill = () => { const n = Store.s.owned.length; return `<button type="button" class="minepill" data-act="go:/mine">${icon('gift', 20)}<b>جوایز من</b>${n ? `<span>${fa(n)}</span>` : ''}</button>`; };
-const header = (side = balance()) => `<header class="head">${round('right', 'برگشت به فیلم‌نت', 'close')}<img class="logo" src="art/logo.svg" alt="فیلم‌نت"><i class="grow"></i>${side}</header>`;
+const header = (side = balance()) => `<header class="head">${round('right', `برگشت به ${DATA.name}`, 'close')}<img class="logo" src="${asset(DATA.logo)}" alt="${DATA.name}"><i class="grow"></i>${side}</header>`;
 const codeBox = (label, code) => `<div class="code"><span><small>${label}</small><b dir="ltr">${esc(code)}</b></span><button type="button" class="copy" data-act="copy:${esc(code)}">${icon('copy', 18)}<span>کپی</span></button></div>`;
 // قاب جایزه: عکس، گیف یا ویدیو؛ اگه نبود متن کوتاه؛ اگه اونم نبود آیکون هدیه
 function pic(x) {
-  const inner = !x.image ? (x.label ? `<b>${x.label}</b>` : icon('gift', 40, 1.7)) : /\.(mp4|webm)$/i.test(x.image) ? `<video src="${x.image}" autoplay muted loop playsinline></video>` : `<img src="${x.image}" alt="" draggable="false">`;
+  const inner = !x.image ? (x.label ? `<b>${x.label}</b>` : icon('gift', 40, 1.7)) : /\.(mp4|webm)$/i.test(x.image) ? `<video src="${asset(x.image)}" autoplay muted loop playsinline></video>` : `<img src="${asset(x.image)}" alt="" draggable="false">`;
   return `<span class="pic t-${x.tone || 'main'}">${inner}</span>`;
 }
 document.addEventListener('error', (e) => { const p = e.target.closest?.('.pic'); if (p) p.innerHTML = icon('gift', 40, 1.7); }, true); // عکس خراب

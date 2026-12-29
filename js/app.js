@@ -3,7 +3,7 @@ const ROUTES = [
   [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/ticket$/, 'ticket'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/mine$/, 'mine'], [/^\/wallet$/, 'wallet'], [/^\/won$/, 'won'],
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
-const TABS = [['home', '/', 'مأموریت‌ها', 'clap'], ['prizes', '/prizes', 'جوایز', 'gift'], ['wallet', '/wallet', 'کیف من', 'wallet']];
+const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['wallet', '/wallet', 'کیف من', 'wallet']];
 const DEPTH = { home: 0, prizes: 0, wallet: 0, mine: 1, quest: 1, raffle: 1, item: 1 };
 
 let idx = 0, stack = [], cur = null, shown = null, origin = null;
@@ -39,6 +39,8 @@ function paint({ main, deep, soft }) {
   const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
   const on = (h) => (lum(h) > 0.32 ? '#1B1114' : '#FFF7F0'), st = document.documentElement.style;
   for (const [k, v] of Object.entries({ main, deep, soft, 'on-main': on(main), 'on-deep': on(deep), 'on-soft': on(soft) })) st.setProperty('--' + k, v);
+  // سایه‌رنگ دکمه و کارت فقط مال رنگ اصلی خود برنده؛ با رنگ آزمایشی، رنگ ساده می‌شینه
+  for (const k of ['main-bg', 'btn']) { const v = main === DATA.theme.main && DATA.look?.[k]; if (v) st.setProperty('--' + k, v); else st.removeProperty('--' + k); }
 }
 
 function render() {
@@ -52,7 +54,7 @@ function render() {
   el.className = `view v-${s.name}${s.tab ? ' has-nav' : ''}`; el.tabIndex = -1; el.setAttribute('aria-label', s.title); el.innerHTML = s.html;
   const same = old?.path === path;
   if (!same) $$('.fx, .flyer').forEach((e) => { e.hidden = true; }); // افکت صفحه‌ی قبل توی این یکی نمونه
-  cur = { ...s, el }; document.title = `${s.title} | باشگاه فیلم‌نت`;
+  cur = { ...s, el }; document.title = `${s.title} | ${DATA.club}`;
   app.insertBefore(el, $('.nav')); if (same || (DEPTH[s.name] ?? 2) < (DEPTH[old?.name] ?? -1)) el.scrollTop = scrolls[path] || 0;
   el.classList.toggle('still-view', same || !!(old && (DEPTH[s.name] ?? 2) < (DEPTH[old.name] ?? 2)));
   nav(s.tab);
@@ -114,11 +116,12 @@ const ACTS = {
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
-    $$('.mseg button', cur.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
+    $$('[data-act^="menu:"]', cur.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
+  brand: (id) => swapBrand(id),
   reset: () => { Store.reset(); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
-  close: () => { emit('close'); if (window.parent === window) toast('این دکمه برمی‌گرده به خود فیلم‌نت'); },
+  close: () => { emit('close'); if (window.parent === window) toast(`این دکمه برمی‌گرده به خود ${DATA.name}`); },
   copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = 'کپی'; } }, 1800); },
 };
 document.addEventListener('click', (e) => {
@@ -131,12 +134,39 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Tab' && w) { const f = $$('button:not(:disabled), input, select', w), a = document.activeElement; if (e.shiftKey ? a === f[0] : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
 });
 
-// عکس جایزه‌ها از همون اول میاد که کارت خالی دیده نشه
-const warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: x.image }));
+// لباس برند: رنگ‌ها، منو، اسم و آیکون صفحه، و عکس جایزه‌ها که از همون اول بیان
+let warm = [], worn = [];
+function wear() {
+  const st = document.documentElement.style, app = $('#app');
+  worn.forEach((k) => st.removeProperty('--' + k)); worn = Object.keys(DATA.look || {}); worn.forEach((k) => st.setProperty('--' + k, DATA.look[k]));
+  paint(Store.s.theme || DATA.theme); app.dataset.menu = menuAt(); app.dataset.art = DATA.artStyle || 'sticker'; app.dataset.tone = DATA.tone || 'dark';
+  $('link[rel=icon]').href = asset(DATA.favicon); $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
+  $('.nav').innerHTML = `<i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i || questIcon())}</span>${l}</button>`).join('')}`;
+  warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: asset(x.image) }));
+}
+// عوض کردن برند: یه پرده با رنگ و لوگوی برند تازه رد می‌شه و پشتش همه‌چیز عوض می‌شه
+let swapping = false;
+async function swapBrand(id) {
+  if (swapping || !BRANDS[id] || id === DATA.id) return;
+  swapping = true; const B = BRANDS[id], w = document.createElement('div'), change = () => {
+    const menu = Store.s.menu; useBrand(id); Store.load(); Store.s.menu = menu; Store.save(); shown = null; wear();
+    history.replaceState({ idx }, '', '#' + here()); render(); cur.el.classList.add('still-view');
+  };
+  w.className = 'swap'; w.style.background = B.look?.['main-bg'] || B.theme.main; w.innerHTML = `<img src="${asset(B.logoOnMain || B.logo, id)}" alt="">`;
+  buzz(15);
+  if (calm.matches) change();
+  else {
+    $('#app').append(w); const hidden = 'inset(0 0 100% 0)', full = 'inset(0 0 0 0)';
+    await w.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: full }], { duration: 420, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
+    change(); cur.el.scrollTop = 0; await wait(520);
+    await w.animate([{ clipPath: full }, { clipPath: hidden }], { duration: 420, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished; w.remove();
+  }
+  cur.el.scrollTop = 0; swapping = false; toast(`الان نسخه‌ی ${DATA.name} رو می‌بینی`);
+}
 
 // شروع
-Store.load(); paint(Store.s.theme || DATA.theme); $('#app').dataset.menu = menuAt();
-$('#app').innerHTML = `<nav class="nav" aria-label="بخش‌ها"><i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i)}</span>${l}</button>`).join('')}</nav>`;
+$('#app').innerHTML = '<nav class="nav" aria-label="بخش‌ها"></nav>';
+Store.load(); wear();
 try { stack = JSON.parse(sessionStorage.getItem('fn-stack')) || []; } catch { stack = []; }
 if (history.state?.idx != null && stack.length > history.state.idx) idx = history.state.idx;
 else { stack = [here()]; idx = 0; history.replaceState({ idx: 0 }, '', '#' + here()); }
