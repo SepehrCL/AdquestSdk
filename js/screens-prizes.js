@@ -40,13 +40,13 @@ document.addEventListener('scroll', (e) => {
 }, true);
 // با ماوس هم بشه کشید (گوشی خودش بلده)
 document.addEventListener('pointerdown', (e) => {
-  const b = e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.bans'); if (!b) return;
+  const b = e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.bans, .tds'); if (!b) return;
   const x = e.clientX, from = b.scrollLeft; let moved = 0;
   const drag = (v) => { moved = v.clientX - x; if (Math.abs(moved) > 5) { b.classList.add('drag'); b.scrollLeft = from - moved; } };
   const end = () => {
     removeEventListener('pointermove', drag); if (Math.abs(moved) <= 5) return;
     addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => dispatchEvent(new Event('click')), 0); // رها کردن ماوس، بنر رو باز نکنه
-    const step = b.children[0].offsetWidth + 8, to = Math.round((from - moved * (Math.abs(moved) > 50 ? step / Math.abs(moved) : 0)) / step) * step;
+    const step = b.children[0].offsetWidth + (parseFloat(getComputedStyle(b).columnGap) || 8), to = Math.round((from - moved * (Math.abs(moved) > 50 ? step / Math.abs(moved) : 0)) / step) * step;
     b.scrollTo({ left: to, behavior: calm.matches ? 'auto' : 'smooth' }); setTimeout(() => b.classList.remove('drag'), 420);
   };
   addEventListener('pointermove', drag); addEventListener('pointerup', end, { once: true });
@@ -56,10 +56,18 @@ const liveMark = (t) => `<span class="live"><i aria-hidden="true"></i>${t}</span
 function raffleCard(r, i) {
   const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`;
   const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
-  // آزمایشی (raffleBig: true توی data.js): کارت بزرگ تمام‌عرض، شبیه Today اپ استور. عکس کامله و پایینش توی رنگ خودش محو می‌شه
-  if (DATA.raffleBig) return `<button type="button" class="td" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="td-bg" aria-hidden="true">${pic(r)}</span>${pic(r)}${badge}<span class="td-b"><b class="h1">${r.title}</b><span class="td-r">${peopleTag(r)}<span class="td-p">${isLive(r) ? liveTag : past ? 'تمام شده' : price}</span></span></span></button>`;
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
+}
+// آزمایشی (raffleRow: true توی data.js): قرعه‌کشی اصلی بنر بزرگه و بقیه یه ردیف کارت سبک‌تر که با انگشت جابه‌جا می‌شه. پایین هر دو، همون عکسه که مات شده و نوشته روشه
+function raffleTile(r, i, wide) {
+  const have = Store.chancesOf(r).length, n = peopleOf(r), k = wide ? 20 : 18;
+  const state = isLive(r) ? liveTag : isPast(r) ? 'تمام شده' : `<span class="cost">${tokenIcon(k)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', k)}${plus(1)}</span></span>`;
+  return `<button type="button" class="td ${wide ? 'wide' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="td-bg" aria-hidden="true">${pic(r)}</span>${pic(r)}<span class="td-c">${have ? `<span class="have">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${n ? `<span class="have ppl">${icon('users', 16)}${fa(n)} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span><span class="td-b"><span class="td-t"><b class="h1">${r.title}</b><span class="td-p">${state}</span></span>${wide ? timer(r) : ''}</span></button>`;
+}
+function raffleRow(xs) {
+  const main = mainRaffle(), rest = xs.filter((r) => r !== main);
+  return `${main ? raffleTile(main, 1, true) : ''}<div class="tds" role="group" aria-label="قرعه‌کشی‌ها" data-keep="raffles">${rest.map((r, i) => raffleTile(r, i + 2)).join('')}</div>`;
 }
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
@@ -70,6 +78,7 @@ function prizeList(kind) {
   if (kind === 'gem') return `<div class="grid">${[...DATA.shop].sort((a, b) => !!Store.bought(a) - !!Store.bought(b)).map(gemCard).join('')}</div>`;
   const xs = DATA.raffles.filter((r) => !isPast(r) || !Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt)); // تموم‌شده‌هایی که شرکت کرده توی تاریخچه‌ان
   if (!xs.length) return `<section class="none">${icon('ticket', 56, 1.5)}<b>الان قرعه‌کشی نداریم</b><p>قرعه‌کشی بعدی همین‌جا میاد.</p></section>`;
+  if (DATA.raffleRow) return raffleRow(xs);
   return banners() + xs.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 

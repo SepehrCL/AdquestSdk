@@ -84,14 +84,14 @@ function closePop(below) {
 
 function view(s, path) {
   const app = $('#app'), old = cur, oldEl = old?.el;
-  if (oldEl) scrolls[old.path] = oldEl.scrollTop;
+  if (oldEl) { scrolls[old.path] = oldEl.scrollTop; $$('[data-keep]', oldEl).forEach((r) => { scrolls['row-' + r.dataset.keep] = r.scrollLeft; }); }
   old?.off?.();
   const el = document.createElement('div');
   el.className = `view v-${s.name}${s.tab ? ' has-nav' : ''}`; el.tabIndex = -1; el.setAttribute('aria-label', s.title); el.innerHTML = s.html;
   const same = old?.path === path;
   if (!same) $$('.fx, .flyer').forEach((e) => { e.hidden = true; }); // افکت صفحه‌ی قبل توی این یکی نمونه
   cur = { ...s, el }; document.title = `${s.title} | ${DATA.club}`;
-  app.insertBefore(el, $('.nav')); if (same || (DEPTH[s.name] ?? 2) < (DEPTH[old?.name] ?? -1)) el.scrollTop = scrolls[path] || 0;
+  app.insertBefore(el, $('.nav')); if (same || (DEPTH[s.name] ?? 2) < (DEPTH[old?.name] ?? -1)) { el.scrollTop = scrolls[path] || 0; $$('[data-keep]', el).forEach((r) => { r.scrollLeft = scrolls['row-' + r.dataset.keep] || 0; }); }
   el.classList.toggle('still-view', same || !!(old && (DEPTH[s.name] ?? 2) < (DEPTH[old.name] ?? 2)));
   nav(s.tab);
   if (oldEl) { if (same || calm.matches) oldEl.remove(); else leave(oldEl, el, old, s); }
