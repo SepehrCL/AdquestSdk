@@ -47,7 +47,11 @@ function paint({ main, deep, soft }) {
 function render() {
   closeSheet(true);
   const path = here(), s = match(path);
-  if (!s) { const q = /^\/(?:q|done)\/([\w-]+)\/?/.exec(path)?.[1]; go(q && quest(q) && path !== `/q/${q}` ? `/q/${q}` : '/', { replace: true }); return; }
+  if (!s) {
+    const q = /^\/(?:q|done)\/([\w-]+)\/?/.exec(path)?.[1], to = q && quest(q) && path !== `/q/${q}` ? `/q/${q}` : '/';
+    if (idx && stack[idx - 1] === to) { if (!cur) view(match('/'), '/'); history.back(); } else go(to, { replace: true }); // همون صفحه دو بار پشت هم توی «برگشت» نمونه
+    return;
+  }
   const again = last === path; last = path;
   if (s.pop) {
     const on = under(s); if (again || cur?.path !== on) view(match(on), on);

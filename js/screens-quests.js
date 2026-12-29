@@ -9,7 +9,7 @@ const profileDone = () => profileSteps().filter(([k]) => Store.s.profile[k]).len
 function questMeta(q) {
   const s = Store.s;
   if (s.done[q.id]) return tags([['check', `${faDay(s.done[q.id])} انجام شد`]]);
-  if (q.type === 'video') return s.watched[q.id] ? 'ویدیو رو دیدی، سؤال‌ها مونده' : tags([['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]]);
+  if (q.type === 'video') return tags([['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]]);
   if (q.type === 'profile') return `${fa(profileDone())} از ۳ قدم انجام شده`;
   if (q.type === 'survey') { const n = (s.survey[q.id]?.a || []).filter((x) => x >= 0).length; return n ? `${fa(n)} از ${fa(q.questions.length)} سؤال جواب دادی` : `نظرسنجی، ${fa(q.questions.length)} سؤال`; }
   if (q.type === 'daily') return Store.dailyReady() ? `امروز روز ${ORD[s.daily.count + 1]}ه` : 'امروز ثبت شد، فردا بیا';
@@ -33,7 +33,7 @@ Screens.home = () => {
     tab: 'home', title: 'مأموریت‌ها',
     html: `${header()}<main class="home">
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
-        <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : 'شروع کن'}</span></span></span></button>`
+        <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">شروع کن</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
       ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
       ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌ها</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}
@@ -56,9 +56,9 @@ Screens.quest = (id) => {
   const s = Store.s, done = s.done[id];
   let body = '', foot = '', kind = [], extra = {};
   if (q.type === 'video') {
-    const w = s.watched[id]; kind = [['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]];
-    body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[w, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
-    foot = w ? btn('برو سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('ویدیو رو دوباره ببین', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
+    kind = [['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]];
+    body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[0, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
+    foot = btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
   }
   if (q.type === 'survey') {
     const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length; kind = [['ask', `${fa(q.questions.length)} سؤال`]];
@@ -140,6 +140,8 @@ function profileSheet(q, step) {
   }
 }
 
+// سؤال‌ها فقط درست بعد از ویدیو باز می‌شن. عمدا جایی ذخیره نمی‌شه: هر کی نیمه‌کاره بره بیرون یا صفحه رو تازه کنه، ویدیو رو از اول می‌بینه
+let justSeen = null;
 // پخش ویدیو: جلو زدن نداره، چون سؤال‌ها از خود ویدیوئه
 Screens.play = (id) => {
   const q = quest(id); if (q?.type !== 'video') return null;
@@ -166,7 +168,7 @@ Screens.play = (id) => {
       v.addEventListener('seeking', () => { if (v.currentTime > max + 0.6) v.currentTime = max; });
       v.addEventListener('play', () => { big.hidden = true; }); v.addEventListener('pause', () => { if (!v.ended) big.hidden = false; });
       v.addEventListener('waiting', () => { spin.hidden = false; }); v.addEventListener('playing', () => { spin.hidden = true; });
-      v.addEventListener('ended', () => { if (done) { back(`/q/${id}`); return; } Store.s.watched[id] = Date.now(); Store.save(); emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
+      v.addEventListener('ended', () => { if (done) { back(`/q/${id}`); return; } justSeen = id; emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
       v.addEventListener('error', () => { if (off) return; spin.hidden = true; sheet(`<h2 class="h1">ویدیو باز نشد</h2><p>اینترنتت رو چک کن و دوباره بزن.</p><button type="button" class="btn primary" data-sheet="again">${icon('again', 20)}دوباره</button>`, { label: 'خطای پخش', x: false, onAct: () => { closeSheet(); v.load(); play(); } }); });
       $('.hit', root).onclick = () => (v.paused ? play() : v.pause());
       mb.onclick = () => { Store.s.muted = !Store.s.muted; Store.save(); mute(); };
@@ -178,12 +180,13 @@ Screens.play = (id) => {
 };
 
 Screens.quiz = (id) => {
-  const q = quest(id); if (q?.type !== 'video' || !Store.s.watched[id]) return null;
+  const q = quest(id); if (q?.type !== 'video' || justSeen !== id) return null;
   if (Store.s.done[id]) return null;
   return {
     title: 'سؤال‌های ' + q.title, full: true,
     html: `<div class="qz"><div class="bar">${round('x', 'بستن', `back:/q/${id}`)}<span class="segs"></span><span class="bar-l"></span></div><div class="qz-body"></div><footer class="foot"></footer></div>`,
     mount(root) {
+      justSeen = id; // با رنگ عوض شدن، همین صفحه دوباره ساخته می‌شه
       const body = $('.qz-body', root), foot = $('.foot', root), segs = $('.segs', root);
       const queue = q.quiz.map((_, i) => ({ i })), missed = new Set(); let at = 0, timer = 0;
       const show = () => {
@@ -224,7 +227,7 @@ Screens.quiz = (id) => {
         onAct: (a) => { closeSheet(); if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
       });
       show();
-      return () => clearTimeout(timer);
+      return () => { clearTimeout(timer); justSeen = null; };
     },
   };
 };

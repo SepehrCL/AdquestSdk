@@ -9,7 +9,7 @@ const Store = {
     const u = JSON.parse(JSON.stringify(DATA.startUser));
     return {
       tokens: u.tokens, gems: u.gems, chances: u.chances, owned: u.owned.map(({ daysAgo, ...o }) => ({ ...o, at: Date.now() - daysAgo * DAY })), past: u.past,
-      done: Object.fromEntries(Object.entries(u.done || {}).map(([k, daysAgo]) => [k, Date.now() - daysAgo * DAY])), watched: {}, survey: u.survey || {}, v: 3, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
+      done: Object.fromEntries(Object.entries(u.done || {}).map(([k, daysAgo]) => [k, Date.now() - daysAgo * DAY])), survey: u.survey || {}, v: 3, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
       friends: u.friends, muted: false, last: null, won: false, seenIntro: false,
     };
   },
