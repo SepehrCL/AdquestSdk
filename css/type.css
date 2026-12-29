@@ -63,7 +63,7 @@ small, .w-t, .stub-n { font: var(--body-s); }
 
 /* نوشته‌ای که جای عکس جایزه یا توی شمارش میاد، تصویره نه متن؛ با قاب خودش بزرگ و کوچیک می‌شه */
 .pic { font-size: 24px; } .pic > b { font: 400 1em/1.2 var(--title); } .tile .big { font: var(--title-l); }
-.hero-rf .pic { font-size: 56px; } .hero-rf .tm-c b { font: var(--title-m); } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
+.hero-rf .pic { font-size: 48px; } .hero-rf .tm-c b { font: var(--title-m); } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
 .pic > b, .row .pic > b, .old .pic > b { font: 400 1em/1.2 var(--title); }
 .disc b { font: 400 min(107px, 15.6cqh)/1 var(--title); }
 
@@ -71,7 +71,7 @@ small, .w-t, .stub-n { font: var(--body-s); }
 @container app (max-width: 359px) {
   .hero-b .h1 { font: var(--headline-m); }
   .w-n b { font: var(--title-l); } .w-n { font: var(--body-s); }
-  .seg button, .strip b, [data-menu=top] .nav button { font: var(--label-m); font-weight: 700; }
+  .seg button, .strip b, .hero-p, [data-menu=top] .nav button { font: var(--label-m); font-weight: 700; }
 }
 @container app (max-height: 760px) { .tk > .shout { font: var(--headline-l); } .say2 { font: var(--body-m); } }
 @container app (max-height: 660px) { .shout { font: var(--display-m); } .tk > .shout { font: var(--headline-m); } .got > span { font: var(--label-l); } }
