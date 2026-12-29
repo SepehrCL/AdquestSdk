@@ -1,5 +1,6 @@
 // تاریخچه: مأموریت‌های تموم‌شده و جوایز من
-const toUse = (o) => !o.active && !!deliveryOf(o).action; // جایزه‌ای که هنوز باید فعالش کنه
+const expired = (o) => !o.active && deliveryOf(o) !== DELIVERY.contact && Date.now() > o.at + DATA.codeDays * DAY; // مهلت کدش گذشته
+const toUse = (o) => !o.active && !expired(o) && !!deliveryOf(o).action; // جایزه‌ای که هنوز باید فعالش کنه
 const unusedPrize = () => Store.s.owned.some(toUse);
 const HISTORY = {
   quests: { path: '/history', label: 'انجام‌شده‌ها', icon: (n) => icon('check', n, 2.6), body: doneList },
@@ -8,17 +9,18 @@ const HISTORY = {
 
 function doneList() {
   const at = Store.s.done, xs = DATA.quests.filter((q) => at[q.id]).sort((a, b) => at[b.id] - at[a.id]);
-  if (!xs.length) return `<section class="none">${icon('history', 56, 1.5)}<b>هنوز مأموریتی تموم نکردی</b><p>هر کدوم رو که تموم کنی، همین‌جا می‌مونه.</p>${btn('برو سراغ مأموریت‌ها', 'tab:/')}</section>`;
-  return `<p class="seg-d">هر کدوم رو بزنی، دوباره باز می‌شه.</p><div class="rows">${xs.map((q, i) => questRow(q, i + 1)).join('')}</div>`;
+  if (!xs.length) return `<section class="none">${icon('history', 56, 1.5)}<b>هنوز مأموریتی انجام ندادی</b><p>هر مأموریتی که انجام بدی، این‌جا می‌مونه.</p>${btn('برو سراغ مأموریت‌ها', 'tab:/')}</section>`;
+  return `<p class="seg-d">روی هر مأموریت بزنی، جزئیاتش باز می‌شه.</p><div class="rows">${xs.map((q, i) => questRow(q, i + 1)).join('')}</div>`;
 }
 // هر دو لیست با همون ردیف مأموریت‌ها؛ کد هر جایزه با زدن روش باز می‌شه
 const countH2 = (t, n) => `<h2 class="h2">${t}<span class="cnt">${fa(n)}</span></h2>`;
 function mineList() {
   const s = Store.s, ends = (r) => +new Date(r.drawAt), wins = DATA.raffles.filter((r) => Store.chancesOf(r).length).sort((a, b) => isPast(a) - isPast(b) || ends(a) - ends(b));
   const raffles = wins.length ? `${countH2('قرعه‌کشی‌ها', wins.length)}<div class="rows">${wins.map((r, i) => `<button type="button" class="row ${isPast(r) ? 'is-done' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i + 1}" ${isPast(r) ? 'disabled' : ''}>${pic(r)}<span class="row-t"><b>${r.title}</b>${isPast(r) ? '<small>منتظر نتیجه</small>' : timer(r)}</span><span class="row-n">${icon('ticket', 16)}${fa(Store.chancesOf(r).length)} شانس</span></button>`).join('')}</div>` : '';
-  const prizes = s.owned.length ? `${countH2('جوایز', s.owned.length)}<div class="rows">${s.owned.map((o, i) => { const x = prizeOf(o.id); return `<button type="button" class="row" data-act="prize:${o.code}" style="--i:${wins.length + i + 1}">${pic(x)}<span class="row-t"><b>${x.title}</b><small>${prizeNote(o)}</small></span>${toUse(o) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`; }).join('')}</div>` : '';
-  const old = s.past.length ? `<h2 class="h2">قبلی‌ها</h2>${s.past.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
-  const none = !wins.length && !s.owned.length ? `<section class="none">${icon('gift', 56, 1.5)}<b>هنوز جایزه‌ای نداری</b><p>با یه شانس قرعه‌کشی شروع کن.</p>${btn('برو سراغ جوایز', 'tab:/prizes')}</section>` : '';
+  const mine = s.owned.filter((o) => !expired(o)), gone = [...s.owned.filter(expired).map((o) => ({ ...prizeOf(o.id), note: `${codeUntil(o)} منقضی شد` })), ...s.past];
+  const prizes = mine.length ? `${countH2('جوایز', mine.length)}<div class="rows">${mine.map((o, i) => { const x = prizeOf(o.id); return `<button type="button" class="row" data-act="prize:${o.code}" style="--i:${wins.length + i + 1}">${pic(x)}<span class="row-t"><b>${x.title}</b><small>${prizeNote(o)}</small></span>${toUse(o) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`; }).join('')}</div>` : '';
+  const old = gone.length ? `${countH2('منقضی‌شده‌ها', gone.length)}${gone.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
+  const none = !wins.length && !mine.length ? `<section class="none">${icon('gift', 56, 1.5)}<b>هنوز جایزه‌ای نداری</b><p>با یه شانس قرعه‌کشی شروع کن.</p>${btn('برو سراغ جوایز', 'tab:/prizes')}</section>` : '';
   return none + raffles + prizes + old;
 }
 const prizeNote = (o) => (o.active ? 'فعال شده' : deliveryOf(o).note(o));
@@ -49,5 +51,5 @@ Screens.history = (sub) => segPage({
 // موجودی بالای صفحه رو که بزنی: هر کدوم به چه دردی می‌خوره
 function purse() {
   const s = Store.s, card = (cls, ic, n, unit, text, link, to) => `<button type="button" class="w-card ${cls}" data-sheet="${to}"><span class="w-n">${ic}<b>${fa(n)}</b>${unit}</span><span class="w-t">${text}</span><span class="w-l">${link}${icon('left', 16, 2.4)}</span></button>`;
-  sheet(`<h2 class="h1">موجودی تو</h2><div class="w-two">${DATA.raffles.length ? card('w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش توی قرعه‌کشی‌ها شانس می‌گیری.', 'قرعه‌کشی‌ها', '/prizes') : ''}${DATA.shop.length ? card('w-gem', gemIcon(28), s.gems, 'جم', 'باهاش جایزه رو مستقیم می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>`, { label: 'موجودی تو', onAct: (to) => { closeSheet(); ACTS.tab(to); } });
+  sheet(`<h2 class="h1">موجودی تو</h2><div class="w-two">${DATA.raffles.length ? card('w-tok', tokenIcon(28), s.tokens, 'توکن', 'باهاش توی قرعه‌کشی‌ها شانس می‌گیری.', 'قرعه‌کشی', '/prizes') : ''}${DATA.shop.length ? card('w-gem', gemIcon(28), s.gems, 'جم', 'باهاش جایزه رو مستقیم می‌خری.', 'فروشگاه جم', '/prizes/gem') : ''}</div>`, { label: 'موجودی تو', onAct: (to) => { closeSheet(); ACTS.tab(to); } });
 }

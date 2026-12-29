@@ -73,21 +73,41 @@ async function copyText(text) {
   return true;
 }
 
-// برگه‌ی پایین صفحه
+// برگه‌ی پایین صفحه. فقط بالاترین لایه کار می‌کنه و بقیه تا بسته شدنش خاموشن
+const layers = () => $$('.sheet-wrap:not(.out)');
+function layer() {
+  const xs = layers(), top = xs[xs.length - 1], n = $('.nav');
+  $$('.view:not(.leaving)').forEach((e) => { e.inert = !!top; }); n.inert = !!top || n.classList.contains('off'); xs.forEach((x) => { x.inert = x !== top; });
+}
+const GRAB = '<i class="grab" aria-hidden="true"></i>', SHUT = `<button type="button" class="shut" aria-label="بستن">${icon('x', 20, 2)}</button>`;
+function dropLayer(w, now) { w.classList.add('out'); $('.sheet', w).style.transform = ''; layer(); if (now || calm.matches) w.remove(); else setTimeout(() => w.remove(), 260); }
+// بستن برگه: ضربدر، زدن بیرونش، یا کشیدنش به پایین
+function pull(w, close) {
+  const s = $('.sheet', w); let y = null, d = 0, t = 0, moved = false;
+  const start = (v) => { y = v; d = 0; t = Date.now(); moved = false; };
+  const drag = (v) => { d = Math.max(0, v - y); if (d > 6) moved = true; s.style.transition = 'none'; s.style.transform = moved ? `translateY(${d}px)` : ''; return moved; };
+  const end = () => { if (y == null) return; y = null; s.style.transition = ''; if (moved && (d > s.offsetHeight * 0.3 || (d > 40 && d / (Date.now() - t) > 0.5))) close(); else s.style.transform = ''; };
+  w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('.shut') || (e.target.closest('.grab') && !moved)) close(); });
+  s.addEventListener('touchstart', (e) => { const box = $('.pop-in', s) || s; y = null; moved = false; if (e.touches.length === 1 && (box.scrollTop <= 0 || e.target.closest('.grab')) && !e.target.closest('input, select')) start(e.touches[0].clientY); }, { passive: true });
+  s.addEventListener('touchmove', (e) => { if (y == null) return; const v = e.touches[0].clientY; if (!moved && v < y) { y = null; return; } if (drag(v) && e.cancelable) e.preventDefault(); }, { passive: false });
+  s.addEventListener('touchend', end); s.addEventListener('touchcancel', end);
+  s.addEventListener('pointerdown', (e) => { moved = false; if (e.pointerType === 'mouse' && e.target.closest('.grab')) start(e.clientY); });
+  w.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && y != null) drag(e.clientY); });
+  w.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(); }); w.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') end(); });
+}
 let sheetOff = null;
-function sheet(html, { onAct, label = '' } = {}) {
+// x: false برای سؤال‌هایی که خودشون دکمه‌ی انصراف دارن
+function sheet(html, { onAct, label = '', x = true } = {}) {
   closeSheet(true);
   const from = document.activeElement, w = document.createElement('div');
-  w.className = 'sheet-wrap'; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}"><i class="grab" aria-hidden="true"></i>${html}</div>`;
-  $('#app').append(w); $$('.view, .nav').forEach((e) => { e.inert = true; });
+  w.className = 'sheet-wrap'; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}">${x ? SHUT : ''}${GRAB}${html}</div>`;
+  $('#app').append(w); layer(); pull(w, () => closeSheet());
   sheetOff = (now) => {
-    sheetOff = null; $$('.view, .nav').forEach((e) => { e.inert = false; });
-    if (now || calm.matches) w.remove(); else { w.classList.add('out'); setTimeout(() => w.remove(), 260); }
+    sheetOff = null; dropLayer(w, now);
     if (from?.isConnected) from.focus({ preventScroll: true });
   };
-  w.addEventListener('click', (e) => { if (e.target === w) closeSheet(); });
   if (onAct) w.addEventListener('click', (e) => { const b = e.target.closest('[data-sheet]'); if (b) onAct(b.dataset.sheet, w, b); });
-  ($('input, select', w) || $('button', w))?.focus({ preventScroll: true });
+  ($('input, select', w) || $('button:not(.shut)', w))?.focus({ preventScroll: true });
   return w;
 }
 function closeSheet(now) { sheetOff?.(now); }

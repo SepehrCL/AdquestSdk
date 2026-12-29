@@ -33,11 +33,11 @@ b, strong { font-weight: 700; }
 .h1, .step output { font: var(--headline-l); }
 .sheet .h1, .w-n b, .stub-n b { font: var(--headline-m); }
 .head .h1, .qz .h1, .rf-big .rf-b > b, .stub-t b { font: var(--headline-s); }
-.h2, .lead, .tiles button, .film li, .player-t b, .none b, .tm-c b { font: var(--title-l); }
+.h2, .lead, .tiles button, .player-t b, .none b, .tm-c b { font: var(--title-l); }
 
 /* عنوان کارت و دکمه‌ی اصلی */
 .btn, .row-t b, .rf-b > b, .price b, .step b, .panel-h, .got > span, .big-win .note.ok { font: var(--title-m); }
-.gx-b > b, .cnt, .strip b, .old b, .pays b { font: var(--title-s); }
+.gx-b > b, .cnt, .days li, .strip b, .old b, .pays b { font: var(--title-s); }
 
 /* متن */
 .say2, .opts button, .field input, .field select { font: var(--body-l); }

@@ -16,7 +16,7 @@ const Store = {
   load() {
     try { this.s = JSON.parse(localStorage.getItem(keyOf())); } catch { this.s = null; }
     const f = this.fresh(), old = this.s || {};
-    this.s = { ...f, ...old, ...(old.v >= 3 ? {} : { done: { ...f.done, ...old.done }, survey: { ...f.survey, ...old.survey }, ...(DATA.demo ? { chances: { ...f.chances, ...old.chances }, owned: [...(old.owned || []), ...f.owned.filter((o) => !old.owned?.some((x) => x.code === o.code))] } : {}), v: 3 }) }; // حساب‌های قبل از صفحه‌ی تاریخچه
+    this.s = { ...f, ...old, ...(old.v >= 3 ? {} : { done: { ...f.done, ...old.done }, survey: { ...f.survey, ...old.survey }, ...(DATA.demo ? { chances: { ...f.chances, ...old.chances }, owned: [...(old.owned || []), ...f.owned.filter((o) => !old.owned?.some((x) => x.code === o.code))] } : {}), v: 3 }), ...(DATA.demo ? { past: f.past } : {}) }; // حساب‌های قبل از صفحه‌ی تاریخچه
     delete this.s.history;
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },

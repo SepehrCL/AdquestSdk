@@ -4,9 +4,10 @@ const ROUTES = [
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
 const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['history', '/history', 'تاریخچه', 'history']];
-const DEPTH = { home: 0, prizes: 0, history: 0, quest: 1, raffle: 1, item: 1 };
+const DEPTH = { home: 0, prizes: 0, history: 0, raffle: 1, item: 1 };
 
-let idx = 0, stack = [], cur = null, shown = null, origin = null;
+// cur صفحه‌ی زیره و popup مأموریتی که روش باز شده
+let idx = 0, stack = [], cur = null, shown = null, origin = null, popup = null, last = null, opener = null;
 const scrolls = {};
 const here = () => location.hash.slice(1) || '/';
 const keep = () => { try { sessionStorage.setItem('fn-stack', JSON.stringify(stack)); } catch { /* مهم نیست */ } };
@@ -33,7 +34,7 @@ function match(path) {
 }
 
 // عوض کردن آدرس بدون ساختن دوباره‌ی صفحه
-function setPath(path) { stack[idx] = path; keep(); history.replaceState({ idx }, '', '#' + path); cur.path = path; }
+function setPath(path) { stack[idx] = path; keep(); history.replaceState({ idx }, '', '#' + path); cur.path = last = path; }
 // رنگ برند؛ رنگ نوشته‌ی روش خودش حساب می‌شه که همیشه خونا بمونه
 function paint({ main, deep, soft }) {
   const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
@@ -47,6 +48,37 @@ function render() {
   closeSheet(true);
   const path = here(), s = match(path);
   if (!s) { const q = /^\/(?:q|done)\/([\w-]+)\/?/.exec(path)?.[1]; go(q && quest(q) && path !== `/q/${q}` ? `/q/${q}` : '/', { replace: true }); return; }
+  const again = last === path; last = path;
+  if (s.pop) {
+    const on = under(s); if (again || cur?.path !== on) view(match(on), on);
+    openPop(s); return;
+  }
+  if (popup && cur.path === path && !again) { closePop(); document.title = `${s.title} | ${DATA.club}`; return; } // صفحه‌ی زیرش همون‌جوری مونده
+  if (popup) closePop(true);
+  view(s, path);
+}
+
+// مأموریت روی همون بخشی باز می‌شه که ازش اومدی
+const under = (s) => stack.slice(0, idx).reverse().find((p) => p === '/' || p === '/history') || (Store.s.done[s.quest] ? '/history' : '/');
+function openPop(s) {
+  origin = null; document.title = `${s.title} | ${DATA.club}`;
+  if (popup?.quest === s.quest) { // یه قدمش تموم شده: فقط محتواش تازه می‌شه
+    const box = $('.sheet', popup.el), y = $('.pop-in', box).scrollTop; popup.el.classList.add('kept'); popup.act = s.raw.act;
+    box.innerHTML = SHUT + GRAB + s.html; $('.pop-in', box).scrollTop = y; layer(); box.focus({ preventScroll: true }); return;
+  }
+  if (popup) closePop(true);
+  const from = opener || document.activeElement, w = document.createElement('div'); opener = null;
+  w.className = 'sheet-wrap pop'; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.title)}" tabindex="-1">${SHUT}${GRAB}${s.html}</div>`;
+  $('#app').append(w); popup = { el: w, quest: s.quest, act: s.raw.act, from }; layer(); pull(w, () => ACTS.drop()); $('.sheet', w).focus({ preventScroll: true });
+}
+// وقتی از پاپ‌آپ می‌ری توی ویدیو یا نظرسنجی، تا نشستن صفحه‌ی تازه زیرش می‌مونه
+function closePop(below) {
+  const { el, from } = popup; popup = null;
+  if (below) { el.classList.add('out', 'below'); layer(); if (calm.matches) el.remove(); else setTimeout(() => el.remove(), 380); return; }
+  dropLayer(el); (from?.isConnected && from !== document.body ? from : cur.el).focus({ preventScroll: true });
+}
+
+function view(s, path) {
   const app = $('#app'), old = cur, oldEl = old?.el;
   if (oldEl) scrolls[old.path] = oldEl.scrollTop;
   old?.off?.();
@@ -117,9 +149,9 @@ function tick() {
 const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); };
 
 const ACTS = {
-  go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; if (p !== here()) go(p); },
+  go: (p, b) => { const k = $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; opener = b; if (p !== here()) go(p); opener = null; },
   // بستن یه صفحه، برمی‌گرده به همون بخشی که ازش باز شده
-  back: (p) => { const from = stack[idx - 1]; back(['quest', 'raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'),
+  back: (p) => { const from = stack[idx - 1]; back(['raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'), drop: () => { if (popup) back(cur.path); },
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
@@ -134,11 +166,11 @@ const ACTS = {
 };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
-  const [, name, arg] = /^([^:]+):?(.*)$/.exec(b.dataset.act); (cur?.act?.[name] || ACTS[name])?.(arg, b);
+  const [, name, arg] = /^([^:]+):?(.*)$/.exec(b.dataset.act); (popup?.act?.[name] || cur?.act?.[name] || ACTS[name])?.(arg, b);
 });
 document.addEventListener('keydown', (e) => {
-  const w = $('.sheet-wrap:not(.out)');
-  if (e.key === 'Escape') { if (w) closeSheet(); else $('.top [data-act^="back"], .bar [data-act^="back"], .bar [data-leave]', cur.el)?.click(); }
+  const xs = layers(), w = xs[xs.length - 1];
+  if (e.key === 'Escape') { if (w) { if (w === popup?.el) ACTS.drop(); else closeSheet(); } else $('.top [data-act^="back"], .bar [data-act^="back"], .bar [data-leave]', cur.el)?.click(); }
   if (e.key === 'Tab' && w) { const f = $$('button:not(:disabled), input, select', w), a = document.activeElement; if (e.shiftKey ? a === f[0] : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
 });
 

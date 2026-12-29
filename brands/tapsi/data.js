@@ -19,14 +19,14 @@ BRANDS.tapsi = {
     glass: 'rgba(255,255,255,.94)', glass2: 'rgba(255,255,255,.94)', have: 'rgba(255,255,255,.95)', scrim: 'rgba(16,26,54,.45)', ink2: '#525E78', drop: 'rgba(23,37,73,.22)', sep: '#E4E6E8', track: '#DFE2E4', focus: '#2A4187', slot: '#172549', veil: 'rgba(16,26,54,.7)',
     card: '#F3F4F4', 'card-b': '#E0E2E3', 'card-e': '#CBCED0', // کارت‌هایی که می‌شه روشون زد: زمینه، خط دور، لبه‌ی پایین
     'on-dark': '#FFFFFF', 'on-glass': '#172549', hi: '#C23C0C', 'have-t': '#C23C0C', link: '#C23C0C', bad: '#C62F22', 'bad-bg': '#FCE4E1', 'good-t': '#177A3E', tick: '#DCF5E5',
-    tint: '#FFE6DB', pick: '#F15623', 'pick-bg': '#FFF1EA', 'tile-pick': '#F15623', toast: '#172549', 'toast-t': '#FFFFFF', road: '#172549', 'road-cell': 'rgba(255,255,255,.14)', 'road-t': '#D3DBEE',
+    tint: '#FFE6DB', pick: '#F15623', 'pick-bg': '#FFF1EA', 'tile-pick': '#F15623', toast: '#172549', 'toast-t': '#FFFFFF',
     'main-bg': 'linear-gradient(165deg, #F8703C 0%, #F15623 30%, #D92D0B 100%)', btn: 'linear-gradient(180deg, #F05320, #DB3B0B)',
     // به‌جای نور پروژکتور سینما، خط‌های مورب حرکت
     beam: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.13' d='M-40 262C90 190 230 96 420 26 412 78 372 112 300 128Z'/%3E%3Cpath opacity='.09' d='M-60 150C30 92 130 30 250-22 240 26 204 48 150 62Z'/%3E%3Cpath opacity='.08' d='M90 344C190 276 300 220 440 176 428 226 392 250 330 264Z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat`,
     beam2: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23F15623'%3E%3Cpath opacity='.13' d='M-40 262C90 190 230 96 420 26 412 78 372 112 300 128Z'/%3E%3Cpath opacity='.09' d='M-60 150C30 92 130 30 250-22 240 26 204 48 150 62Z'/%3E%3Cpath opacity='.08' d='M90 344C190 276 300 220 440 176 428 226 392 250 330 264Z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat`,
     'beam-clip': 'none', 'beam-inset': '-14%',
     // نوار «هفت روز» به‌جای فیلم، خط‌کشی خیابونه
-    hole: '#F4F4F4', 'hole-h': '4px', 'hole-w': '20px', 'stub-line': '#F15623',
+    'stub-line': '#F15623',
     title: 'VazirBlack, Vazir, Tahoma, sans-serif',
   },
 
@@ -86,7 +86,7 @@ BRANDS.tapsi = {
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [
-        { q: 'کدوم بخش باشگاه رو بیشتر دوست داری؟', a: ['مأموریت‌ها', 'قرعه‌کشی', 'خرید با جم', 'ویدیوها'] },
+        { q: 'کدوم بخش باشگاه رو بیشتر دوست داری؟', a: ['مأموریت‌ها', 'قرعه‌کشی', 'فروشگاه جم', 'ویدیوها'] },
         { q: 'چند وقت یه بار سر می‌زنی؟', a: ['هر روز', 'چند بار در هفته', 'هفته‌ای یه بار', 'هر وقت یادم بیفته'] },
         { q: 'دوست داری چی بیشتر بشه؟', a: ['جایزه', 'مأموریت', 'قرعه‌کشی', 'ویدیو'] },
       ],
@@ -112,7 +112,7 @@ BRANDS.tapsi = {
   startUser: {
     tokens: 240, gems: 320, chances: { gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }, { id: 'ship', code: 'TS0-M8RE', active: false, daysAgo: 19 }],
-    past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار اسمت درنیومد' }],
+    past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'ارسال رایگان', image: 'media/prizes/ship.webp', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

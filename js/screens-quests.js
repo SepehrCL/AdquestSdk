@@ -1,7 +1,7 @@
 // صفحه‌ی مأموریت‌ها و مسیر انجام هر مأموریت
 const Screens = {};
 const gain = (q, k) => q[k] * (q.type === 'daily' && Store.s.done[q.id] ? 7 : 1); // هفت روز که کامل شد، جمع هر هفت روز
-const rewardChips = (q) => { const got = Store.s.done[q.id]; return `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(gain(q, 'tokens'))} توکن</b><small>${got ? 'گرفتی' : 'برای قرعه‌کشی'}</small></span></div><div>${gemIcon(28)}<span><b>${plus(gain(q, 'gems'))} جم</b><small>${got ? 'گرفتی' : 'برای خرید جایزه'}</small></span></div></div>`; };
+const rewardChips = (q) => { const got = Store.s.done[q.id]; return `<div class="pays"><div>${tokenIcon(28)}<span><b>${plus(gain(q, 'tokens'))} توکن</b><small>${got ? 'گرفتی' : 'برای قرعه‌کشی'}</small></span></div><div>${gemIcon(28)}<span><b>${plus(gain(q, 'gems'))} جم</b><small>${got ? 'گرفتی' : 'برای خرید'}</small></span></div></div>`; };
 const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'];
 const profileSteps = () => [['photo', 'عکس پروفایل'], ['name', 'اسم و سال تولد'], ['genres', DATA.quests.find((q) => q.type === 'profile')?.pick.label]];
 const profileDone = () => profileSteps().filter(([k]) => Store.s.profile[k]).length;
@@ -31,32 +31,29 @@ Screens.home = () => {
     tab: 'home', title: 'مأموریت‌ها',
     html: `${header()}<main class="home">
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
-        <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : hero.type === 'video' ? 'ببینش' : 'شروع کن'}</span></span></span></button>`
-        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو رفتی!</h1><span class="hero-m">قبلی‌ها توی تاریخچه‌ان. مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
+        <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">${s.watched[hero.id] ? 'ادامه بده' : 'شروع کن'}</span></span></span></button>`
+        : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
       ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
-      ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌های دیگه</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}</main>`,
+      ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌ها</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}</main>`,
   };
 };
 
 const steps = (xs) => `<ol class="steps">${xs.map(([ok, t, sub, act], i) => `<li class="${ok ? 'ok' : ''}">${act ? `<button type="button" data-act="${act}">` : '<div>'}<span class="n">${ok ? icon('check', 17, 3) : fa(i + 1)}</span><span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>${act ? `<i class="grow"></i>${icon('left', 18)}</button>` : '</div>'}</li>`).join('')}</ol>`;
 
-// قالب مشترک صفحه‌ی هر مأموریت و هر جایزه
-function detail({ color, stage, chip, kind, title, desc, body, foot, back = '/' }) {
-  return `<div class="detail"><section class="stage c-${color}">${beam()}<div class="stage-art">${stage}</div><i class="perf" aria-hidden="true"></i></section>
-    <div class="top">${round('x', 'بستن', 'back:' + back, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
-    <main class="info">${kind ? `<p class="kind">${kind}</p>` : ''}<h1 class="h1">${title}</h1><p class="desc">${desc}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
-}
+// قالب پاپ‌آپ هر مأموریت، هم‌شکل پاپ‌آپ جایزه‌ها: عکس، عنوان، جایزه، قدم‌ها و دکمه
+const questPop = ({ color, stage, kind, title, desc, body, foot }) => `<div class="pop-in"><div class="stage c-${color}">${beam()}<div class="stage-art">${stage}</div></div>
+    <p class="kind">${kind.map((t) => `<span>${t}</span>`).join('')}</p><h2 class="h1">${title}</h2><p class="desc">${desc}</p>${body}</div><footer class="foot">${foot}</footer>`;
 // مأموریت تموم‌شده از تاریخچه باز می‌شه: جواب‌ها و ویدیوش هنوز همون‌جاست
-const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'دوباره ببینمش', `go:/q/${q.id}/play`) : '') + btn('مأموریت‌های دیگه', 'home', q.type === 'video' ? 'text' : 'soft');
+const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'دوباره ببین', `go:/q/${q.id}/play`) : btn('باشه', 'drop', 'soft'));
 
 Screens.quest = (id) => {
   const q = quest(id); if (!q) return null;
   const s = Store.s, done = s.done[id];
-  let body = '', foot = '', kind = q.kind, extra = {};
+  let body = '', foot = '', kind = [q.kind], extra = {};
   if (q.type === 'video') {
-    const w = s.watched[id]; kind = done ? '' : questMeta(q);
+    const w = s.watched[id]; kind = [`${fa(q.video.seconds)} ثانیه`, `${fa(q.quiz.length)} سؤال`];
     body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[w, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
-    foot = w ? btn('بریم سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('دوباره ببینمش', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
+    foot = w ? btn('برو سراغ سؤال‌ها', `go:/q/${id}/quiz`) + btn('دوباره ببین', `go:/q/${id}/play`, 'text') : btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
   }
   if (q.type === 'survey') {
     const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length;
@@ -64,7 +61,7 @@ Screens.quest = (id) => {
     foot = btn(n ? 'ادامه‌ی نظرسنجی' : 'شروع نظرسنجی', `go:/q/${id}/survey`);
   }
   if (q.type === 'profile') {
-    kind = `پروفایل، ${fa(profileDone())} از ۳ قدم`;
+    kind = [`پروفایل، ${fa(profileDone())} از ۳ قدم`];
     const next = profileSteps().find(([k]) => !s.profile[k]);
     const sub = { name: s.profile.name && `${esc(s.profile.name)}، ${faText(s.profile.year)}`, genres: s.profile.genres?.join('، ') };
     body = steps(profileSteps().map(([k, t]) => [s.profile[k], t, sub[k], s.profile[k] || done ? '' : 'profile:' + k]));
@@ -73,9 +70,9 @@ Screens.quest = (id) => {
   }
   if (q.type === 'daily') {
     const c = s.daily.count, ready = Store.dailyReady(), t = c + (ready ? 1 : 0);
-    kind = ready ? `هر روز، امروز روز ${ORD[t]}ه` : 'هر روز، امروز ثبت شد';
-    body = `<div class="film"><i class="holes"></i><ol aria-label="هفت روز">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<li class="${d <= c ? 'on' : d === t ? 'now' : ''}" data-d="${d}">${d <= c ? icon('check', 20, 3) : fa(d)}</li>`).join('')}</ol><i class="holes"></i></div>`;
-    foot = ready ? btn(`روز ${ORD[t]} رو ثبت کن`, 'checkin') : `<p class="note">روز ${ORD[Math.min(7, c + 1)]} از فردا صبح باز می‌شه</p>${btn('مأموریت‌های دیگه', 'home', 'soft')}`;
+    kind = [ready ? `امروز روز ${ORD[t]}ه` : 'امروز ثبت شد'];
+    body = `<ol class="days" aria-label="هفت روز">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<li class="${d <= c ? 'on' : d === t ? 'now' : ''}" data-d="${d}">${d <= c ? icon('check', 20, 3) : fa(d)}</li>`).join('')}</ol>`;
+    foot = ready ? btn(`روز ${ORD[t]} رو ثبت کن`, 'checkin') : `<p class="note">روز ${ORD[Math.min(7, c + 1)]} از فردا صبح باز می‌شه</p>${btn('باشه', 'drop', 'soft')}`;
     extra.act = { checkin: () => checkIn(q) };
   }
   if (q.type === 'invite') {
@@ -83,12 +80,12 @@ Screens.quest = (id) => {
     foot = btn(icon('share', 20) + 'برای دوستت بفرست', 'share');
     extra.act = { share: () => shareInvite(q) };
   }
-  if (done) { foot = doneFoot(q); kind = `${faDay(done)} انجامش دادی`; }
-  return { title: q.title, quest: id, ...extra, html: detail({ back: done ? '/history' : '/', color: q.color, stage: sticker(q.art), chip: done ? icon('check', 16, 3) + 'انجام شد' : icon('clock', 16) + timeLeft(q.until), kind, title: q.title, desc: q.desc, body: rewardChips(q) + body, foot }) };
+  if (done) { foot = doneFoot(q); kind = [`${faDay(done)} انجامش دادی`]; } else kind.push(timeLeft(q.until));
+  return { title: q.title, pop: true, quest: id, ...extra, html: questPop({ color: q.color, stage: sticker(q.art), kind, title: q.title, desc: q.desc, body: rewardChips(q) + body, foot }) };
 };
 
 async function checkIn(q) {
-  const cell = $('.film .now'), b = $('.foot .btn'); if (!cell || b.disabled) return;
+  const cell = $('.days .now'), b = $('.foot .btn'); if (!cell || b.disabled) return;
   b.disabled = true;
   if (!Store.checkIn(q)) { render(); return; }
   cell.className = 'on stamp'; cell.innerHTML = icon('check', 20, 3); buzz(20);
@@ -165,7 +162,7 @@ Screens.play = (id) => {
       v.addEventListener('play', () => { big.hidden = true; }); v.addEventListener('pause', () => { if (!v.ended) big.hidden = false; });
       v.addEventListener('waiting', () => { spin.hidden = false; }); v.addEventListener('playing', () => { spin.hidden = true; });
       v.addEventListener('ended', () => { if (done) { back(`/q/${id}`); return; } Store.s.watched[id] = Date.now(); Store.save(); emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
-      v.addEventListener('error', () => { if (off) return; spin.hidden = true; sheet(`<h2 class="h1">ویدیو باز نشد</h2><p>اینترنتت رو چک کن و دوباره بزن.</p><button type="button" class="btn primary" data-sheet="again">${icon('again', 20)}دوباره</button>`, { label: 'خطای پخش', onAct: () => { closeSheet(); v.load(); play(); } }); });
+      v.addEventListener('error', () => { if (off) return; spin.hidden = true; sheet(`<h2 class="h1">ویدیو باز نشد</h2><p>اینترنتت رو چک کن و دوباره بزن.</p><button type="button" class="btn primary" data-sheet="again">${icon('again', 20)}دوباره</button>`, { label: 'خطای پخش', x: false, onAct: () => { closeSheet(); v.load(); play(); } }); });
       $('.hit', root).onclick = () => (v.paused ? play() : v.pause());
       mb.onclick = () => { Store.s.muted = !Store.s.muted; Store.save(); mute(); };
       const hide = () => { if (document.hidden) v.pause(); }; document.addEventListener('visibilitychange', hide);
@@ -195,24 +192,24 @@ Screens.quiz = (id) => {
         main.onclick = () => {
           if (pick < 0) return;
           if (!locked) {
-            locked = true; const o = opts[pick], b = bs[pick]; b.classList.add(o.ok ? 'good' : 'bad'); $('em', b).textContent = o.ok ? 'درسته' : 'این نبود';
+            locked = true; const o = opts[pick], b = bs[pick]; b.classList.add(o.ok ? 'good' : 'bad'); $('em', b).textContent = o.ok ? 'درسته' : 'درست نبود';
             bs.forEach((x) => { x.tabIndex = -1; });
             if (o.ok) { say.innerHTML = '<b class="yes">آفرین، درست گفتی!</b>'; pop(b); buzz(15); const r = b.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); confetti({ n: 26, spread: 0.55, x: (r.left + r.width / 2 - a.left) / a.width, y: (r.top - a.top) / a.height }); }
             else {
               shake(b); buzz([30, 40, 30]);
               if (missed.has(i)) { again2(); return; }
-              missed.add(i); queue.push({ i, again: true }); say.innerHTML = '<b class="no">این نبود.</b> آخر سؤال‌ها یه بار دیگه ازت می‌پرسیم.';
+              missed.add(i); queue.push({ i, again: true }); say.innerHTML = '<b class="no">جوابت درست نبود.</b> آخر سؤال‌ها یه بار دیگه ازت می‌پرسیم.';
               segs.insertAdjacentHTML('beforeend', '<i class="new"><b></b></i>');
             }
-            main.textContent = at + 1 < queue.length ? 'سؤال بعدی' : 'جایزه‌م رو بگیر'; return;
+            main.textContent = at + 1 < queue.length ? 'سؤال بعدی' : 'جایزه‌ت رو بگیر'; return;
           }
           if (++at < queue.length) { const n = $('.qz-in', body); const a = move(n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }); if (a) a.finished.then(show); else show(); }
           else { Store.reward(q); go(`/done/${id}`, { replace: true }); }
         };
         $('.h1', body).focus({ preventScroll: true });
       };
-      const again2 = () => sheet(`<h2 class="h1">این یکی سخت بود</h2><p>یه بار دیگه ویدیو رو ببین، جوابش همون‌جاست.</p><button type="button" class="btn primary" data-sheet="play">${icon('play', 20)}دوباره ببینمش</button><button type="button" class="btn text" data-sheet="quiz">سؤال‌ها از اول</button>`, {
-        label: 'جواب دوباره اشتباه بود',
+      const again2 = () => sheet(`<h2 class="h1">جوابش توی ویدیوئه</h2><p>یه بار دیگه ببینش، بعد جواب بده.</p><button type="button" class="btn primary" data-sheet="play">${icon('play', 20)}دوباره ببین</button><button type="button" class="btn text" data-sheet="quiz">سؤال‌ها از اول</button>`, {
+        label: 'جواب دوباره اشتباه بود', x: false,
         onAct: (a) => { closeSheet(); if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
       });
       show();
@@ -235,7 +232,7 @@ Screens.survey = (id) => {
         body.innerHTML = `<div class="qz-in" style="--dir:${dir}"><p class="kind">${q.title}</p><h1 class="h1" tabindex="-1">${it.q}</h1><div class="tiles">${it.a.map((t, k) => `<button type="button" class="c-${C[k]}" aria-pressed="${sv.a[at] === k}" style="--i:${k + 1}"><span>${t}</span><i>${icon('check', 20, 3)}</i></button>`).join('')}</div></div>`;
         const paint = () => {
           const ok = sv.a[at] >= 0;
-          foot.innerHTML = (at ? '<button type="button" class="btn soft" data-prev>قبلی</button>' : '') + `<button type="button" class="btn primary" data-next ${ok ? '' : 'disabled'}>${!ok ? 'یکی رو انتخاب کن' : at === n - 1 ? 'تموم شد' : 'بعدی'}</button>`;
+          foot.innerHTML = (at ? '<button type="button" class="btn soft" data-prev>قبلی</button>' : '') + `<button type="button" class="btn primary" data-next ${ok ? '' : 'disabled'}>${!ok ? 'یکی رو انتخاب کن' : at === n - 1 ? 'ثبت جواب‌ها' : 'بعدی'}</button>`;
           if (at) $('[data-prev]', foot).onclick = () => { at--; show(-1); };
           $('[data-next]', foot).onclick = () => { if (at < n - 1) { at++; show(1); } else { emit('survey', { quest: id, answers: sv.a }); Store.reward(q); go(`/done/${id}`, { replace: true }); } };
         };
@@ -243,7 +240,7 @@ Screens.survey = (id) => {
         bs.forEach((b, k) => { b.onclick = () => { sv.a[at] = k; Store.save(); bs.forEach((x, j) => x.setAttribute('aria-pressed', j === k)); pop(b); buzz(8); paint(); }; });
         paint(); $('.h1', body).focus({ preventScroll: true });
       };
-      $('[data-leave]', root).onclick = () => sheet('<h2 class="h1">الان می‌ری؟</h2><p>جواب‌هات می‌مونه، بعداً از همین‌جا ادامه بده.</p><button type="button" class="btn primary" data-sheet="stay">ادامه می‌دم</button><button type="button" class="btn text" data-sheet="leave">بعداً ادامه می‌دم</button>', { label: 'خروج از نظرسنجی', onAct: (a) => { closeSheet(); if (a === 'leave') back(`/q/${id}`); } });
+      $('[data-leave]', root).onclick = () => sheet('<h2 class="h1">از نظرسنجی می‌ری بیرون؟</h2><p>جواب‌هات می‌مونه و بعداً می‌تونی ادامه بدی.</p><button type="button" class="btn primary" data-sheet="stay">ادامه‌ی نظرسنجی</button><button type="button" class="btn text" data-sheet="leave">خروج</button>', { label: 'خروج از نظرسنجی', x: false, onAct: (a) => { closeSheet(); if (a === 'leave') back(`/q/${id}`); } });
       show();
     },
   };
@@ -257,8 +254,8 @@ Screens.done = (id) => {
     title: 'آفرین', full: true,
     html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main><div class="coin3d">${img(DATA.art.win)}</div><h1 class="shout">آفرین!</h1><p class="sr">${fa(l.tokens)} توکن و ${fa(l.gems)} جم گرفتی</p>
       <div class="got" aria-hidden="true"><span>${tokenIcon(24)}<span dir="ltr">+<b data-t>۰</b></span> توکن</span><span>${gemIcon(24)}<span dir="ltr">+<b data-g>۰</b></span> جم</span></div></main>
-      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>${fa(left)} تا دیگه جمع کنی، می‌شه ${fa(n + 1)} شانس</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
-      ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : btn('برو سراغ قرعه‌کشی', 'next:/prizes')}${btn('همه‌ی مأموریت‌ها', 'back:/', 'text')}</section></div>`,
+      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>با ${fa(left)} توکن دیگه، ${fa(n + 1)} شانس می‌تونی بگیری</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
+      ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : btn('برو سراغ قرعه‌کشی', 'next:/prizes')}${btn('برو سراغ مأموریت‌ها', 'back:/', 'text')}</section></div>`,
     async mount(root) {
       await wait(350); if (!root.isConnected) return; confetti({ n: 110, y: 0.3 }); buzz([20, 40, 20]);
       countUp($('[data-t]', root), 0, l.tokens); countUp($('[data-g]', root), 0, l.gems);
