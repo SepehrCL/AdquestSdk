@@ -110,7 +110,7 @@ Screens.ticket = () => {
   return {
     title: 'بلیتت ثبت شد', full: true,
     html: `<div class="tk">${beam()}<div class="top">${round('x', 'بستن', 'back:/prizes')}</div><h1 class="shout sm">${fa(t.n.length)} بلیت گرفتی!</h1>
-      <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت قرعه‌کشی"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="stub-n"><span>شماره‌ی<br>بلیت</span><b>${t.n.slice(0, 2).map(fa).join('<br>')}</b></div>${t.n.length > 2 ? `<small class="stub-m">و ${fa(t.n.length - 2)} بلیت دیگه</small>` : ''}<div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
+      <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت قرعه‌کشی"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
       <footer class="foot"><p class="say2"><b>الان ${fa(Store.chancesOf(r).length)} بلیت داری.</b> نتیجه رو روز قرعه‌کشی همین‌جا ببین.</p>${btn('برو سراغ مأموریت‌ها', 'home')}${btn('بلیت‌های من', 'next:/history/prizes', 'text')}</footer></div>`,
     async mount(root) {
       const p = $('.paper', root);
