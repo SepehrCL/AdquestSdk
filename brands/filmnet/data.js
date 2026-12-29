@@ -83,10 +83,10 @@ BRANDS.filmnet = {
 
   // قرعه‌کشی‌ها، با توکن. اونی که featured داره بزرگ نشون داده می‌شه.
   raffles: [
-    { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', price: 100, cap: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', label: '۱ سال', price: 100, cap: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
-    { id: 'phone', title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', price: 50, cap: 100, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
-    { id: 'console', title: 'کنسول بازی', desc: 'یک کنسول با دو تا دسته.', image: 'media/prizes/console.svg', price: 20, cap: 100, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', label: '۱ سال', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
+    { id: 'phone', title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
+    { id: 'console', title: 'کنسول بازی', desc: 'یک کنسول با دو تا دسته.', image: 'media/prizes/console.svg', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
   ],
 
   // خرید مستقیم، با جم
@@ -101,8 +101,8 @@ BRANDS.filmnet = {
   // کاربر نمونه برای شروع
   startUser: {
     tokens: 240, gems: 320, chances: { console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
-    owned: [{ id: 'week', code: 'FN7-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }, { id: 'gift', code: 'GC-M8RE', active: false, daysAgo: 19 }],
-    past: [{ title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', note: '۱۵ آذر منقضی شد' }],
+    owned: [{ id: 'month', code: 'FN30-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }],
+    past: [{ title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'یک بلیت سینما', image: 'media/prizes/cinema.svg', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

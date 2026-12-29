@@ -96,10 +96,10 @@ BRANDS.tapsi = {
   // جایزه‌ها، قیمت‌ها و سقف تخفیف‌ها نمونه‌ان. توضیح گزینه‌ها توی راهنما هست.
   // delivery: code = کد فعال‌سازی، promo = کد تخفیف موقع سفارش، contact = برای تحویل تماس می‌گیریم
   raffles: [
-    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', price: 100, cap: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'ride', title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, cap: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
-    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', price: 50, cap: 100, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
-    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', price: 20, cap: 100, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
+    { id: 'ride', title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
+    { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
+    { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
   ],
   shop: [
     { id: 'ship', title: 'ارسال رایگان', desc: 'برای ۲ سفارش بعدیت از تپسی‌شاپ.', image: 'media/prizes/ship.webp', price: 300, delivery: 'promo', prefix: 'TS0' },
@@ -111,8 +111,8 @@ BRANDS.tapsi = {
 
   startUser: {
     tokens: 240, gems: 320, chances: { gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
-    owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }, { id: 'ship', code: 'TS0-M8RE', active: false, daysAgo: 19 }],
-    past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'ارسال رایگان', image: 'media/prizes/ship.webp', note: '۱۵ آذر منقضی شد' }],
+    owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }],
+    past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: '۲۰٪ تخفیف غذا', image: 'media/prizes/food.webp', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

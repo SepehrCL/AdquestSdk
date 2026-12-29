@@ -43,11 +43,11 @@ const Store = {
   isOpen(q) { return !this.s.done[q.id] && (q.type !== 'daily' || this.dailyReady()); },
 
   chancesOf(r) { return this.s.chances[r.id] || []; },
-  maxChances(r) { return r ? Math.max(0, Math.min(Math.floor(this.s.tokens / r.price), r.cap - this.chancesOf(r).length)) : 0; },
+  maxChances(r) { return r ? Math.max(0, Math.floor(this.s.tokens / r.price)) : 0; },
   buyChances(r, n) {
     if (isPast(r) || n < 1 || n > this.maxChances(r)) return null;
-    const got = []; const used = new Set(this.chancesOf(r));
-    while (got.length < n) { const x = 1000 + Math.floor(Math.random() * 9000); if (!used.has(x)) { used.add(x); got.push(x); } }
+    const got = []; const used = new Set(this.chancesOf(r)), pool = Math.max(9000, (used.size + n) * 4); // همیشه شماره‌ی آزاد بمونه
+    while (got.length < n) { const x = 1000 + Math.floor(Math.random() * pool); if (!used.has(x)) { used.add(x); got.push(x); } }
     got.sort((a, b) => a - b);
     this.s.tokens -= n * r.price; this.s.chances[r.id] = [...this.chancesOf(r), ...got]; this.s.ticket = { id: r.id, n: got };
     this.save();
@@ -55,8 +55,9 @@ const Store = {
     return got;
   },
   code(prefix) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return prefix + '-' + Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); },
+  bought(item) { return this.s.owned.find((o) => o.id === item.id); }, // هر جایزه‌ی فروشگاه فقط یه بار خریده می‌شه، حتی اگه کدش منقضی شده باشه
   buyItem(item) {
-    if (this.s.gems < item.price) return null;
+    if (this.bought(item) || this.s.gems < item.price) return null;
     const o = { id: item.id, code: this.code(item.prefix), active: false, at: Date.now() };
     this.s.gems -= item.price; this.s.owned.unshift(o);
     this.save();

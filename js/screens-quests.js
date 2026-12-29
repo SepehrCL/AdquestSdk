@@ -35,7 +35,7 @@ Screens.home = () => {
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">شروع کن</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
-      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? `${fa(s.tokens)} توکن داری، ${fa(n)} شانس بگیر` : `${fa(short)} توکن دیگه تا یه شانس`}</b>${icon('left', 20)}</button>` : ''}
+      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? 'می‌تونی با توکن‌هات بلیت قرعه‌کشی بگیری' : `${fa(short)} توکن دیگه تا بلیت قرعه‌کشی`}</b>${icon('left', 20)}</button>` : ''}
       ${list.length ? `<h2 class="h2" style="--i:2">مأموریت‌ها</h2><div class="rows">${list.map((q, i) => questRow(q, i + 3)).join('')}</div>` : ''}
       ${past.length ? `<section class="past" style="--i:${list.length + 3}">${countH2('مأموریت‌های انجام‌شده', past.length)}<div class="rows">${past.map((q, i) => questRow(q, list.length + i + 4, true)).join('')}</div></section>` : ''}</main>`,
   };
@@ -263,13 +263,13 @@ Screens.survey = (id) => {
 
 Screens.done = (id) => {
   const s = Store.s, q = quest(id), l = s.last; if (!q || l?.id !== id) return null;
-  const P = mainRaffle()?.price || 100, n = Math.floor(s.tokens / P), left = P - (s.tokens % P);
+  const P = mainRaffle()?.price || 100, left = P - (s.tokens % P);
   const next = DATA.quests.find((x) => x.id !== id && x.type !== 'invite' && Store.isOpen(x));
   return {
     title: 'آفرین', full: true,
     html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main><div class="coin3d">${img(DATA.art.win)}</div><h1 class="shout">آفرین!</h1><p class="sr">${fa(l.tokens)} توکن و ${fa(l.gems)} جم گرفتی</p>
       <div class="got" aria-hidden="true"><span>${tokenIcon(24)}<span dir="ltr">+<b data-t>۰</b></span> توکن</span><span>${gemIcon(24)}<span dir="ltr">+<b data-g>۰</b></span> جم</span></div></main>
-      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>با ${fa(left)} توکن دیگه، ${fa(n + 1)} شانس می‌تونی بگیری</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
+      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>${fa(left)} توکن دیگه تا بلیت بعدی</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
       ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : btn('برو سراغ قرعه‌کشی', 'next:/prizes')}${btn('برو سراغ مأموریت‌ها', 'back:/', 'text')}</section></div>`,
     async mount(root) {
       await wait(350); if (!root.isConnected) return; confetti({ n: 110, y: 0.3 }); buzz([20, 40, 20]);

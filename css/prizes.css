@@ -11,7 +11,7 @@
 .prizes { padding: 0 var(--pad) 24px; display: flex; flex-direction: column; gap: 12px; }
 
 .seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 52px; padding: 4px; border-radius: 16px; background: var(--surf); } .seg::before { content: ''; position: absolute; top: 4px; right: 4px; width: calc((100% - 8px) / var(--n)); height: 44px; border-radius: 12px; background: var(--s4); transform: translateX(calc(var(--at) * -100%)); transition: transform .4s var(--spring); }
-.seg button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--mute); white-space: nowrap; transition: color .2s; } .seg [aria-selected=true] { color: var(--ink); } .dot { width: 8px; height: 8px; margin-inline-start: -2px; border-radius: 50%; background: var(--main); transition: transform .3s var(--spring); } .dot.off { transform: scale(0); } .prizes > .tools { margin-top: 24px; }
+.seg button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--mute); white-space: nowrap; transition: color .2s; } .seg [aria-selected=true] { color: var(--ink); } .dot { width: 8px; height: 8px; margin-inline-start: -2px; border-radius: 50%; background: var(--main); transition: transform .3s var(--spring); } .dot.off { transform: scale(0); } .admin { margin-top: 32px; padding: 14px 12px 12px; border: 2px dashed var(--line); border-radius: 20px; } .admin > p { margin: 2px 0 12px; color: var(--mute); }
 .seg-panel { display: flex; flex-direction: column; gap: 10px; } .seg-d { padding: 0 2px 2px; color: var(--mute); text-wrap: pretty; }
 
 .rf { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 8px 8px 12px; border-radius: 20px; background: var(--surf); transition: transform .25s var(--spring); } .rf:not(:disabled):active, .gx:active, .w-card:active { transform: scale(.975); } .rf:disabled { opacity: .6; }
@@ -22,12 +22,12 @@
 .have { flex: none; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px; background: var(--have, rgba(22,15,18,.82)); color: var(--have-t, var(--amber)); }
 /* بنر قرعه‌کشی اصلی: پایین و راست عکس محو می‌شه، پس نوشته همیشه روی رنگ برنده و با هر عکسی خوناست */
 .hero-pic { position: absolute; inset: 0 auto auto 0; width: 80%; height: 166px; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
-.hero-pic .pic > b { transform: translateX(-12%); } .hero-pic .pic { width: 100%; height: 100%; border-radius: 0; -webkit-mask-image: linear-gradient(#000 48%, transparent 94%); mask-image: linear-gradient(#000 48%, transparent 94%); }
+.nb { white-space: nowrap; } .rf .price { align-items: flex-start; white-space: normal; } .rf .price .i { flex: none; margin-top: 2px; } .hero-pic .pic > b { transform: translateX(-12%); } .hero-pic .pic { width: 100%; height: 100%; border-radius: 0; -webkit-mask-image: linear-gradient(#000 48%, transparent 94%); mask-image: linear-gradient(#000 48%, transparent 94%); }
 .hero-rf .tm-big { flex: none; gap: 6px; margin: 0; grid-template-columns: repeat(3, 46px); } .hero.hero-rf .tm-big .tm-c { padding: 4px 0 3px; border-radius: 12px; background: color-mix(in srgb, currentColor 17%, transparent); } .hero-rf .tm-c :is(b, small) { color: inherit; }
 @container app (max-width: 359px) { .hero-rf .tm-big { gap: 4px; grid-template-columns: repeat(3, 40px); } }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .gx { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: var(--surf); transition: transform .25s var(--spring); } .gx > .pic { width: 100%; aspect-ratio: 4 / 3; }
-.gx-b { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; } .gx-b small { color: var(--mute); } .gx .gm { margin-top: auto; } .gx .go { height: 40px; margin-top: auto; border-radius: 12px; }
+.gx-b { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; } .gx-b small { color: var(--mute); } .gx.is-done .pic { opacity: .6; } .gx.is-done b { color: var(--mute); } .got-it { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; margin-top: auto; color: var(--good-t); } .gx .gm { margin-top: auto; } .gx .go { height: 40px; margin-top: auto; border-radius: 12px; }
 
 /* صفحه‌ی یک جایزه */
 .pz { position: relative; display: flex; flex-direction: column; min-height: 100%; } .pz-pic { flex: none; height: min(82cqw, 42cqh); } .pz-pic .pic { width: 100%; height: 100%; } .pz .top .chip { height: 44px; padding: 0 15px; border-radius: 22px; }
@@ -50,7 +50,7 @@
 .w-l { display: flex; align-items: center; gap: 4px; margin-top: auto; min-height: 32px; }
 
 
-.demo { margin-top: 8px; padding: 4px 14px; border: 1px dashed var(--line); border-radius: 16px; color: var(--mute); } .demo summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; } .demo div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0; } .demo .btn { min-height: 48px; padding: 6px; background: var(--s2); }
+.demo { margin-top: 8px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 16px; color: var(--mute); } .demo summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; } .demo div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0; } .demo .btn { min-height: 48px; padding: 6px; background: var(--s2); }
 
 @media (prefers-reduced-motion: no-preference) { .gm i { animation: fill .9s var(--out) .35s backwards; } .pz-pic:not(.morph) .pic { animation: zoom .6s var(--out) backwards; } .pz-b { animation: up .5s var(--out); } .pz-b > * { animation: rise .5s var(--out) .14s backwards; } }
 @keyframes zoom { from { transform: scale(1.12); } }

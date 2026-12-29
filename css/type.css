@@ -23,7 +23,7 @@
   --label-m: 500 13px/20px var(--text);      /* 12/16 */
 }
 b, strong { font-weight: 700; }
-.h1, .h2, .shout, .lead { text-wrap: balance; } .desc, .say, .note, .panel p, .w-t { text-wrap: pretty; }   /* کلمه‌ی تنها توی خط آخر نمونه */
+.h1, .h2, .shout, .lead, .strip b { text-wrap: balance; } .desc, .say, .note, .panel p, .w-t { text-wrap: pretty; }   /* کلمه‌ی تنها توی خط آخر نمونه */
 
 /* جشن */
 .shout { font: var(--display-l); }
@@ -37,17 +37,17 @@ b, strong { font-weight: 700; }
 
 /* عنوان کارت و دکمه‌ی اصلی */
 .btn, .row-t b, .rf-b > b, .price b, .step b, .panel-h, .got > span, .big-win .note.ok { font: var(--title-m); }
-.gx-b > b, .cnt, .days li, .strip b, .old b, .pays b { font: var(--title-s); }
+.gx-b > b, .cnt, .days li, .strip b, .old b, .pays b { font: var(--title-s); } .strip b { line-height: 1.45; }
 
 /* متن */
 .say2, .opts button, .field input, .field select { font: var(--body-l); }
-.desc, .say, .note, .panel p, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo { font: var(--body-m); }
+.desc, .say, .note, .panel p, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo, .admin > p { font: var(--body-m); }
 small, .w-t, .stub-n { font: var(--body-s); }
 .opts button, .steps b, .line { font-weight: 500; }
 .say b, .step small.warn { font-weight: 700; }
 
 /* برچسب و دکمه‌ی کوچیک */
-.btn.text, .demo .btn, .demo summary, .go, .hero-go, .hero-p, .copy, .link, .balance b, .seg button, .mseg button, .reset, .row-p, .kind, .n, .bar-l, .left, .opts em, .note.ok, .note.warn, .err, .toast, .have, .w-l, .facts dd, .tm-t, .won-n, .genres button, [data-menu=top] .nav button { font: var(--label-l); }
+.btn.text, .demo .btn, .demo summary, .go, .got-it, .hero-go, .hero-p, .copy, .link, .balance b, .seg button, .mseg button, .reset, .row-p, .kind, .n, .bar-l, .left, .opts em, .note.ok, .note.warn, .err, .toast, .have, .w-l, .facts dd, .tm-t, .won-n, .genres button, [data-menu=top] .nav button { font: var(--label-l); }
 .chip, .nav button, .row-n { font: var(--label-m); }
 .rf > .have { font: var(--label-m); font-weight: 700; }
 .genres button, [data-menu=top] .nav button { font-weight: 500; }
