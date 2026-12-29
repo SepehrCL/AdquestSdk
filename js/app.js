@@ -164,7 +164,7 @@ const ACTS = {
   },
   purse: () => purse(),
   codes: (id, b) => { b.closest('.codes').outerHTML = raffleCodes(raffle(id), true); },
-  copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).map(fa).join('، '), b),
+  copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).join('، '), b),
   brand: (id) => { closeSheet(); swapBrand(id); },
   admin: () => adminPanel(), demo: (a) => demoAct(a),
   reset: () => { closeSheet(true); Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },

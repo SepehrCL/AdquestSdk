@@ -4,6 +4,16 @@ const DAY = 864e5;
 const dayKey = (ago = 0, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() - ago); return d.toLocaleDateString('en-CA'); };
 const today = () => dayKey();
 
+// کد قرعه‌کشی: ۶ کاراکتر، حرف بزرگ انگلیسی و عدد، از هر کدوم دست‌کم دو تا، مثل K7M2QX.
+// حرف‌های صدادار و اون‌هایی که با عدد اشتباه می‌شن (O، I، L و 0، 1) توش نیستن. توی نسخه‌ی واقعی کد از سرور میاد
+function raffleCode(rand = Math.random) {
+  const set = 'BCDFGHJKMNPQRSTVWXYZ23456789'; let c;
+  do c = Array.from({ length: 6 }, () => set[Math.floor(rand() * set.length)]).join(''); while (c.replace(/\D/g, '').length < 2 || c.replace(/\d/g, '').length < 2);
+  return c;
+}
+// کدهای چهاررقمی قدیمی که توی گوشی کسی مونده؛ هر عدد همیشه همون یه کد می‌شه
+const fromNumber = (n) => { let x = n; return raffleCode(() => { x = (x * 48271) % 2147483647; return x / 2147483647; }); };
+
 const Store = {
   s: null,
   fresh() {
@@ -19,8 +29,9 @@ const Store = {
     const f = this.fresh(), old = this.s || {};
     this.s = { ...f, ...old, ...(old.v >= 3 ? {} : { done: { ...f.done, ...old.done }, survey: { ...f.survey, ...old.survey }, ...(DATA.demo ? { chances: { ...f.chances, ...old.chances }, owned: [...(old.owned || []), ...f.owned.filter((o) => !old.owned?.some((x) => x.code === o.code))] } : {}), v: 3 }), ...(DATA.demo ? { past: f.past } : {}) }; // حساب‌های قبل از صفحه‌ی تاریخچه
     delete this.s.history;
+    const text = (c) => (typeof c === 'number' ? fromNumber(c) : c); if (!Array.isArray(this.s.chances)) for (const k in this.s.chances) this.s.chances[k] = this.s.chances[k].map(text); if (this.s.ticket) this.s.ticket.n = this.s.ticket.n.map(text);
     if (DATA.demo) DATA.raffles.filter((r) => (isLive(r) || isPast(r)) && !(r.id in this.s.chances) && f.chances[r.id]).forEach((r) => { this.s.chances[r.id] = f.chances[r.id]; }); // حساب نمونه‌ی قدیمی هم کدهای قرعه‌کشی زنده و تموم‌شده رو داشته باشه
-    if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
+    if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances.map(fromNumber) }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
   reset() { this.s = { ...this.fresh(), menu: this.s.menu }; this.save(); }, // جای منو با ریست عوض نمی‌شه
@@ -52,9 +63,8 @@ const Store = {
   maxChances(r) { return r && !isLive(r) ? Math.max(0, Math.floor(this.s.tokens / r.price)) : 0; },
   buyChances(r, n) {
     if (isPast(r) || n < 1 || n > this.maxChances(r)) return null;
-    const got = []; const used = new Set(this.chancesOf(r)), pool = Math.max(9000, (used.size + n) * 4); // همیشه شماره‌ی آزاد بمونه
-    while (got.length < n) { const x = 1000 + Math.floor(Math.random() * pool); if (!used.has(x)) { used.add(x); got.push(x); } }
-    got.sort((a, b) => a - b);
+    const got = [], used = new Set(this.chancesOf(r));
+    while (got.length < n) { const x = raffleCode(); if (!used.has(x)) { used.add(x); got.push(x); } }
     this.s.tokens -= n * r.price; this.s.chances[r.id] = [...this.chancesOf(r), ...got]; this.s.ticket = { id: r.id, n: got };
     this.save();
     emit('chance', { raffle: r.id, count: n });

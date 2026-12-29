@@ -188,7 +188,7 @@ button.hero { transition: transform .3s var(--spring); } button.hero:active { tr
 /* برند روشن (tone: 'light'). چیدمان و اندازه‌ها همون قالبه و این‌جا عوض نمی‌شه؛ فقط رنگ، خط دور و سایه.
    هر کارتی که می‌شه روش زد: زمینه‌ی جدا از صفحه + خط دور + لبه و سایه‌ی ظریف. هر چی فقط خوندنیه: تخت */
 [data-tone=light] { color-scheme: light; }
-[data-tone=light] :is(.row:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px var(--card-b), 0 2px 0 1px var(--card-e), 0 7px 14px -5px rgba(23,37,73,.16); }
+[data-tone=light] :is(.row:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px var(--card-b), 0 1px 0 1px var(--card-e), 0 5px 12px -5px rgba(23,37,73,.11); }
 [data-tone=light] :is(.head .round, .bar .round, .balance, .btn.soft, .reset) { background: var(--surf); box-shadow: 0 0 0 1px var(--card-b), 0 1px 0 1px var(--card-e); }
 [data-tone=light] :is(.pays > div, .n, .old, .seg, .tm-c, .mseg, .is-done, .rf:disabled) { background: var(--flat); } [data-tone=light] .rf .tm-c { background: var(--surf); } [data-tone=light] .steps .ok .n { background: var(--good); }
 [data-tone=light] .seg::before, [data-tone=light] .mseg [aria-pressed=true] { background: var(--surf); box-shadow: 0 1px 4px rgba(23,37,73,.2); } [data-tone=light] .reset, [data-tone=light] .opts button { border-color: transparent; }

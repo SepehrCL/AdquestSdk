@@ -112,14 +112,14 @@ BRANDS.filmnet = {
     // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
     { id: 'months', live: true, chat: false, title: '۳ ماه فیلم‌نت', image: 'media/prizes/months-3.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
     // سه نمونه‌ی تموم‌شده برای «نتایج قرعه‌کشی‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
-    { id: 'past-won', title: '۶ ماه فیلم‌نت', image: 'media/prizes/months-6.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'FN180', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
-    { id: 'past-lost', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'GC', winners: [['نگار ک.', 7032], ['حسین ب.', 7761], ['الهام ج.', 6124], ['آرش و.', 6650], ['زهرا ق.', 9207]] },
+    { id: 'past-won', title: '۶ ماه فیلم‌نت', image: 'media/prizes/months-6.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'FN180', winners: [['مریم ص.', '8KC8D6'], ['پویا ن.', '4GGT8S'], ['تو', 'TBW5H6'], ['کیان ف.', 'B36M22'], ['ترانه د.', 'C2Y57M']] },
+    { id: 'past-lost', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'GC', winners: [['نگار ک.', 'G8Z4Y7'], ['حسین ب.', 'G8D4MH'], ['الهام ج.', 'F2ZJ3Y'], ['آرش و.', 'GS9J7R'], ['زهرا ق.', 'H7YC9S']] },
     { id: 'past-wait', title: 'یک ماه فیلم‌نت', image: 'media/prizes/month.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'FN30' },
   ],
   // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true نشون داده می‌شن
   liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۳ ماه خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر شب فیلم می‌بینم'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
   // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه): اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
-  liveUsers: [['سارا م.', 5821], ['علی ر.', 1946], ['نگار ک.', 7032], ['امیر ح.', 2675], ['مریم ص.', 8410], ['رضا ت.', 3359], ['الهام ج.', 6124], ['پویا ن.', 4783], ['زهرا ق.', 9207], ['کیان ف.', 1538], ['مینا ش.', 5096], ['حسین ب.', 7761], ['ترانه د.', 2843], ['آرش و.', 6650]],
+  liveUsers: [['سارا م.', 'Y4P9KB'], ['علی ر.', 'BQ648R'], ['نگار ک.', 'G8Z4Y7'], ['امیر ح.', 'SWP595'], ['مریم ص.', '8KC8D6'], ['رضا ت.', 'DX87PG'], ['الهام ج.', 'F2ZJ3Y'], ['پویا ن.', '4GGT8S'], ['زهرا ق.', 'H7YC9S'], ['کیان ف.', 'B36M22'], ['مینا ش.', 'MK38N2'], ['حسین ب.', 'G8D4MH'], ['ترانه د.', 'C2Y57M'], ['آرش و.', 'GS9J7R']],
 
   // خرید مستقیم، با جم
   shop: [
@@ -132,7 +132,7 @@ BRANDS.filmnet = {
 
   // کاربر نمونه برای شروع
   startUser: {
-    tokens: 240, gems: 320, chances: { months: [3318, 4127], 'past-won': [2746, 6613], 'past-lost': [1904, 5377, 8020], 'past-wait': [3641], console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    tokens: 240, gems: 320, chances: { months: ['5F96YZ', 'D83Z35'], 'past-won': ['F88Z75', 'TBW5H6'], 'past-lost': ['C79X9G', '5ST6WG', 'H852BM'], 'past-wait': ['7XGG5D'], console: ['C79RHJ', 'X9K79B', 'KFB68T'], year: ['DMFC29'], car: ['B84N8G', 'FJSX49'] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'month', code: 'FN30-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }],
     past: [{ title: 'یک بلیت سینما', image: 'media/prizes/cinema.svg', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش

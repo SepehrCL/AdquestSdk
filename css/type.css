@@ -56,6 +56,7 @@ small, .w-t, .stub-n { font: var(--body-s); }
 
 /* کد جایزه لاتینه */
 .code b { font: 700 17px/28px "Segoe UI", Roboto, "Helvetica Neue", sans-serif; letter-spacing: .02em; }
+.rc { font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; } .stub-n .rc { font-weight: 700; font-size: 24px; }
 
 /* توی هر کارت فقط عنوان پررنگه؛ زمان و قیمت خط‌های پشتیبانن: یه اندازه، یه رنگ، بدون رقابت با عنوان */
 :is(.rf, .row) :is(.tm, .price) { font: var(--body-s); }
