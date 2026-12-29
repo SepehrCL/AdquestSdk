@@ -186,10 +186,10 @@ button.hero { transition: transform .3s var(--spring); } button.hero:active { tr
 
 @media (prefers-reduced-motion: no-preference) { [data-art='3d'] :is(.hero, .stage) .stk .base { animation: float 4.6s ease-in-out .8s infinite; } }
 /* برند روشن (tone: 'light'). چیدمان و اندازه‌ها همون قالبه و این‌جا عوض نمی‌شه؛ فقط رنگ، خط دور و سایه.
-   هر کارتی که می‌شه روش زد: زمینه‌ی جدا از صفحه + یه خط دور نازک، بدون لبه و سایه. هر چی فقط خوندنیه: تخت */
+   هر کارتی که می‌شه روش زد: زمینه‌ی جدا از صفحه + یه خط دور نازک + یه ذره سایه‌ی نرم، بدون لبه‌ی پایین. هر چی فقط خوندنیه: تخت */
 [data-tone=light] { color-scheme: light; }
-[data-tone=light] :is(.row:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 75%, #fff); }
-[data-tone=light] :is(.head .round, .bar .round, .balance, .btn.soft, .reset) { background: var(--surf); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 75%, #fff); }
+[data-tone=light] :is(.row:not(.is-done), .rf:not(:disabled), .gx:not(.is-done), .opts button, .genres button) { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 85%, #fff), 0 2px 5px rgba(23,37,73,.11); }
+[data-tone=light] :is(.head .round, .bar .round, .balance, .btn.soft, .reset) { background: var(--surf); box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-b) 85%, #fff), 0 2px 5px rgba(23,37,73,.11); }
 [data-tone=light] :is(.pays > div, .n, .old, .seg, .tm-c, .mseg, .is-done, .rf:disabled) { background: var(--flat); } [data-tone=light] .rf .tm-c { background: var(--surf); } [data-tone=light] .steps .ok .n { background: var(--good); }
 [data-tone=light] .seg::before, [data-tone=light] .mseg [aria-pressed=true] { background: var(--surf); box-shadow: 0 1px 4px rgba(23,37,73,.2); } [data-tone=light] .reset, [data-tone=light] .opts button { border-color: transparent; }
 [data-tone=light] .opts [aria-pressed=true] { border-color: var(--pick); background: var(--pick-bg); } [data-tone=light] :is(.row, .gx) .gm { background: var(--surf); box-shadow: inset 0 0 0 1px var(--card-b); } [data-tone=light] .gm i { background: #7C5CF0; }
