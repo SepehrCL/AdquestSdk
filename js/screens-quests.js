@@ -37,7 +37,7 @@ Screens.home = () => {
   const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), past = doneQuests();
   const hero = open.find((q) => q.type === 'video') || open[0];
   const list = [...open.filter((q) => q !== hero), ...rest];
-  const big = mainRaffle(), n = Store.maxChances(big), short = big ? big.price - (s.tokens % big.price) : 0;
+  const big = mainRaffle();
   return {
     tab: 'home', title: 'مأموریت‌ها',
     act: { filter: (k, b) => { filter = filter === k ? null : k; buzz(8); $$('.fl', cur.el).forEach((x) => x.setAttribute('aria-pressed', x === b && !!filter)); const rows = $('.q-rows', cur.el); rows.innerHTML = questList(list); $$('.row', rows).forEach((r) => { r.style.animation = 'none'; }); move(rows, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } },
@@ -45,7 +45,7 @@ Screens.home = () => {
       ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">شروع کن</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
-      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? 'می‌تونی با توکن‌هات بلیت قرعه‌کشی بگیری' : `${fa(short)} توکن دیگه تا بلیت قرعه‌کشی`}</b>${icon('left', 20)}</button>` : ''}
+      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>توکن جمع کن و بلیت بخر</b>${icon('left', 20)}</button>` : ''}
       ${list.length ? `<div class="q-h"><h2 class="h2" style="--i:2">مأموریت‌ها</h2>${filterBar()}</div><div class="rows q-rows">${questList(list)}</div>` : ''}
       ${gamesList(list.length + 3)}
       ${past.length ? `<section class="past" style="--i:${list.length + 3}">${countH2('مأموریت‌های انجام‌شده', past.length)}<div class="rows">${past.map((q, i) => questRow(q, list.length + i + 4, true)).join('')}</div></section>` : ''}</main>`,
