@@ -143,9 +143,9 @@ function tick() {
   let over = false;
   $$('[data-end]', cur.el).forEach((e) => {
     if (+e.dataset.end <= Date.now()) { over = true; e.removeAttribute('data-end'); return; }
+    if (!e.matches('.tm-big')) return;
     const p = leftOf(+e.dataset.end); e.classList.toggle('soon', !p[0]);
-    if (e.className.startsWith('tm-big')) cells(p).forEach(([t, u], i) => { const c = $$('.tm-c', e)[i], b = $('b', c); $('small', c).textContent = u; if (b.textContent !== t) { b.textContent = t; move(b, [{ transform: 'translateY(-45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } });
-    else { $('.tm-d span', e).textContent = fa(p[0]); $('.tm-t', e).innerHTML = clockText(p); }
+    cells(p).forEach(([t, u], i) => { const c = $$('.tm-c', e)[i], b = $('b', c); $('small', c).textContent = u; if (b.textContent !== t) { b.textContent = t; move(b, [{ transform: 'translateY(-45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } });
   });
   if (!over) return;
   render(); if (cur.name === 'raffle') toast('زمان این قرعه‌کشی تموم شد');

@@ -25,7 +25,7 @@ const peopleOf = (r) => (r.people ? r.people + (DATA.demo && !isPast(r) && !isLi
 const peopleTag = (r) => (peopleOf(r) ? `<small class="ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></small>` : '');
 // قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
 const raffleBanner = (r, i, tone = 'c-main') => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero ${tone} hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(isLive(r) ? { ...r, image: r.liveImage || r.image } : r)}</span><span class="chips">${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${peopleOf(r) ? `<span class="chip ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span>
-  <span class="hero-b"><span class="h1">${r.title}</span>${isLive(r) ? `<span class="hero-r">${liveTag}<span class="hero-go">تماشا کن</span></span>` : `<span class="hero-r"><span><span class="hero-m">هر بلیت قرعه‌کشی</span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} توکن</span></span></span>${timer(r, true)}</span>`}</span></button>`; };
+  <span class="hero-b"><span class="h1">${r.title}</span>${isLive(r) ? `<span class="hero-r">${liveTag}<span class="hero-go">تماشا کن</span></span>` : `<span class="hero-r"><span><span class="hero-m">هر بلیت قرعه‌کشی</span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} توکن</span></span></span>${timer(r)}</span>`}</span></button>`; };
 // بنرها ورق می‌خورن: قرعه‌کشی اصلی، بعد در حال برگزاری، بعد بقیه‌ی قرعه‌کشی‌هایی که featured دارن
 const BAN_TONES = ['c-main', 'c-wine', 'c-blue'];
 function banners() {
@@ -202,7 +202,7 @@ Screens.raffle = (id) => {
     title: r.title,
     html: prizePage({
       x: r, back: '/prizes', chip: tokenIcon(18) + fa(s.tokens),
-      body: timer(r, true) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`], ...peopleRow(r), ...codesRow(r)]),
+      body: timer(r) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`], ...peopleRow(r), ...codesRow(r)]),
       foot: `<div class="step"><div><b>چند تا بلیت؟</b><small></small></div><div class="step-c"><button type="button" data-up aria-label="یه بلیت بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یه بلیت کمتر">${icon('minus', 22, 2.5)}</button></div></div><div class="buy"></div>`,
     }),
     mount(root) {

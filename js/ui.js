@@ -48,16 +48,16 @@ const menuIcon = (at) => `<svg class="i" aria-hidden="true" width="20" height="2
 // فقط برای نسخه‌ی نمایشی: عوض کردن برند، انتخاب جای منو، و برگردوندن توکن، جم، بلیت‌ها و مأموریت‌ها به حالت شروع
 const brandSeg = () => { const ids = Object.keys(BRANDS); return ids.length < 2 ? '' : `<div class="mseg mseg-b" role="group" aria-label="برند">${ids.map((k) => `<button type="button" data-act="brand:${k}" aria-pressed="${k === DATA.id}"><i style="background:${BRANDS[k].theme.main}"></i>${BRANDS[k].name}</button>`).join('')}</div>`; };
 // تایمر زنده‌ی قرعه‌کشی، همیشه سه تا عدد: تا روزی مونده روز و ساعت و دقیقه، روز آخر ساعت و دقیقه و ثانیه.
-// big سه تا خونه‌ست، معمولی یه خط. هر ثانیه tick توی app.js عوضش می‌کنه
+// فقط روی بنر و توی صفحه‌ی خود قرعه‌کشیه و هر ثانیه tick توی app.js عوضش می‌کنه
 const two = (n) => faText(String(n).padStart(2, '0'));
 const leftOf = (end) => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; };
 const cells = ([d, h, m, s]) => (d ? [[fa(d), 'روز'], [two(h), 'ساعت'], [two(m), 'دقیقه']] : [[two(h), 'ساعت'], [two(m), 'دقیقه'], [two(s), 'ثانیه']]);
-const clockText = (p) => [...(p[0] ? p.slice(1, 3) : p.slice(1)).map(two).join(':')].map((c) => (c === ':' ? c : `<i>${c}</i>`)).join('');
-const timer = (r, big) => {
-  const end = +new Date(r.drawAt), p = leftOf(end), soon = p[0] ? '' : ' soon';
-  return big ? `<span class="tm-big${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${cells(p).map(([n, u]) => `<span class="tm-c" aria-hidden="true"><b>${n}</b><small>${u}</small></span>`).join('')}</span>`
-    : `<span class="tm${soon}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${icon('clock', 16)}<span class="tm-d" aria-hidden="true"><span>${fa(p[0])}</span> روز و</span><span class="tm-t" dir="ltr" aria-hidden="true">${clockText(p)}</span></span>`;
+const timer = (r) => {
+  const end = +new Date(r.drawAt), p = leftOf(end);
+  return `<span class="tm-big${p[0] ? '' : ' soon'}" data-end="${end}"><span class="sr">${raffleLeft(r)}</span>${cells(p).map(([n, u]) => `<span class="tm-c" aria-hidden="true"><b>${n}</b><small>${u}</small></span>`).join('')}</span>`;
 };
+// توی لیست‌ها شمارش نداریم، فقط تاریخش: «۱۸ دی». زمانش که برسه، tick صفحه رو تازه می‌کنه
+const dateTag = (r) => `<span class="tm" data-end="${+new Date(r.drawAt)}">${icon('cal', 16)}${drawDay(r)}</span>`;
 const header = () => `<header class="head">${round('right', `برگشت به ${DATA.name}`, 'close')}<img class="logo" src="${asset(DATA.logo)}" alt="${DATA.name}"><i class="grow"></i>${balance()}</header>`;
 const codeBox = (label, code) => `<div class="code"><span><small>${label}</small><b dir="ltr">${esc(code)}</b></span><button type="button" class="copy" data-act="copy:${esc(code)}">${icon('copy', 18)}<span>کپی</span></button></div>`;
 // قاب جایزه: عکس، گیف یا ویدیو؛ اگه نبود متن کوتاه؛ اگه اونم نبود آیکون هدیه
