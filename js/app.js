@@ -195,7 +195,7 @@ function wear() {
   $('.adm-b')?.remove(); $('.nav').insertAdjacentHTML('afterend', adminButton()); app.classList.toggle('is-demo', !!DATA.demo);
   $('link[rel=icon]').href = asset(DATA.favicon); $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   $('.nav').innerHTML = `<i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i || questIcon())}</span>${l}</button>`).join('')}`;
-  warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: asset(x.image) }));
+  warm = [...DATA.raffles, ...DATA.shop].flatMap((x) => [x.banner, x.wide, x.image]).filter((f) => f && !/\.(mp4|webm)$/i.test(f)).map((f) => Object.assign(new Image(), { src: asset(f) }));
 }
 // عوض کردن برند: یه پرده با رنگ و لوگوی برند تازه رد می‌شه و پشتش همه‌چیز عوض می‌شه
 let swapping = false;
