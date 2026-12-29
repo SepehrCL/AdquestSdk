@@ -31,7 +31,7 @@ const begun = (q) => (q.type === 'profile' ? profileDone() > 0 : q.type === 'dai
 const FILTERS = { busy: { label: 'در حال انجام', has: begun, none: 'الان مأموریت نیمه‌کاره‌ای نداری.' } };
 let filter = null;
 const questList = (list) => { const f = FILTERS[filter], xs = f ? list.filter(f.has) : list; return xs.length ? xs.map((q, i) => questRow(q, i + 3)).join('') : `<p class="few">${f.none}</p>`; };
-const filterBar = (list) => `<div class="fls" role="group" aria-label="فیلتر مأموریت‌ها">${Object.entries(FILTERS).map(([k, f]) => `<button type="button" class="fl" data-act="filter:${k}" aria-pressed="${filter === k}"><span>${icon('check', 16, 3)}${f.label}<em>${fa(list.filter(f.has).length)}</em></span></button>`).join('')}</div>`;
+const filterBar = () => `<div class="fls" role="group" aria-label="فیلتر مأموریت‌ها">${Object.entries(FILTERS).map(([k, f]) => `<button type="button" class="fl" data-act="filter:${k}" aria-pressed="${filter === k}"><span>${icon('check', 14, 3)}${f.label}</span></button>`).join('')}</div>`;
 
 Screens.home = () => {
   const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), past = doneQuests();
@@ -46,7 +46,7 @@ Screens.home = () => {
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(hero.tokens)} توکن</span><span>${gemIcon()}${plus(hero.gems)} جم</span></span></span><span class="hero-go">شروع کن</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
       ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>${n ? 'می‌تونی با توکن‌هات بلیت قرعه‌کشی بگیری' : `${fa(short)} توکن دیگه تا بلیت قرعه‌کشی`}</b>${icon('left', 20)}</button>` : ''}
-      ${list.length ? `<div class="q-h"><h2 class="h2" style="--i:2">مأموریت‌ها</h2>${filterBar(list)}</div><div class="rows q-rows">${questList(list)}</div>` : ''}
+      ${list.length ? `<div class="q-h"><h2 class="h2" style="--i:2">مأموریت‌ها</h2>${filterBar()}</div><div class="rows q-rows">${questList(list)}</div>` : ''}
       ${gamesList(list.length + 3)}
       ${past.length ? `<section class="past" style="--i:${list.length + 3}">${countH2('مأموریت‌های انجام‌شده', past.length)}<div class="rows">${past.map((q, i) => questRow(q, list.length + i + 4, true)).join('')}</div></section>` : ''}</main>`,
   };

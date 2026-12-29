@@ -127,7 +127,7 @@ function balances(el) {
 }
 
 function nav(tab) {
-  const n = $('.nav'); n.classList.toggle('off', !tab); n.inert = !tab; if (!tab) return;
+  $('.adm-b')?.classList.toggle('off', !tab); const n = $('.nav'); n.classList.toggle('off', !tab); n.inert = !tab; if (!tab) return;
   const i = TABS.findIndex((t) => t[0] === tab); n.style.setProperty('--at', i);
   $$('button', n).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   newDot();
@@ -159,14 +159,15 @@ const ACTS = {
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
-    $$('[data-act^="menu:"]', cur.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
+    $$('[data-act^="menu:"]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
   purse: () => purse(),
   codes: (id, b) => { b.closest('.codes').outerHTML = raffleCodes(raffle(id), true); },
   copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).map(fa).join('، '), b),
-  brand: (id) => swapBrand(id),
-  reset: () => { Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
+  brand: (id) => { closeSheet(); swapBrand(id); },
+  admin: () => adminPanel(), demo: (a) => demoAct(a),
+  reset: () => { closeSheet(true); Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
   close: () => { emit('close'); if (window.parent === window) toast(`این دکمه برمی‌گرده به خود ${DATA.name}`); },
   copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.dataset.t ||= t.textContent; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = b.dataset.t; } }, 1800); },
 };
@@ -186,6 +187,7 @@ function wear() {
   const st = document.documentElement.style, app = $('#app');
   worn.forEach((k) => st.removeProperty('--' + k)); worn = Object.keys(DATA.look || {}); worn.forEach((k) => st.setProperty('--' + k, DATA.look[k]));
   paint(Store.s.theme || DATA.theme); app.dataset.menu = menuAt(); app.dataset.art = DATA.artStyle || 'sticker'; app.dataset.tone = DATA.tone || 'dark';
+  $('.adm-b')?.remove(); $('.nav').insertAdjacentHTML('afterend', adminButton()); app.classList.toggle('is-demo', !!DATA.demo);
   $('link[rel=icon]').href = asset(DATA.favicon); $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   $('.nav').innerHTML = `<i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i || questIcon())}</span>${l}</button>`).join('')}`;
   warm = [...DATA.raffles, ...DATA.shop].filter((x) => x.image && !/\.(mp4|webm)$/i.test(x.image)).map((x) => Object.assign(new Image(), { src: asset(x.image) }));

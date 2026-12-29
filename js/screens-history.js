@@ -14,12 +14,23 @@ function doneList() {
 }
 // هر دو لیست با همون ردیف مأموریت‌ها؛ کد هر جایزه با زدن روش باز می‌شه
 const countH2 = (t, n) => `<h2 class="h2">${t}<span class="cnt">${fa(n)}</span></h2>`;
-function mineList() {
-  const s = Store.s, ends = (r) => +new Date(r.drawAt), all = DATA.raffles.filter((r) => Store.chancesOf(r).length), wins = all.filter((r) => !isPast(r)).sort((a, b) => isLive(b) - isLive(a) || ends(a) - ends(b)), ended = all.filter(isPast).sort((a, b) => ends(b) - ends(a));
-  const raffles = wins.length ? `${countH2('قرعه‌کشی‌های در حال انجام', wins.length)}<div class="rows">${wins.map((r, i) => `<button type="button" class="row" data-act="raffle:${r.id}" style="--i:${i + 1}">${pic(r)}<span class="row-t"><b>${r.title}</b>${isLive(r) ? liveTag : timer(r)}</span><span class="row-n">${icon('ticket', 16)}${fa(Store.chancesOf(r).length)} بلیت</span></button>`).join('')}</div>` : '';
-  const mine = s.owned.filter((o) => !expired(o)), gone = [...s.owned.filter(expired).map((o) => ({ ...prizeOf(o.id), note: `${codeUntil(o)} منقضی شد` })), ...s.past];
-  const prizes = mine.length ? `${countH2('جوایز من', mine.length)}<div class="rows">${mine.map((o, i) => { const x = prizeOf(o.id); return `<button type="button" class="row" data-act="prize:${o.code}" style="--i:${wins.length + i + 1}">${pic(x)}<span class="row-t"><b>${x.title}</b><small>${prizeNote(o)}</small></span>${toUse(o) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`; }).join('')}</div>` : '';
-  const old = ended.length + gone.length ? `${countH2('منقضی‌شده‌ها', ended.length + gone.length)}${ended.length ? `<div class="rows">${ended.map((r, i) => `<button type="button" class="row ${resultOf(r) === 'won' ? '' : 'is-done'}" data-act="go:/raffle/${r.id}" style="--i:${wins.length + mine.length + i + 1}">${pic(r)}<span class="row-t"><b>${r.title}</b><small>قرعه‌کشی ${drawDay(r)}</small></span><span class="row-n">${resultTag(r)}</span>${freshWin(r) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`).join('')}</div>` : ''}${gone.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
+// فیلترهای «جوایز من». «همه» هر سه بخش رو با تیترشون نشون می‌ده؛ بقیه فقط لیست خودشون رو
+const MINE = {
+  all: { label: 'همه' },
+  raffles: { label: 'قرعه‌کشی در حال انجام', none: 'الان توی هیچ قرعه‌کشی‌ای بلیت نداری.' },
+  gem: { label: 'جوایز جم', none: 'هنوز با جم جایزه‌ای نخریدی.' },
+  old: { label: 'منقضی‌شده‌ها', none: 'هنوز چیزی منقضی نشده.' },
+};
+let mineBy = 'all';
+const mineBar = () => `<div class="fls fls-row" role="group" aria-label="فیلتر جوایز من">${Object.entries(MINE).map(([k, f]) => `<button type="button" class="fl" data-act="mine:${k}" aria-pressed="${mineBy === k}"><span>${f.label}</span></button>`).join('')}</div>`;
+function mineList() { return Store.s.owned.length + Store.s.past.length || DATA.raffles.some((r) => Store.chancesOf(r).length) ? `${mineBar()}<div class="mine">${mineRows()}</div>` : mineRows('all'); }
+function mineRows(by = mineBy) {
+  const head = (t, n) => (by === 'all' ? countH2(t, n) : ''), s = Store.s, ends = (r) => +new Date(r.drawAt), all = DATA.raffles.filter((r) => Store.chancesOf(r).length), wins = all.filter((r) => !isPast(r)).sort((a, b) => isLive(b) - isLive(a) || ends(a) - ends(b)), ended = all.filter(isPast).sort((a, b) => ends(b) - ends(a));
+  const raffles = wins.length ? `${head('قرعه‌کشی‌های در حال انجام', wins.length)}<div class="rows">${wins.map((r, i) => `<button type="button" class="row" data-act="raffle:${r.id}" style="--i:${i + 1}">${pic(r)}<span class="row-t"><b>${r.title}</b>${isLive(r) ? liveTag : timer(r)}</span><span class="row-n">${icon('ticket', 16)}${fa(Store.chancesOf(r).length)} بلیت</span></button>`).join('')}</div>` : '';
+  const mine = s.owned.filter((o) => !expired(o) && (by !== 'gem' || DATA.shop.some((x) => x.id === o.id))), gone = [...s.owned.filter(expired).map((o) => ({ ...prizeOf(o.id), note: `${codeUntil(o)} منقضی شد` })), ...s.past];
+  const prizes = mine.length ? `${head('جوایز من', mine.length)}<div class="rows">${mine.map((o, i) => { const x = prizeOf(o.id); return `<button type="button" class="row" data-act="prize:${o.code}" style="--i:${wins.length + i + 1}">${pic(x)}<span class="row-t"><b>${x.title}</b><small>${prizeNote(o)}</small></span>${toUse(o) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`; }).join('')}</div>` : '';
+  const old = ended.length + gone.length ? `${head('منقضی‌شده‌ها', ended.length + gone.length)}${ended.length ? `<div class="rows">${ended.map((r, i) => `<button type="button" class="row ${resultOf(r) === 'won' ? '' : 'is-done'}" data-act="go:/raffle/${r.id}" style="--i:${wins.length + mine.length + i + 1}">${pic(r)}<span class="row-t"><b>${r.title}</b><small>قرعه‌کشی ${drawDay(r)}</small></span><span class="row-n">${resultTag(r)}</span>${freshWin(r) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`).join('')}</div>` : ''}${gone.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
+  if (by !== 'all') return { raffles, gem: prizes, old }[by] || `<p class="few">${MINE[by].none}</p>`;
   const none = !wins.length && !mine.length ? `<section class="none">${icon('gift', 56, 1.5)}<b>هنوز جایزه‌ای نداری</b><p>با توکن‌هات بلیت قرعه‌کشی بگیر.</p>${btn('برو سراغ جوایز', 'tab:/prizes')}</section>` : '';
   return none + raffles + prizes + old;
 }
@@ -35,21 +46,16 @@ function raffleSheet(id) {
   sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${facts(codesRow(r))}${btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', 'more:' + r.id)}`, { label: r.title });
 }
 
-const PAINTS = [null, { main: '#2456E6', deep: '#14236B', soft: '#A9C1FF' }, { main: '#0B8A5F', deep: '#0B3F32', soft: '#A5E3C8' }, { main: '#FFC21A', deep: '#6A4300', soft: '#FFE7A3' }];
-const demoTools = () => (DATA.demo ? `<section class="admin" aria-labelledby="adm"><h2 class="h2" id="adm">پنل ادمین</h2><p>جزو برنامه نیست، فقط برای تسته.</p>${demoBar()}<details class="demo"><summary>ابزارهای بیشتر</summary><div>${btn('رنگ یه برند دیگه', 'demo:color', 'soft')}${btn('۵۰۰ توکن و جم بده', 'demo:rich', 'soft')}${btn('صفحه‌ی برنده شدن', 'demo:win', 'soft')}${btn('برو به فردا', 'demo:day', 'soft')}</div></details></section>` : '');
-
-Screens.history = (sub) => segPage({
-  tab: 'history', title: 'تاریخچه', kinds: HISTORY, start: sub === 'prizes' ? 'mine' : 'quests', after: demoTools(),
+// فیلتر تا وقتی توی همین بخش و صفحه‌ی قرعه‌کشی‌هاشه می‌مونه؛ از جای دیگه که بیای، اول «همه» رو می‌بینی
+Screens.history = (sub) => (cur && ['history', 'raffle', 'live'].includes(cur.name) || (mineBy = 'all')) && segPage({
+  tab: 'history', title: 'تاریخچه', kinds: HISTORY, start: sub === 'prizes' ? 'mine' : 'quests',
   act: (root) => ({
+    mine: (k, b) => {
+      if (k === mineBy) return; mineBy = k; buzz(8); $$('.fl', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+      const box = $('.mine', root); box.innerHTML = mineRows(); $$('.row', box).forEach((r) => { r.style.animation = 'none'; }); move(box, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 });
+    },
     prize: prizeSheet, raffle: raffleSheet, more: (id) => { closeSheet(); go('/raffle/' + id); }, shut: () => closeSheet(),
     activate: async (code) => { await activate(code); $('.sheet [data-until]')?.remove(); const row = $(`[data-act="prize:${code}"]`, root); if (row) { $('small', row).textContent = 'فعال شده'; $('.dot', row)?.classList.add('off'); } newDot(); },
-    demo: (a) => {
-      const s = Store.s;
-      if (a === 'day') { const n = Store.streak(); s.daily.last = s.daily.last ? dayKey(1, `${s.daily.last}T12:00`) : dayKey(1); Store.save(); toast(Store.streak() < n ? 'فردا شد! یه روز جا افتاد و از روز اول شروع شد' : 'فردا شد! روز تازه باز شد'); }
-      if (a === 'rich') { s.tokens += 500; s.gems += 500; Store.save(); render(); }
-      if (a === 'win') { Store.demoWin(); go('/won'); }
-      if (a === 'color') { const at = PAINTS.findIndex((b) => b?.main === s.theme?.main); s.theme = PAINTS[(at + 1) % PAINTS.length]; Store.save(); paint(s.theme || DATA.theme); toast(s.theme ? 'رنگ برند عوض شد' : `برگشت به رنگ ${DATA.name}`); }
-    },
   }),
 });
 

@@ -11,6 +11,9 @@ const PATHS = {
   clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7.5V12l3 2',
   route: 'M6.5 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M17.5 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M9 17.5h6a3.25 3.25 0 0 0 0-6.5H9a2.25 2.25 0 0 1 0-4.5h6',
   clap: 'M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10l-.8-3.2L18.6 3l.9 3.2zM8 6l2.4 2.6M13 4.6l2.4 2.6',
+  chart: 'M4 19.500h16M6.500 15.500l4-4.500 3.200 3L19 7M14.800 7H19v4.200',
+  plane: 'M10.500 3.900a1.500 1.500 0 0 1 3 0v5.300l7 4.300v2.200l-7-2v4l2.200 1.700V21L12 20l-3.700 1v-1.600l2.200-1.700v-4l-7 2v-2.200l7-4.300z',
+  tune: 'M4 8h8.500M17.500 8H20M4 16h2.500M11.500 16H20M15 5.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5M9 13.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5',
   gift: 'M4 11h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5C6 7 9 7 12 7c3 0 6 0 6-1.5C18 3 14 3 12 7',
   history: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5M12 8v4.3l3 1.7',
   ticket: 'M4 6.5h16v3.6a2 2 0 0 0 0 3.8v3.6H4v-3.6a2 2 0 0 0 0-3.8zM14.5 7v2M14.5 11v2M14.5 15v2',
@@ -44,7 +47,6 @@ const menuAt = () => ((DATA.demo && Store.s.menu) || DATA.menu) === 'top' ? 'top
 const menuIcon = (at) => `<svg class="i" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 ${at === 'top' ? 7 : 17}h6" stroke-width="3" stroke-linecap="round"/></svg>`;
 // فقط برای نسخه‌ی نمایشی: عوض کردن برند، انتخاب جای منو، و برگردوندن توکن، جم، بلیت‌ها و مأموریت‌ها به حالت شروع
 const brandSeg = () => { const ids = Object.keys(BRANDS); return ids.length < 2 ? '' : `<div class="mseg mseg-b" role="group" aria-label="برند">${ids.map((k) => `<button type="button" data-act="brand:${k}" aria-pressed="${k === DATA.id}"><i style="background:${BRANDS[k].theme.main}"></i>${BRANDS[k].name}</button>`).join('')}</div>`; };
-const demoBar = () => (DATA.demo ? `<div class="tools">${brandSeg()}<div class="mseg" role="group" aria-label="جای منو">${[['bottom', 'منو پایین'], ['top', 'منو بالا']].map(([k, t]) => `<button type="button" data-act="menu:${k}" aria-pressed="${menuAt() === k}">${menuIcon(k)}${t}</button>`).join('')}</div><button type="button" class="reset" data-act="reset">${icon('again', 18, 2.4)}ریست همه‌چیز</button></div>` : '');
 // تایمر زنده‌ی قرعه‌کشی، همیشه سه تا عدد: تا روزی مونده روز و ساعت و دقیقه، روز آخر ساعت و دقیقه و ثانیه.
 // big سه تا خونه‌ست، معمولی یه خط. هر ثانیه tick توی app.js عوضش می‌کنه
 const two = (n) => faText(String(n).padStart(2, '0'));
@@ -82,7 +84,7 @@ async function copyText(text) {
 const layers = () => $$('.sheet-wrap:not(.out)');
 function layer() {
   const xs = layers(), top = xs[xs.length - 1], n = $('.nav');
-  $$('.view:not(.leaving)').forEach((e) => { e.inert = !!top; }); n.inert = !!top || n.classList.contains('off'); xs.forEach((x) => { x.inert = x !== top; });
+  $$('.view:not(.leaving)').forEach((e) => { e.inert = !!top; }); n.inert = !!top || n.classList.contains('off'); const adm = $('.adm-b'); if (adm) adm.inert = !!top; xs.forEach((x) => { x.inert = x !== top; });
 }
 const GRAB = '<i class="grab" aria-hidden="true"></i>', SHUT = `<button type="button" class="shut" aria-label="بستن">${icon('x', 20, 2)}</button>`;
 function dropLayer(w, now) { w.classList.add('out'); $('.sheet', w).style.transform = ''; layer(); if (now || calm.matches) w.remove(); else setTimeout(() => w.remove(), 260); }
@@ -102,10 +104,10 @@ function pull(w, close) {
 }
 let sheetOff = null;
 // x: false برای سؤال‌هایی که خودشون دکمه‌ی انصراف دارن
-function sheet(html, { onAct, label = '', x = true } = {}) {
+function sheet(html, { onAct, label = '', x = true, cls = '' } = {}) {
   closeSheet(true);
   const from = document.activeElement, w = document.createElement('div');
-  w.className = 'sheet-wrap'; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}">${x ? SHUT : ''}${GRAB}${html}</div>`;
+  w.className = `sheet-wrap ${cls}`; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}">${x ? SHUT : ''}${GRAB}${html}</div>`;
   $('#app').append(w); layer(); pull(w, () => closeSheet());
   sheetOff = (now) => {
     sheetOff = null; dropLayer(w, now);

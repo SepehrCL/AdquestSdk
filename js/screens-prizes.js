@@ -181,7 +181,7 @@ Screens.live = (id) => {
 
 // قرعه‌کشی تموم‌شده: عکس خودش با برچسب «تمام شده»، وضعیت کاربر، جایزه‌ش اگه برده، و لیست برنده‌ها
 const RESULTS = { won: 'برنده شدی', lost: 'برنده نشدی', wait: 'منتظر نتیجه', none: 'شرکت نکردی' };
-const resultTag = (r) => { const k = resultOf(r); return `<span class="res ${k}">${k === 'won' ? icon('check', 16, 3) : ''}${RESULTS[k]}</span>`; };
+const resultTag = (r) => { const k = resultOf(r); return `<span class="res r-${k}">${k === 'won' ? icon('check', 16, 3) : ''}${RESULTS[k]}</span>`; };
 const winnersBox = (r) => { const me = winCode(r); return `<section class="wins"><div class="my-h"><b>برنده‌ها</b><span class="cnt">${fa(r.winners.length)}</span></div><ul>${r.winners.map(([name, code]) => `<li class="${code === me ? 'me' : ''}"><span>${code === me ? 'تو' : esc(name)}</span><bdi>${fa(code)}</bdi></li>`).join('')}</ul></section>`; };
 function endedPage(r) {
   const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o);
