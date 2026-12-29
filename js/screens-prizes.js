@@ -23,15 +23,20 @@ const KINDS = {
 // چند نفر شرکت کردن؛ توی نمونه، خود کاربر هم وقتی بلیت بگیره اضافه می‌شه
 const peopleOf = (r) => (r.people ? r.people + (DATA.demo && !isPast(r) && !isLive(r) && Store.chancesOf(r).length ? 1 : 0) : 0);
 const peopleTag = (r) => (peopleOf(r) ? `<small class="ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></small>` : '');
+// عکس banner کل بنر رو پر می‌کنه (آیتم بالا سمت چپ) و زیر نوشته‌ها نرم توی shade می‌ره: یه رنگ تیره از خود عکس، که نوشته‌ی سفید همیشه خونا بمونه. بدون banner، مثل بنر قرعه‌کشی توی رنگ برند محو می‌شه
+const banFull = (x) => (x.banner && !isLive(x) ? 'full' : ''), banShade = (x) => (banFull(x) ? `;--shade:${x.shade || 'var(--wine)'}` : '');
 // قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
-const raffleBanner = (r, i, tone = 'c-main') => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero ${tone} hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(isLive(r) ? { ...r, image: r.liveImage || r.image } : r)}</span><span class="chips">${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${peopleOf(r) ? `<span class="chip ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span>
+const raffleBanner = (r, i, tone = 'c-main') => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero ${tone} hero-rf ${banFull(r)}" data-act="go:/raffle/${r.id}" style="--i:${i}${banShade(r)}"><span class="hero-pic">${pic({ ...r, image: (isLive(r) ? r.liveImage : r.banner) || r.image })}</span><span class="chips">${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : ''}${peopleOf(r) ? `<span class="chip ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></span>` : ''}</span>
   <span class="hero-b"><span class="h1">${r.title}</span>${isLive(r) ? `<span class="hero-r">${liveTag}<span class="hero-go">تماشا کن</span></span>` : `<span class="hero-r"><span><span class="hero-m">هر بلیت قرعه‌کشی</span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} توکن</span></span></span>${timer(r)}</span>`}</span></button>`; };
 // بنرها ورق می‌خورن: قرعه‌کشی اصلی، بعد در حال برگزاری، بعد بقیه‌ی قرعه‌کشی‌هایی که featured دارن
 const BAN_TONES = ['c-main', 'c-wine', 'c-blue'];
+function slider(xs, card) {
+  if (xs.length < 2) return xs.map((x) => card(x, 1)).join('');
+  return `<div class="ban-w"><div class="bans" role="group" aria-label="بنرها">${xs.map((x, i) => card(x, 1, BAN_TONES[i % BAN_TONES.length])).join('')}</div><div class="ban-d" aria-hidden="true">${xs.map((x, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
+}
 function banners() {
   const main = mainRaffle(), xs = [main, ...DATA.raffles.filter(isLive), ...DATA.raffles.filter((r) => r.featured && r !== main && !isPast(r) && !isLive(r))].filter(Boolean);
-  if (xs.length < 2) return xs.map((r) => raffleBanner(r, 1)).join('');
-  return `<div class="ban-w"><div class="bans" role="group" aria-label="بنرها">${xs.map((r, i) => raffleBanner(r, 1, BAN_TONES[i % BAN_TONES.length])).join('')}</div><div class="ban-d" aria-hidden="true">${xs.map((r, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
+  return slider(xs, raffleBanner);
 }
 document.addEventListener('scroll', (e) => {
   const b = e.target; if (!b.classList?.contains('bans')) return;
@@ -59,7 +64,7 @@ function raffleCard(r, i) {
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }
-// آزمایشی (prizeRows: true توی data.js): بنرها بالا، زیرش دو تا ردیف کارت که با انگشت جابه‌جا می‌شن: قرعه‌کشی‌ها و فروشگاه جم. عکس تمیز بالای کارته و نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
+// آزمایشی (prizeRows: true توی data.js): دکمه‌های بالا، بعد بنرها و زیرش یه ردیف کارت که با انگشت جابه‌جا می‌شه؛ قرعه‌کشی و فروشگاه جم هر کدوم تب خودشون رو دارن. عکس تمیز بالای کارته و نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
 // ترتیب کارت: عکس و تعداد بلیتت روش، اسم، قیمت و تعداد شرکت‌کننده‌ها، دکمه. کل کارت کلیک می‌خوره و صفحه‌ی خودش رو باز می‌کنه؛ خرید همون‌جا تأیید می‌شه
 const tile = (x, i, act, { badge = '', price = '', side = '', cta, cls = '' }) => `<button type="button" class="td ${cls}" data-act="go:${act}" style="--i:${i}">${pic({ ...x, image: x.wide || x.image })}${badge}<span class="td-b"><b>${x.title}</b><span class="td-r">${price}${side}</span>${cta}</span></button>`;
 const cta = (label, soft) => `<span class="go ${soft ? 'soft' : ''}">${label}</span>`;
@@ -75,12 +80,16 @@ function gemTile(x, i) {
   return tile(x, i, to, { price, cta: miss > 0 ? cta(`${fa(miss)} جم کم داری`, true) : cta('خرید') });
 }
 const prizeRow = (id, title, xs) => (xs.length ? `<section class="p-row" id="${id}"><h2 class="h2">${title}</h2><div class="tds" role="group" aria-label="${title}" data-keep="${id}">${xs.join('')}</div></section>` : '');
-const prizeRows = (sub) => ({
-  tab: 'prizes', title: 'جوایز',
-  html: `${header()}<main class="prizes p-all"><h1 class="sr">جوایز</h1>${DATA.raffles.length ? (raffleList().length ? banners() : noRaffle()) : ''}${prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2)))}${shopOn() ? prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 3))) : ''}</main>`,
-  mount(root) { if (sub === 'gem') { setPath('/prizes'); root.scrollTop = ($('#shop', root)?.offsetTop || 0) - 12; } }, // از «کیف» که میاد، صاف می‌ره سر فروشگاه جم
-});
-const shopPath = () => (DATA.prizeRows || !shopOn() ? '/prizes' : '/prizes/gem');
+// بنر فروشگاه جم: همون قاب بنر قرعه‌کشی؛ جای تایمر، دکمه‌ی خرید نشسته. فقط چیزهایی که هنوز نخریده، حداکثر سه تا.
+const gemBanner = (x, i, tone = 'c-main') => { const miss = x.price - Store.s.gems; return `<button type="button" class="hero ${tone} hero-rf ${banFull(x)}" data-act="go:/item/${x.id}" style="--i:${i}${banShade(x)}"><span class="hero-pic">${pic({ ...x, image: x.banner || x.image })}</span>
+  <span class="hero-b"><span class="h1">${x.title}</span><span class="hero-r"><span><span class="hero-m">${miss > 0 ? `${fa(miss)} جم کم داری` : 'قیمت'}</span><span class="hero-p"><span>${gemIcon()}${fa(x.price)} جم</span></span></span><span class="hero-go">${miss > 0 ? 'دیدن جایزه' : 'خرید'}</span></span></span></button>`; };
+const gemBanners = () => slider(shopList().filter((x) => !Store.bought(x)).slice(0, 3), gemBanner);
+// هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت
+const ROWS = {
+  token: () => (raffleList().length ? banners() : noRaffle()) + prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2))),
+  gem: () => gemBanners() + prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2))),
+};
+const shopPath = () => (shopOn() ? '/prizes/gem' : '/prizes');
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
@@ -97,11 +106,11 @@ function prizeList(kind) {
 }
 
 // قالب صفحه‌هایی که بخش دارن (جوایز، تاریخچه). اگه فقط یه بخش بمونه، کلیدش هم نمیاد
-function segPage({ tab, title, kinds, start, after = '', act }) {
+function segPage({ tab, title, kinds, start, after = '', act, cls = '' }) {
   const ids = Object.keys(kinds); let kind = ids.includes(start) ? start : ids[0];
   return {
     tab, title,
-    html: `${header()}<main class="prizes"><h1 class="sr">${title}</h1>
+    html: `${header()}<main class="prizes ${cls}"><h1 class="sr">${title}</h1>
       ${ids.length > 1 ? `<div class="seg" role="tablist" aria-label="بخش‌های ${title}" style="--n:${ids.length};--at:${ids.indexOf(kind)}">${ids.map((k) => `<button type="button" role="tab" id="seg-${k}" aria-controls="seg-panel" aria-selected="${k === kind}" data-kind="${k}">${kinds[k].icon(18)}${kinds[k].label}${kinds[k].dot?.() ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>` : ''}
       <div class="seg-panel" id="seg-panel" ${ids.length > 1 ? 'role="tabpanel"' : ''}>${kinds[kind]?.body() || ''}</div>${after}</main>`,
     mount(root) {
@@ -118,9 +127,8 @@ function segPage({ tab, title, kinds, start, after = '', act }) {
   };
 }
 Screens.prizes = (sub) => {
-  if (DATA.prizeRows) return prizeRows(sub);
-  const { token, gem } = KINDS;
-  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(shopOn() ? { gem } : {}) }, start: sub || 'token' });
+  const rows = DATA.prizeRows, [token, gem] = ['token', 'gem'].map((k) => (rows ? { ...KINDS[k], body: ROWS[k] } : KINDS[k]));
+  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(shopOn() ? { gem } : {}) }, start: sub || 'token', cls: rows ? 'p-all' : '' });
 };
 
 // قالب صفحه‌ی هر جایزه؛ فقط عکس، متن و رنگش عوض می‌شه
