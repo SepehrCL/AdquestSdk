@@ -104,8 +104,8 @@ BRANDS.filmnet = {
   // جایزه‌ی هفتگی جدول هر بازی، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه. یه بازی می‌تونه prizes خودش رو داشته باشه
   gamePrizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }],
 
-  raffleRow: true, // آزمایشی: یه بنر و زیرش یه ردیف کارت که با انگشت جابه‌جا می‌شه. برای برگشتن به نسخه‌ی اول، این خط رو پاک کن
-  // wide عکس افقی همون جایزه‌ست (۱۶ به ۹) که آیتمش کوچیک‌تره و دورش بازه؛ توی بنر و ردیف میاد. اگه نباشه همون image میاد
+  prizeRows: true, // آزمایشی: صفحه‌ی جوایز بدون دکمه‌های بالا؛ بنرها، بعد ردیف لمسی قرعه‌کشی‌ها، بعد ردیف لمسی فروشگاه جم. برای برگشتن به نسخه‌ی اول، این خط رو پاک کن
+  // wide عکس افقی همون جایزه‌ست (۱۶ به ۹) که آیتمش کوچیک‌تره و دورش بازه؛ توی ردیف‌های لمسی میاد. اگه نباشه همون image میاد
   raffles: [
     { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', wide: 'media/prizes/wide/car.svg', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
     { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', image: 'media/prizes/year.webp', wide: 'media/prizes/wide/year.webp', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
@@ -125,10 +125,10 @@ BRANDS.filmnet = {
 
   // خرید مستقیم، با جم
   shop: [
-    { id: 'week', title: 'یک هفته فیلم‌نت', image: 'media/prizes/week.webp', price: 300, delivery: 'code', prefix: 'FN7' },
-    { id: 'month', title: 'یک ماه فیلم‌نت', image: 'media/prizes/month.webp', price: 900, delivery: 'code', prefix: 'FN30' },
-    { id: 'cinema', title: '۲ بلیت سینما', image: 'media/prizes/cinema.svg', price: 1200, delivery: 'show', prefix: 'CN2' },
-    { id: 'gift', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', price: 1500, delivery: 'show', prefix: 'GC' },
+    { id: 'week', title: 'یک هفته فیلم‌نت', image: 'media/prizes/week.webp', wide: 'media/prizes/wide/week.webp', price: 300, delivery: 'code', prefix: 'FN7' },
+    { id: 'month', title: 'یک ماه فیلم‌نت', image: 'media/prizes/month.webp', wide: 'media/prizes/wide/month.webp', price: 900, delivery: 'code', prefix: 'FN30' },
+    { id: 'cinema', title: '۲ بلیت سینما', image: 'media/prizes/cinema.svg', wide: 'media/prizes/wide/cinema.svg', price: 1200, delivery: 'show', prefix: 'CN2' },
+    { id: 'gift', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', wide: 'media/prizes/wide/giftcard.svg', price: 1500, delivery: 'show', prefix: 'GC' },
   ],
   codeDays: 30, // هر کد تا چند روز بعد از گرفتن کار می‌کنه
 

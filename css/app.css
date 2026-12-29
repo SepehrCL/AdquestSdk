@@ -161,7 +161,7 @@ button.hero { transition: transform .3s var(--spring); } button.hero:active { tr
 
 /* ---------- حرکت ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .view:not(.still-view) :is(.hero, .strip, .home .h2, .row, .rf, .gx, .old) { animation: rise .55s var(--out) calc(var(--i, 2) * 55ms) backwards; }
+  .view:not(.still-view) :is(.hero, .strip, .home .h2, .row, .rf, .gx, .td, .old) { animation: rise .55s var(--out) calc(var(--i, 2) * 55ms) backwards; }
   .qz-in .h1 { animation: slide .4s var(--out) backwards; } .opts button { animation: slide .4s var(--out) calc(var(--i) * 45ms) backwards; } .tiles button { animation: pop .45s var(--spring) calc(var(--i) * 55ms) backwards; }
   .beam { animation: sway 7s ease-in-out infinite alternate; }
   .stage-art:not(.morph) .stk, .hero-art .stk { animation: slap .6s var(--spring) .12s backwards; }

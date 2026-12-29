@@ -59,26 +59,40 @@ function raffleCard(r, i) {
   if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${liveTag}</span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${peopleTag(r)}${past ? '<small>تمام شده</small>' : price}</span>${icon('left', 20)}</button>`;
 }
-// آزمایشی (raffleRow: true توی data.js): قرعه‌کشی اصلی بنر بزرگه و بقیه یه ردیف کارت سبک‌تر که با انگشت جابه‌جا می‌شه. عکس تمیز بالاست و همه‌ی نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
-function raffleTile(r, i, wide) {
-  const have = Store.chancesOf(r).length, k = wide ? 20 : 18, mine = have ? `<span class="mine-n">${icon('ticket', k)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
-  const state = isLive(r) ? liveTag : isPast(r) ? '<small>تمام شده</small>' : `<span class="cost">${tokenIcon(k)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', k)}${plus(1)}</span></span>`;
-  return `<button type="button" class="td ${wide ? 'wide' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic({ ...r, image: r.wide || r.image })}<span class="td-b"><span class="td-r"><b class="h1">${r.title}</b>${mine}</span><span class="td-r">${wide ? `<span class="td-t">${peopleTag(r)}${state}</span>${timer(r)}` : peopleTag(r) + state}</span></span></button>`;
+// آزمایشی (prizeRows: true توی data.js): بنرها بالا، زیرش دو تا ردیف کارت که با انگشت جابه‌جا می‌شن: قرعه‌کشی‌ها و فروشگاه جم. عکس تمیز بالای کارته و نوشته‌ها پایین، روی همون زمینه‌ی کارت مأموریت‌ها
+// ترتیب کارت: عکس و تعداد بلیتت روش، اسم، قیمت و تعداد شرکت‌کننده‌ها، دکمه. کل کارت کلیک می‌خوره و صفحه‌ی خودش رو باز می‌کنه؛ خرید همون‌جا تأیید می‌شه
+const tile = (x, i, act, { badge = '', price = '', side = '', cta, cls = '' }) => `<button type="button" class="td ${cls}" data-act="go:${act}" style="--i:${i}">${pic({ ...x, image: x.wide || x.image })}${badge}<span class="td-b"><b>${x.title}</b><span class="td-r">${price}${side}</span>${cta}</span></button>`;
+const cta = (label, soft) => `<span class="go ${soft ? 'soft' : ''}">${label}</span>`;
+function raffleTile(r, i) {
+  const have = Store.chancesOf(r).length, badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '', side = peopleTag(r), to = `/raffle/${r.id}`;
+  if (isLive(r)) return tile(r, i, to, { badge, side, price: liveTag, cta: cta('تماشا کن') });
+  if (isPast(r)) return tile(r, i, to, { badge, side, price: '<small>تمام شده</small>', cta: cta('دیدن نتیجه', true) });
+  return tile(r, i, to, { badge, side, price: `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span></span>`, cta: cta('خرید بلیت') });
 }
-function raffleRow(xs) {
-  const main = mainRaffle(), rest = xs.filter((r) => r !== main);
-  return `${main ? raffleTile(main, 1, true) : ''}${rest.length ? `<h2 class="h2">قرعه‌کشی‌ها</h2><div class="tds" role="group" aria-label="قرعه‌کشی‌ها" data-keep="raffles">${rest.map((r, i) => raffleTile(r, i + 2)).join('')}</div>` : ''}`;
+function gemTile(x, i) {
+  const miss = x.price - Store.s.gems, price = `<span class="price">${gemIcon(20)}<b>${fa(x.price)}</b><span class="sr"> جم</span></span>`, to = `/item/${x.id}`;
+  if (Store.bought(x)) return tile(x, i, to, { price, cls: 'is-done', cta: cta(`${icon('check', 18, 3)}خریدی`, true) });
+  return tile(x, i, to, { price, cta: miss > 0 ? cta(`${fa(miss)} جم کم داری`, true) : cta('خرید') });
 }
+const prizeRow = (id, title, xs) => (xs.length ? `<section class="p-row" id="${id}"><h2 class="h2">${title}</h2><div class="tds" role="group" aria-label="${title}" data-keep="${id}">${xs.join('')}</div></section>` : '');
+const prizeRows = (sub) => ({
+  tab: 'prizes', title: 'جوایز',
+  html: `${header()}<main class="prizes p-all"><h1 class="sr">جوایز</h1>${DATA.raffles.length ? (raffleList().length ? banners() : noRaffle()) : ''}${prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2)))}${prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 3)))}</main>`,
+  mount(root) { if (sub === 'gem') { setPath('/prizes'); root.scrollTop = ($('#shop', root)?.offsetTop || 0) - 12; } }, // از «کیف» که میاد، صاف می‌ره سر فروشگاه جم
+});
+const shopPath = () => (DATA.prizeRows ? '/prizes' : '/prizes/gem');
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
   return `<button type="button" class="gx" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="price">${gemIcon(18)}<b>${fa(x.price)}</b></span>${miss > 0 ? `${meter(Store.s.gems / x.price)}<small>${fa(miss)} جم کم داری</small>` : '<span class="go">خرید</span>'}</span></button>`;
 }
+const raffleList = () => DATA.raffles.filter((r) => !isPast(r) || !Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt)); // تموم‌شده‌هایی که شرکت کرده توی تاریخچه‌ان
+const shopList = () => [...DATA.shop].sort((a, b) => !!Store.bought(a) - !!Store.bought(b));
+const noRaffle = () => `<section class="none">${icon('ticket', 56, 1.5)}<b>الان قرعه‌کشی نداریم</b><p>قرعه‌کشی بعدی همین‌جا میاد.</p></section>`;
 function prizeList(kind) {
-  if (kind === 'gem') return `<div class="grid">${[...DATA.shop].sort((a, b) => !!Store.bought(a) - !!Store.bought(b)).map(gemCard).join('')}</div>`;
-  const xs = DATA.raffles.filter((r) => !isPast(r) || !Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt)); // تموم‌شده‌هایی که شرکت کرده توی تاریخچه‌ان
-  if (!xs.length) return `<section class="none">${icon('ticket', 56, 1.5)}<b>الان قرعه‌کشی نداریم</b><p>قرعه‌کشی بعدی همین‌جا میاد.</p></section>`;
-  if (DATA.raffleRow) return raffleRow(xs);
+  if (kind === 'gem') return `<div class="grid">${shopList().map(gemCard).join('')}</div>`;
+  const xs = raffleList();
+  if (!xs.length) return noRaffle();
   return banners() + xs.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 
@@ -104,6 +118,7 @@ function segPage({ tab, title, kinds, start, after = '', act }) {
   };
 }
 Screens.prizes = (sub) => {
+  if (DATA.prizeRows) return prizeRows(sub);
   const { token, gem } = KINDS;
   return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(DATA.shop.length ? { gem } : {}) }, start: sub || 'token' });
 };
@@ -266,12 +281,12 @@ Screens.item = (id) => {
   // قبلا خریده: به جای خرید، کدش رو نشون بده
   if (o) {
     const over = expired(o), f = over ? '' : ownedFoot(o);
-    return { title: x.title, act: { activate }, html: prizePage({ x, back: '/prizes/gem', chip: icon('check', 16, 3) + 'خریدی', body: over ? `<p class="desc">کدش ${codeUntil(o)} منقضی شد.</p>` : `${codeBox(deliveryOf(o).label, o.code)}<p class="desc">${prizeNote(o)}</p>`, foot: f + btn('جوایز من', 'next:/history/prizes', f ? 'text' : 'soft') }) };
+    return { title: x.title, act: { activate }, html: prizePage({ x, back: shopPath(), chip: icon('check', 16, 3) + 'خریدی', body: over ? `<p class="desc">کدش ${codeUntil(o)} منقضی شد.</p>` : `${codeBox(deliveryOf(o).label, o.code)}<p class="desc">${prizeNote(o)}</p>`, foot: f + btn('جوایز من', 'next:/history/prizes', f ? 'text' : 'soft') }) };
   }
   return {
     title: x.title,
     html: prizePage({
-      x: { ...x, desc: x.desc || 'بعد از خرید، کدش رو همون لحظه می‌گیری.' }, back: '/prizes/gem', chip: gemIcon(17) + 'خرید مستقیم',
+      x: { ...x, desc: x.desc || 'بعد از خرید، کدش رو همون لحظه می‌گیری.' }, back: shopPath(), chip: gemIcon(17) + 'خرید مستقیم',
       body: facts([['قیمت', `${gemIcon()} ${fa(x.price)} جم`], ['موجودی تو', `${fa(s.gems)} جم`], miss > 0 ? ['کم داری', `${fa(miss)} جم`] : ['بعد از خرید', `${fa(-miss)} جم`]]) + (miss > 0 ? `<div class="pz-m">${meter(s.gems / x.price)}</div>` : ''),
       foot: miss > 0 ? `<p class="note warn">${fa(miss)} جم دیگه لازم داری</p>${btn('با انجام مأموریت، جم بگیر', 'home', 'amber')}` : btn(`خرید با ${fa(x.price)} جم`, 'get'),
     }),
