@@ -25,9 +25,11 @@ const perTicket = (r) => `<span>هر بلیت قرعه‌کشی <span class="nb"
 // قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
 const raffleBanner = (r, i) => { const have = Store.chancesOf(r).length; return `<button type="button" class="hero c-main hero-rf" data-act="go:/raffle/${r.id}" style="--i:${i}"><span class="hero-pic">${pic(r)}</span>${have ? `<span class="chip">${icon('ticket', 16)}${fa(have)} بلیت<span class="sr"> داری</span></span>` : ''}
   <span class="hero-b"><span class="h1">${r.title}</span><span class="hero-r"><span><span class="hero-m">هر بلیت قرعه‌کشی</span><span class="hero-p"><span>${tokenIcon()}${fa(r.price)} توکن</span></span></span>${timer(r, true)}</span></span></button>`; };
+const liveTag = '<span class="live"><i aria-hidden="true"></i>در حال برگزاری</span>';
 function raffleCard(r, i) {
   const have = Store.chancesOf(r).length, past = isPast(r), price = `<span class="price">${tokenIcon(16)}${perTicket(r)}</span>`;
   const badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '';
+  if (isLive(r)) return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}">${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${liveTag}<small>برای تماشا بزن</small></span>${icon('left', 20)}</button>`;
   return `<button type="button" class="rf" data-act="go:/raffle/${r.id}" style="--i:${i}" ${past ? 'disabled' : ''}>${pic(r)}${badge}<span class="rf-b"><b>${r.title}</b>${past ? `<small>${have ? 'منتظر نتیجه' : 'قرعه‌کشی انجام شد'}</small>` : timer(r)}${price}</span>${icon('left', 20)}</button>`;
 }
 function gemCard(x, i) {
@@ -37,8 +39,8 @@ function gemCard(x, i) {
 }
 function prizeList(kind) {
   if (kind === 'gem') return `<div class="grid">${[...DATA.shop].sort((a, b) => !!Store.bought(a) - !!Store.bought(b)).map(gemCard).join('')}</div>`;
-  const main = mainRaffle(), rest = DATA.raffles.filter((r) => r !== main).sort((a, b) => isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt));
-  return (main ? raffleBanner(main, 1) : '') + rest.map((r, i) => raffleCard(r, i + 2)).join('');
+  const main = mainRaffle(), live = DATA.raffles.filter(isLive), rest = DATA.raffles.filter((r) => r !== main && !isLive(r)).sort((a, b) => isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt));
+  return live.map((r) => raffleCard(r, 1)).join('') + (main ? raffleBanner(main, 1) : '') + rest.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 
 // قالب صفحه‌هایی که بخش دارن (جوایز، تاریخچه). اگه فقط یه بخش بمونه، کلیدش هم نمیاد
@@ -71,14 +73,53 @@ Screens.prizes = (sub) => {
 const prizePage = ({ x, chip, body, foot, back: to }) => `<div class="pz"><div class="pz-pic">${pic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
   <main class="info pz-b"><h1 class="h1">${x.title}</h1><p class="desc">${x.desc || ''}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
 
+// کدهای قرعه‌کشی کاربر؛ اگه زیاد باشن آخری‌ها رو نشون می‌ده و بقیه با یه دکمه باز می‌شن
+const CODES = 6;
+const raffleCodes = (r, all) => { const c = Store.chancesOf(r); return `<span class="codes">${(all ? c : c.slice(-CODES)).map((n) => `<bdi>${fa(n)}</bdi>`).join('')}${!all && c.length > CODES ? `<button type="button" class="link" data-act="codes:${r.id}">${fa(c.length - CODES)} کد دیگه</button>` : ''}</span>`; };
+// جعبه‌ی کدها؛ توی صفحه‌ی قرعه‌کشی، صفحه‌ی پخش و پاپ‌آپ «جوایز من» همینه
+const codesBox = (r) => { const n = Store.chancesOf(r).length, many = n > 1; return `<section class="my-codes"><div class="my-h"><b>${many ? 'کدهای قرعه‌کشی' : 'کد قرعه‌کشی'}</b>${many ? `<span class="cnt">${fa(n)}</span>` : ''}<button type="button" class="link" data-act="copycodes:${r.id}">${icon('copy', 18)}<span>${many ? 'کپی همه' : 'کپی'}</span></button></div>${raffleCodes(r)}</section>`; };
+
+// ردیف شرکت‌کننده‌ها زیر تصویر پخش: از جلوی قاب وسط رد می‌شن، تند و کند، ولی نمی‌ایسته؛ برنده رو فقط سرور اعلام می‌کنه
+const REEL = 92; // پهنای هر کارت با فاصله‌ش، هم‌اندازه‌ی css
+function reelUsers(r) {
+  const xs = (DATA.liveUsers || []).map(([name, code]) => ({ name, code })), mine = Store.chancesOf(r).slice(-3);
+  mine.forEach((code, i) => xs.splice(Math.round(((i + 0.5) * xs.length) / mine.length), 0, { name: 'تو', code, me: true })); // کدهای خودش هم بین بقیه‌ست
+  return xs;
+}
+const reel = (xs) => { const row = xs.map((u, i) => `<span class="rl-u r${i % 4} ${u.me ? 'me' : ''}" dir="rtl"><i>${u.me ? icon('ticket', 20) : esc(u.name[0])}</i><b>${esc(u.name)}</b><small>${fa(u.code)}</small></span>`).join(''); return xs.length ? `<div class="reel" aria-hidden="true"><div class="rl-t" dir="ltr">${row}${row}</div><i class="rl-f"></i></div>` : ''; };
+function runReel(root) {
+  const box = $('.reel', root), track = box && $('.rl-t', box); if (!box) return undefined;
+  const us = $$('.rl-u', track), n = us.length / 2; let k = 0, from = 0, on = null, raf = 0;
+  const pace = () => 80 + 470 * (0.5 - 0.5 * Math.cos((k / 26) * 2 * Math.PI)) ** 3; // هر ۲۶ کارت یه بار آروم می‌شه: از ۸۰ تا ۵۵۰ میلی‌ثانیه برای هر کارت
+  const put = (at) => {
+    const x = (at + 0.5) * REEL - box.clientWidth / 2, u = us[Math.floor(at + 0.5) + (x < 0 ? n : 0)]; track.style.transform = `translateX(${-(x < 0 ? x + n * REEL : x)}px)`;
+    if (u !== on) { on?.classList.remove('on'); on = u; on.classList.add('on'); }
+  };
+  const step = (t) => {
+    from ||= t; const d = pace(), p = Math.min(1, (t - from) / d); put((k % n) + 1 - (1 - p) ** (1 + (d / 550) * 3)); // تندها یک‌نواخت، آروم‌ها توی قاب جا می‌افتن
+    if (p === 1) { k++; from = t; } raf = requestAnimationFrame(step);
+  };
+  put(0); if (!calm.matches) raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
+// قرعه‌کشی در حال برگزاری. جای liveImage بعداً پخش زنده می‌شینه؛ آدرس mp4 هم قبول می‌کنه
+const livePage = (r) => ({
+  title: r.title,
+  html: `<div class="pz is-live"><div class="pz-pic">${pic({ ...r, image: r.liveImage || r.image })}</div><div class="top">${round('x', 'بستن', 'back:/prizes', 'dark')}<span class="chip solid">${liveTag}</span></div>
+  <main class="info pz-b"><h1 class="h1">${r.title}</h1><p class="desc">داره از بین شرکت‌کننده‌ها برنده انتخاب می‌شه.</p>${reel(reelUsers(r))}${Store.chancesOf(r).length ? codesBox(r) : '<p class="desc">توی این قرعه‌کشی بلیت نداری.</p>'}</main></div>`,
+  mount: runReel,
+});
+
 Screens.raffle = (id) => {
   const r = raffle(id); if (!r || isPast(r)) return null;
+  if (isLive(r)) return livePage(r);
   const s = Store.s, have = Store.chancesOf(r).length, P = r.price;
   return {
     title: r.title,
     html: prizePage({
       x: r, back: '/prizes', chip: tokenIcon(18) + fa(s.tokens),
-      body: timer(r, true) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`], ...(have ? [['بلیت‌های قرعه‌کشی', fa(have)]] : [])]),
+      body: timer(r, true) + facts([['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ['قیمت هر بلیت قرعه‌کشی', `${tokenIcon(17)}${fa(P)} توکن`]]) + (have ? codesBox(r) : ''),
       foot: `<div class="step"><div><b>چند تا بلیت؟</b><small></small></div><div class="step-c"><button type="button" data-up aria-label="یه بلیت بیشتر">${icon('plus', 22, 2.5)}</button><output aria-live="polite"></output><button type="button" data-down aria-label="یه بلیت کمتر">${icon('minus', 22, 2.5)}</button></div></div><div class="buy"></div>`,
     }),
     mount(root) {
@@ -110,7 +151,7 @@ Screens.ticket = () => {
   return {
     title: 'بلیتت ثبت شد', full: true,
     html: `<div class="tk">${beam()}<div class="top">${round('x', 'بستن', 'back:/prizes')}</div><h1 class="shout sm">${fa(t.n.length)} بلیت گرفتی!</h1>
-      <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت قرعه‌کشی"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
+      <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت قرعه‌کشی"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="stub-n"><span>کد<br>قرعه‌کشی</span><b>${t.n.slice(0, 2).map(fa).join('<br>')}</b></div>${t.n.length > 2 ? `<small class="stub-m">و ${fa(t.n.length - 2)} کد دیگه</small>` : ''}<div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
       <footer class="foot"><p class="say2"><b>الان ${fa(Store.chancesOf(r).length)} بلیت داری.</b> نتیجه رو روز قرعه‌کشی همین‌جا ببین.</p>${btn('برو سراغ مأموریت‌ها', 'home')}${btn('بلیت‌های من', 'next:/history/prizes', 'text')}</footer></div>`,
     async mount(root) {
       const p = $('.paper', root);

@@ -87,7 +87,11 @@ BRANDS.filmnet = {
     { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', label: '۱ سال', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
     { id: 'phone', title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
     { id: 'console', title: 'کنسول بازی', desc: 'یک کنسول با دو تا دسته.', image: 'media/prizes/console.svg', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویریه که توی صفحه‌ش پخش می‌شه (عکس یا mp4)
+    { id: 'months', live: true, title: '۳ ماه فیلم‌نت', label: '۳ ماه', tone: 'deep', liveImage: 'media/live.svg', price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
   ],
+  // شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی پخش: اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
+  liveUsers: [['سارا م.', 5821], ['علی ر.', 1946], ['نگار ک.', 7032], ['امیر ح.', 2675], ['مریم ص.', 8410], ['رضا ت.', 3359], ['الهام ج.', 6124], ['پویا ن.', 4783], ['زهرا ق.', 9207], ['کیان ف.', 1538], ['مینا ش.', 5096], ['حسین ب.', 7761], ['ترانه د.', 2843], ['آرش و.', 6650]],
 
   // خرید مستقیم، با جم
   shop: [
@@ -100,7 +104,7 @@ BRANDS.filmnet = {
 
   // کاربر نمونه برای شروع
   startUser: {
-    tokens: 240, gems: 320, chances: { console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    tokens: 240, gems: 320, chances: { months: [3318, 4127], console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'month', code: 'FN30-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }],
     past: [{ title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'یک بلیت سینما', image: 'media/prizes/cinema.svg', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش

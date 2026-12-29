@@ -62,3 +62,18 @@
 .reset { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); white-space: nowrap; transition: transform .2s var(--spring); } .reset:active { transform: scale(.95); } .reset:active .i { transform: rotate(-120deg); } .reset .i { transition: transform .3s var(--out); }
 .rf > .have { right: 12px; bottom: 12px; height: 25px; padding: 0 7px; border-radius: 9px; } .rf > .have .i { width: 15px; height: 15px; }
 @container app (max-width: 359px) { .rf > .have { bottom: calc(50% - 36px); } .foot .step { min-height: 92px; } }
+
+/* کدهای قرعه‌کشی: اسم و تعداد یه طرف، کپی یه طرف، کدها زیرش */
+.my-codes { margin: 10px 0 4px; padding: 4px 12px 12px; border-radius: 16px; background: var(--surf); } .sheet .my-codes { margin: 4px 0 6px; background: var(--s3); } [data-tone=light] :is(.my-codes, .sheet .my-codes) { background: var(--flat); }
+.my-h { display: flex; align-items: center; gap: 6px; } .my-h .cnt { color: var(--mute); } .my-h .link { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; } .my-h .link.ok { color: var(--good-t); }
+.codes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .codes bdi { min-width: 52px; padding: 4px 8px; border-radius: 8px; background: var(--s4); text-align: center; } .codes .link { min-height: 44px; margin: -6px 0; }
+/* قرعه‌کشی در حال برگزاری */
+.live { display: flex; align-items: center; gap: 7px; color: var(--link); } .chip .live { color: inherit; } .own .live { justify-content: center; } .live i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--main); }
+.is-live .pz-pic { height: min(88cqw, 46cqh); }
+@media (prefers-reduced-motion: no-preference) { .live i { animation: live 1.4s ease-in-out infinite; } }
+@keyframes live { 50% { opacity: .25; transform: scale(.7); } }
+/* ردیف شرکت‌کننده‌ها: هر کارت ۸۴ + ۸ فاصله؛ قاب وسط ثابته و کارت‌ها از زیرش رد می‌شن */
+.reel { position: relative; height: 112px; margin: 12px calc(var(--pad) * -1) 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent); }
+.rl-t { position: absolute; top: 6px; left: 0; display: flex; will-change: transform; } .rl-u { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; height: 100px; margin: 0 4px; border-radius: 16px; background: var(--surf); opacity: .6; transition: opacity .15s; } [data-tone=light] .rl-u { background: var(--flat); }
+.rl-u.on { opacity: 1; } .rl-u i { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 4px; border-radius: 50%; background: var(--sand); color: var(--dark); font-style: normal; } .rl-u.r1 i { background: var(--soft); color: var(--on-soft); } .rl-u.r2 i { background: var(--s4); color: var(--ink); } .rl-u.r3 i { background: var(--deep); color: var(--on-deep); } .rl-u.me i { background: var(--main); color: var(--on-main); } .rl-u small { color: var(--mute); }
+.rl-f { position: absolute; top: 3px; left: 50%; width: 90px; height: 106px; margin-left: -45px; border: 3px solid var(--main); border-radius: 19px; }

@@ -43,7 +43,7 @@ const Store = {
   isOpen(q) { return !this.s.done[q.id] && (q.type !== 'daily' || this.dailyReady()); },
 
   chancesOf(r) { return this.s.chances[r.id] || []; },
-  maxChances(r) { return r ? Math.max(0, Math.floor(this.s.tokens / r.price)) : 0; },
+  maxChances(r) { return r && !isLive(r) ? Math.max(0, Math.floor(this.s.tokens / r.price)) : 0; },
   buyChances(r, n) {
     if (isPast(r) || n < 1 || n > this.maxChances(r)) return null;
     const got = []; const used = new Set(this.chancesOf(r)), pool = Math.max(9000, (used.size + n) * 4); // همیشه شماره‌ی آزاد بمونه
@@ -92,9 +92,11 @@ const faDate = (at, opt = { day: 'numeric', month: 'long' }) => new Date(at).toL
 const daysTo = (at) => Math.max(0, Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY));
 const timeLeft = (at) => { const d = daysTo(at); return d ? `${fa(d)} روز مونده` : 'روز آخره'; };
 const quest = (id) => DATA.quests.find((q) => q.id === id);
-const isPast = (r) => Date.now() > new Date(r.drawAt);
+// live یعنی همین الان داره برگزار می‌شه: بلیت دیگه فروخته نمی‌شه و صفحه‌ش می‌شه صفحه‌ی پخش
+const isLive = (r) => !!r.live;
+const isPast = (r) => !isLive(r) && Date.now() > new Date(r.drawAt);
 const raffle = (id) => DATA.raffles.find((r) => r.id === id);
 const shopItem = (id) => DATA.shop.find((x) => x.id === id);
 const prizeOf = (id) => raffle(id) || shopItem(id) || { id, title: 'جایزه', delivery: 'code' };
-const mainRaffle = () => { const open = DATA.raffles.filter((r) => !isPast(r)); return open.find((r) => r.featured) || open[0]; };
+const mainRaffle = () => { const open = DATA.raffles.filter((r) => !isPast(r) && !isLive(r)); return open.find((r) => r.featured) || open[0]; };
 const raffleLeft = (r) => { if (isPast(r)) return 'تموم شد'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };

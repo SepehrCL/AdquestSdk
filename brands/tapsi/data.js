@@ -100,7 +100,11 @@ BRANDS.tapsi = {
     { id: 'ride', title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
     { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
     { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
+    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویریه که توی صفحه‌ش پخش می‌شه (عکس یا mp4)
+    { id: 'trips', live: true, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
   ],
+  // شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی پخش: اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
+  liveUsers: [['سارا م.', 5821], ['علی ر.', 1946], ['نگار ک.', 7032], ['امیر ح.', 2675], ['مریم ص.', 8410], ['رضا ت.', 3359], ['الهام ج.', 6124], ['پویا ن.', 4783], ['زهرا ق.', 9207], ['کیان ف.', 1538], ['مینا ش.', 5096], ['حسین ب.', 7761], ['ترانه د.', 2843], ['آرش و.', 6650]],
   shop: [
     { id: 'ship', title: 'ارسال رایگان', desc: 'برای ۲ سفارش بعدیت از تپسی‌شاپ.', image: 'media/prizes/ship.webp', price: 300, delivery: 'promo', prefix: 'TS0' },
     { id: 'food', title: '۴۰٪ تخفیف غذا', desc: 'توی تپسی‌فود، تا سقف ۱۰۰ هزار تومان، برای ۲ سفارش.', image: 'media/prizes/food.webp', price: 900, delivery: 'promo', prefix: 'TF40' },
@@ -110,7 +114,7 @@ BRANDS.tapsi = {
   codeDays: 30,
 
   startUser: {
-    tokens: 240, gems: 320, chances: { gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    tokens: 240, gems: 320, chances: { trips: [3318, 4127], gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }],
     past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: '۲۰٪ تخفیف غذا', image: 'media/prizes/food.webp', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش

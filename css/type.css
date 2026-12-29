@@ -31,24 +31,24 @@ b, strong { font-weight: 700; }
 
 /* تیترها، با فونت برند */
 .h1, .step output { font: var(--headline-l); }
-.sheet .h1, .w-n b { font: var(--headline-m); }
+.sheet .h1, .w-n b, .stub-n b { font: var(--headline-m); }
 .head .h1, .qz .h1, .stub-t b { font: var(--headline-s); }
 .h2, .lead, .tiles button, .player-t b, .none b, .tm-c b { font: var(--title-l); }
 
 /* عنوان کارت و دکمه‌ی اصلی */
 .btn, .row-t b, .rf-b > b, .price b, .step b, .panel-h, .got > span, .big-win .note.ok { font: var(--title-m); }
-.gx-b > b, .cnt, .days li, .strip b, .old b, .pays b { font: var(--title-s); } .strip b { line-height: 1.45; }
+.gx-b > b, .cnt, .my-h b, .rl-u i, .days li, .strip b, .old b, .pays b { font: var(--title-s); } .strip b { line-height: 1.45; }
 
 /* متن */
 .say2, .opts button, .field input, .field select { font: var(--body-l); }
 .desc, .say, .note, .panel p, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo, .admin > p { font: var(--body-m); }
-small, .w-t { font: var(--body-s); }
+small, .w-t, .stub-n { font: var(--body-s); }
 .opts button, .steps b, .line { font-weight: 500; }
 .say b, .step small.warn { font-weight: 700; }
 
 /* برچسب و دکمه‌ی کوچیک */
-.btn.text, .demo .btn, .demo summary, .go, .got-it, .hero-go, .hero-p, .copy, .link, .balance b, .seg button, .mseg button, .reset, .row-p, .kind, .n, .bar-l, .left, .opts em, .note.ok, .note.warn, .err, .toast, .have, .w-l, .facts dd, .tm-t, .won-n, .genres button, [data-menu=top] .nav button { font: var(--label-l); }
-.chip, .nav button, .row-n { font: var(--label-m); }
+.btn.text, .live, .demo .btn, .demo summary, .go, .got-it, .hero-go, .hero-p, .copy, .link, .balance b, .seg button, .mseg button, .reset, .row-p, .kind, .n, .bar-l, .left, .opts em, .note.ok, .note.warn, .err, .toast, .have, .w-l, .facts dd, .tm-t, .won-n, .genres button, [data-menu=top] .nav button { font: var(--label-l); }
+.chip, .chip .live, .rl-u b, .nav button, .row-n { font: var(--label-m); }
 .rf > .have { font: var(--label-m); font-weight: 700; }
 .genres button, [data-menu=top] .nav button { font-weight: 500; }
 .nav [aria-current], [data-menu=top] .nav [aria-current] { font-weight: 700; }
@@ -63,7 +63,7 @@ small, .w-t { font: var(--body-s); }
 
 /* نوشته‌ای که جای عکس جایزه یا توی شمارش میاد، تصویره نه متن؛ با قاب خودش بزرگ و کوچیک می‌شه */
 .pic { font-size: 24px; } .pic > b { font: 400 1em/1.2 var(--title); } .tile .big { font: var(--title-l); }
-.hero-rf .pic { font-size: 48px; } .hero-rf .tm-c b { font: var(--title-m); } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 50px; }
+.hero-rf .pic { font-size: 48px; } .hero-rf .tm-c b { font: var(--title-m); } .gx > .pic { font-size: 36px; } .pz-pic .pic { font-size: min(98px, 12.3cqh); } .won-pic .pic { font-size: 59px; } .row > .pic { font-size: 14px; } .own .pic { font-size: 69px; } .old .pic { font-size: 13px; } .stub-a .pic { font-size: 43px; }
 .pic > b, .row .pic > b, .old .pic > b { font: 400 1em/1.2 var(--title); }
 .disc b { font: 400 min(107px, 15.6cqh)/1 var(--title); }
 

@@ -15,8 +15,8 @@ function doneList() {
 // هر دو لیست با همون ردیف مأموریت‌ها؛ کد هر جایزه با زدن روش باز می‌شه
 const countH2 = (t, n) => `<h2 class="h2">${t}<span class="cnt">${fa(n)}</span></h2>`;
 function mineList() {
-  const s = Store.s, ends = (r) => +new Date(r.drawAt), wins = DATA.raffles.filter((r) => Store.chancesOf(r).length).sort((a, b) => isPast(a) - isPast(b) || ends(a) - ends(b));
-  const raffles = wins.length ? `${countH2('قرعه‌کشی‌های شرکت‌شده', wins.length)}<div class="rows">${wins.map((r, i) => `<button type="button" class="row ${isPast(r) ? 'is-done' : ''}" data-act="go:/raffle/${r.id}" style="--i:${i + 1}" ${isPast(r) ? 'disabled' : ''}>${pic(r)}<span class="row-t"><b>${r.title}</b>${isPast(r) ? '<small>منتظر نتیجه</small>' : timer(r)}</span><span class="row-n">${icon('ticket', 16)}${fa(Store.chancesOf(r).length)} بلیت</span></button>`).join('')}</div>` : '';
+  const s = Store.s, ends = (r) => +new Date(r.drawAt), wins = DATA.raffles.filter((r) => Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || ends(a) - ends(b));
+  const raffles = wins.length ? `${countH2('قرعه‌کشی‌های شرکت‌شده', wins.length)}<div class="rows">${wins.map((r, i) => `<button type="button" class="row ${isPast(r) ? 'is-done' : ''}" data-act="raffle:${r.id}" style="--i:${i + 1}">${pic(r)}<span class="row-t"><b>${r.title}</b>${isLive(r) ? liveTag : isPast(r) ? '<small>منتظر نتیجه</small>' : timer(r)}</span><span class="row-n">${icon('ticket', 16)}${fa(Store.chancesOf(r).length)} بلیت</span></button>`).join('')}</div>` : '';
   const mine = s.owned.filter((o) => !expired(o)), gone = [...s.owned.filter(expired).map((o) => ({ ...prizeOf(o.id), note: `${codeUntil(o)} منقضی شد` })), ...s.past];
   const prizes = mine.length ? `${countH2('جوایز من', mine.length)}<div class="rows">${mine.map((o, i) => { const x = prizeOf(o.id); return `<button type="button" class="row" data-act="prize:${o.code}" style="--i:${wins.length + i + 1}">${pic(x)}<span class="row-t"><b>${x.title}</b><small>${prizeNote(o)}</small></span>${toUse(o) ? '<span class="dot"></span>' : ''}${icon('left', 20)}</button>`; }).join('')}</div>` : '';
   const old = gone.length ? `${countH2('منقضی‌شده‌ها', gone.length)}${gone.map((x) => `<div class="old">${pic(x)}<span><b>${x.title}</b><small>${x.note}</small></span></div>`).join('')}` : '';
@@ -29,6 +29,11 @@ function prizeSheet(code) {
   const x = prizeOf(o.id), d = deliveryOf(o);
   sheet(`<div class="own">${pic(x)}<h2 class="h1">${x.title}</h2><p class="desc" ${x.desc ? '' : 'data-until'}>${x.desc || prizeNote(o)}</p></div>${codeBox(d.label, o.code)}${x.desc ? `<p class="note" data-until>${prizeNote(o)}</p>` : ''}${ownedFoot(o) || btn('باشه', 'shut', 'soft')}`, { label: x.title });
 }
+// کدهای کاربر توی یه قرعه‌کشی؛ از همین‌جا می‌ره برای خرید بلیت بیشتر، یا اگه در حال برگزاریه برای تماشا
+function raffleSheet(id) {
+  const r = raffle(id); if (!r || !Store.chancesOf(r).length) return;
+  sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : isPast(r) ? 'منتظر نتیجه' : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${codesBox(r)}${isPast(r) ? btn('باشه', 'shut', 'soft') : btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', 'more:' + r.id)}`, { label: r.title });
+}
 
 const PAINTS = [null, { main: '#2456E6', deep: '#14236B', soft: '#A9C1FF' }, { main: '#0B8A5F', deep: '#0B3F32', soft: '#A5E3C8' }, { main: '#FFC21A', deep: '#6A4300', soft: '#FFE7A3' }];
 const demoTools = () => (DATA.demo ? `<section class="admin" aria-labelledby="adm"><h2 class="h2" id="adm">پنل ادمین</h2><p>جزو برنامه نیست، فقط برای تسته.</p>${demoBar()}<details class="demo"><summary>ابزارهای بیشتر</summary><div>${btn('رنگ یه برند دیگه', 'demo:color', 'soft')}${btn('۵۰۰ توکن و جم بده', 'demo:rich', 'soft')}${btn('صفحه‌ی برنده شدن', 'demo:win', 'soft')}${btn('برو به فردا', 'demo:day', 'soft')}</div></details></section>` : '');
@@ -36,7 +41,7 @@ const demoTools = () => (DATA.demo ? `<section class="admin" aria-labelledby="ad
 Screens.history = (sub) => segPage({
   tab: 'history', title: 'تاریخچه', kinds: HISTORY, start: sub === 'prizes' ? 'mine' : 'quests', after: demoTools(),
   act: (root) => ({
-    prize: prizeSheet, shut: () => closeSheet(),
+    prize: prizeSheet, raffle: raffleSheet, more: (id) => { closeSheet(); go('/raffle/' + id); }, shut: () => closeSheet(),
     activate: async (code) => { await activate(code); $('.sheet [data-until]')?.remove(); const row = $(`[data-act="prize:${code}"]`, root); if (row) { $('small', row).textContent = 'فعال شده'; $('.dot', row)?.classList.add('off'); } newDot(); },
     demo: (a) => {
       const s = Store.s;
