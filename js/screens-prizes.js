@@ -71,7 +71,10 @@ const cta = (label, soft) => `<span class="go ${soft ? 'soft' : ''}">${label}</s
 function raffleTile(r, i) {
   const have = Store.chancesOf(r).length, badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '', side = peopleTag(r), to = `/raffle/${r.id}`;
   if (isLive(r)) return tile(r, i, to, { badge, side, price: liveTag, cta: cta('تماشا کن') });
-  if (isPast(r)) return tile(r, i, to, { badge, side, price: '<small>تمام شده</small>', cta: cta('دیدن نتیجه', true) });
+  if (isPast(r)) { // تموم‌شده: جای قیمت، وضعیت خود کاربر. دکمه‌ی رنگی فقط وقتیه که برده و هنوز جایزه‌ش رو نگرفته
+    const k = resultOf(r), label = k === 'won' ? (freshWin(r) ? 'گرفتن جایزه' : 'دیدن جایزه') : k === 'wait' ? 'دیدن کدها' : r.winners ? 'دیدن برنده‌ها' : 'دیدن جزئیات';
+    return tile(r, i, to, { badge, side, price: resultTag(r), cls: k === 'lost' || k === 'none' ? 'is-over' : '', cta: cta(label, !freshWin(r)) });
+  }
   return tile(r, i, to, { badge, side, price: `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`, cta: cta('خرید بلیت') });
 }
 function gemTile(x, i) {
@@ -86,7 +89,10 @@ const gemBanner = (x, i, tone = 'c-main') => { const miss = x.price - Store.s.ge
 const gemBanners = () => slider(shopList().filter((x) => !Store.bought(x)).slice(0, 3), gemBanner);
 // هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت
 const ROWS = {
-  token: () => (raffleList().length ? banners() : noRaffle()) + prizeRow('raffles', 'قرعه‌کشی‌ها', raffleList().map((r, i) => raffleTile(r, i + 2))),
+  token: () => {
+    const open = raffleList().filter((r) => !isPast(r)), over = DATA.raffles.filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
+    return (open.length ? banners() : noRaffle()) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
+  },
   gem: () => gemBanners() + prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2))),
 };
 const shopPath = () => (shopOn() ? '/prizes/gem' : '/prizes');
@@ -219,11 +225,11 @@ const RESULTS = { won: 'برنده شدی', lost: 'برنده نشدی', wait: '
 const resultTag = (r) => { const k = resultOf(r); return `<span class="res r-${k}">${k === 'won' ? icon('check', 16, 3) : ''}${RESULTS[k]}</span>`; };
 const winnersBox = (r) => { const me = winCode(r); return `<section class="wins"><div class="my-h"><b>برنده‌ها</b><span class="cnt">${fa(r.winners.length)}</span></div><ul>${r.winners.map(([name, code]) => `<li class="${code === me ? 'me' : ''}"><span>${code === me ? 'تو' : esc(name)}</span>${codeTag(code)}</li>`).join('')}</ul></section>`; };
 function endedPage(r) {
-  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o);
+  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o), from = stack[idx - 1] === '/prizes' ? '/prizes' : '/history/prizes'; // از هر جا اومده، بستن همون‌جا برمی‌گرده
   const say = { won: `تبریک! کد ${codeTag(winCode(r) || '')} برنده شد.`, lost: 'این بار کدهات برنده نشدن.', none: 'توی این قرعه‌کشی بلیت نداشتی.' };
   return {
     title: r.title, act: { activate },
-    html: `<div class="pz ended"><div class="pz-pic">${pic(r)}</div><div class="top">${round('x', 'بستن', 'back:/history/prizes', 'dark')}<span class="chip solid">تمام شده</span></div>
+    html: `<div class="pz ended"><div class="pz-pic">${pic(r)}</div><div class="top">${round('x', 'بستن', 'back:' + from, 'dark')}<span class="chip solid">تمام شده</span></div>
   <main class="info pz-b"><h1 class="h1">${r.title}</h1><p class="desc">${r.winners ? say[k] : 'برنده‌ها به‌زودی همین‌جا اعلام می‌شن.'}</p>${o ? (over ? `<p class="desc">کد جایزه ${codeUntil(o)} منقضی شد.</p>` : codeBox(deliveryOf(o).label, o.code) + (o.active ? '' : `<p class="desc">${deliveryOf(o).note(o)}.</p>`)) : ''}${facts([['وضعیت', 'تمام شده'], ['وضعیت تو', resultTag(r)], ['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ...peopleRow(r), ...codesRow(r, false)])}${r.winners ? winnersBox(r) : ''}</main><footer class="foot">${(o && !over && ownedFoot(o)) || btn('قرعه‌کشی‌های دیگه', 'next:/prizes')}</footer></div>`,
   };
 }
