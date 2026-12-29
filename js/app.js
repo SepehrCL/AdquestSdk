@@ -1,10 +1,10 @@
 // مسیرها، جابه‌جایی بین صفحه‌ها و کلیک‌ها
 const ROUTES = [
-  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/ticket$/, 'ticket'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(prizes))?$/, 'history'], [/^\/won$/, 'won'],
+  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/live\/([\w-]+)$/, 'live'], [/^\/ticket$/, 'ticket'], [/^\/game\/([\w-]+)$/, 'game'], [/^\/game\/([\w-]+)\/board$/, 'board'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(prizes))?$/, 'history'], [/^\/won$/, 'won'],
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
 const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['history', '/history', 'تاریخچه', 'history']];
-const DEPTH = { home: 0, prizes: 0, history: 0, raffle: 1, item: 1 };
+const DEPTH = { home: 0, prizes: 0, history: 0, raffle: 1, item: 1, game: 1, live: 2, board: 2 };
 
 // cur صفحه‌ی زیره و popup مأموریتی که روش باز شده
 let idx = 0, stack = [], cur = null, shown = null, origin = null, popup = null, last = null, opener = null;
@@ -148,7 +148,7 @@ function tick() {
     else { $('.tm-d span', e).textContent = fa(p[0]); $('.tm-t', e).innerHTML = clockText(p); }
   });
   if (!over) return;
-  if (cur.name === 'raffle') { back('/prizes'); toast('زمان این قرعه‌کشی تموم شد'); } else render();
+  render(); if (cur.name === 'raffle') toast('زمان این قرعه‌کشی تموم شد');
 }
 const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); };
 
@@ -166,7 +166,7 @@ const ACTS = {
   codes: (id, b) => { b.closest('.codes').outerHTML = raffleCodes(raffle(id), true); },
   copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).map(fa).join('، '), b),
   brand: (id) => swapBrand(id),
-  reset: () => { Store.reset(); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
+  reset: () => { Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
   close: () => { emit('close'); if (window.parent === window) toast(`این دکمه برمی‌گرده به خود ${DATA.name}`); },
   copy: async (code, b) => { const ok = await copyText(code), t = $('span', b); if (!ok) { toast('کپی نشد، کد رو نگه دار و خودت کپی کن'); return; } if (!t) return; b.dataset.t ||= t.textContent; b.classList.add('ok'); t.textContent = 'کپی شد'; buzz(10); setTimeout(() => { if (t.isConnected) { b.classList.remove('ok'); t.textContent = b.dataset.t; } }, 1800); },
 };

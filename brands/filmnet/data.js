@@ -82,15 +82,26 @@ BRANDS.filmnet = {
   // delivery: code = کد فعال‌سازی، show = کد رو نشون می‌ده، contact = برای تحویل تماس می‌گیریم
 
   // قرعه‌کشی‌ها، با توکن. اونی که featured داره بزرگ نشون داده می‌شه.
+  // مینی‌گیم‌ها، زیر لیست مأموریت‌ها. board بازیکن‌های نمونه‌ی جدول امتیازهاست: اسم کوتاه و امتیاز.
+  // prizes جایزه‌ی هفتگی جدوله، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه
+  games: [{ id: 'car', title: 'ماشین پرنده', desc: 'بپر و سکه جمع کن', color: 'blue', board: [['سارا م.', 64], ['علی ر.', 51], ['نگار ک.', 47], ['امیر ح.', 38], ['مریم ص.', 33], ['رضا ت.', 26], ['الهام ج.', 19], ['پویا ن.', 14], ['زهرا ق.', 9], ['کیان ف.', 5]],
+    prizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }] }],
+
   raffles: [
     { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
     { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', label: '۱ سال', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
-    { id: 'phone', title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
+    { id: 'phone', featured: true, title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
     { id: 'console', title: 'کنسول بازی', desc: 'یک کنسول با دو تا دسته.', image: 'media/prizes/console.svg', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
-    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویریه که توی صفحه‌ش پخش می‌شه (عکس یا mp4)
-    { id: 'months', live: true, title: '۳ ماه فیلم‌نت', label: '۳ ماه', tone: 'deep', liveImage: 'media/live.svg', price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
+    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false چت رو برمی‌داره. عکس نمونه از Dylan Nolte، Unsplash
+    { id: 'months', live: true, title: '۳ ماه فیلم‌نت', label: '۳ ماه', tone: 'deep', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
+    // سه نمونه‌ی تموم‌شده برای «منقضی‌شده‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
+    { id: 'past-won', title: '۶ ماه فیلم‌نت', label: '۶ ماه', tone: 'main', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'FN180', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
+    { id: 'past-lost', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'GC', winners: [['نگار ک.', 7032], ['حسین ب.', 7761], ['الهام ج.', 6124], ['آرش و.', 6650], ['زهرا ق.', 9207]] },
+    { id: 'past-wait', title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'FN30' },
   ],
-  // شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی پخش: اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
+  // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true نشون داده می‌شن
+  liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۳ ماه خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر شب فیلم می‌بینم'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
+  // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه): اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
   liveUsers: [['سارا م.', 5821], ['علی ر.', 1946], ['نگار ک.', 7032], ['امیر ح.', 2675], ['مریم ص.', 8410], ['رضا ت.', 3359], ['الهام ج.', 6124], ['پویا ن.', 4783], ['زهرا ق.', 9207], ['کیان ف.', 1538], ['مینا ش.', 5096], ['حسین ب.', 7761], ['ترانه د.', 2843], ['آرش و.', 6650]],
 
   // خرید مستقیم، با جم
@@ -104,9 +115,9 @@ BRANDS.filmnet = {
 
   // کاربر نمونه برای شروع
   startUser: {
-    tokens: 240, gems: 320, chances: { months: [3318, 4127], console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    tokens: 240, gems: 320, chances: { months: [3318, 4127], 'past-won': [2746, 6613], 'past-lost': [1904, 5377, 8020], 'past-wait': [3641], console: [2210, 2211, 7304], year: [4096], car: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'month', code: 'FN30-9K3T', active: false, daysAgo: 6 }, { id: 'cinema', code: 'CN2-6WQP', active: false, daysAgo: 12 }],
-    past: [{ title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: 'یک بلیت سینما', image: 'media/prizes/cinema.svg', note: '۱۵ آذر منقضی شد' }],
+    past: [{ title: 'یک بلیت سینما', image: 'media/prizes/cinema.svg', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

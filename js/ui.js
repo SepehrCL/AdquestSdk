@@ -15,6 +15,7 @@ const PATHS = {
   ask: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 3.5V17H6a2 2 0 0 1-2-2zM10 8.7a2 2 0 1 1 3 1.7c-.7.4-1 .7-1 1.3M12 14.1h.01',
   copy: 'M9 9h10v11H9zM5 15V4h10', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 13v6h14v-6',
   sound: 'M4 10v4h3l5 4V6l-5 4zM16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10', mute: 'M4 10v4h3l5 4V6l-5 4zM16.5 9.5l5 5M21.5 9.5l-5 5',
+  send: 'M4 12L20 4.5l-3 7.5 3 7.5zM4 12h13', // رو به چپ، چون نوشته فارسیه
   minus: 'M6 12h12', plus: 'M6 12h12M12 6v12', play: 'M8 5l11 7-11 7z', pause: 'M8.5 5v14M15.5 5v14', again: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5',
 };
 const icon = (n, s = 22, w = 2) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[n]}"/></svg>`;

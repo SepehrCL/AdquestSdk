@@ -95,15 +95,26 @@ BRANDS.tapsi = {
 
   // جایزه‌ها، قیمت‌ها و سقف تخفیف‌ها نمونه‌ان. توضیح گزینه‌ها توی راهنما هست.
   // delivery: code = کد فعال‌سازی، promo = کد تخفیف موقع سفارش، contact = برای تحویل تماس می‌گیریم
+  // مینی‌گیم‌ها، زیر لیست مأموریت‌ها. board بازیکن‌های نمونه‌ی جدول امتیازهاست: اسم کوتاه و امتیاز.
+  // prizes جایزه‌ی هفتگی جدوله، به ترتیب از نفر اول؛ هر کدوم توکن، جم یا هر دو. به تعداد همین لیست جایزه داده می‌شه
+  games: [{ id: 'car', title: 'ماشین پرنده', desc: 'بپر و سکه جمع کن', color: 'blue', board: [['سارا م.', 64], ['علی ر.', 51], ['نگار ک.', 47], ['امیر ح.', 38], ['مریم ص.', 33], ['رضا ت.', 26], ['الهام ج.', 19], ['پویا ن.', 14], ['زهرا ق.', 9], ['کیان ف.', 5]],
+    prizes: [{ tokens: 400, gems: 400 }, { tokens: 300, gems: 300 }, { tokens: 200, gems: 200 }, { tokens: 200 }, { gems: 150 }, { tokens: 150 }, { gems: 100 }, { tokens: 100 }, { gems: 50 }, { tokens: 50 }] }],
+
   raffles: [
     { id: 'iphone', featured: true, title: 'آیفون ۱۷ پرومکس', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/iphone.webp', price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'ride', title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
+    { id: 'ride', featured: true, title: 'یک ماه سفر رایگان', desc: 'سی روز سفر شهری با تپسی، مهمون ما.', image: 'media/prizes/ride.webp', price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'TP30' },
     { id: 'credit', title: '۵ میلیون اعتبار', desc: '۵ میلیون تومان اعتبار کیف پول تپسی، برای هر سرویسی که بخوای.', image: 'media/prizes/credit.webp', price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'code', prefix: 'TP5M' },
     { id: 'gold', title: 'یک گرم طلا', desc: 'یک گرم طلای ۱۸ عیار.', image: 'media/prizes/gold.webp', price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
-    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویریه که توی صفحه‌ش پخش می‌شه (عکس یا mp4)
-    { id: 'trips', live: true, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
+    // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false چت رو برمی‌داره. عکس نمونه از Dylan Nolte، Unsplash
+    { id: 'trips', live: true, title: '۱۰ سفر رایگان', image: 'media/prizes/trip.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'TP10' },
+    // سه نمونه‌ی تموم‌شده برای «منقضی‌شده‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
+    { id: 'past-won', title: 'یک میلیون اعتبار', image: 'media/prizes/credit.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'TP1M', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
+    { id: 'past-lost', title: '۵ سفر رایگان', image: 'media/prizes/trip.webp', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'TP05', winners: [['نگار ک.', 7032], ['حسین ب.', 7761], ['الهام ج.', 6124], ['آرش و.', 6650], ['زهرا ق.', 9207]] },
+    { id: 'past-wait', title: 'سبد خرید رایگان', image: 'media/prizes/market.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'TPM' },
   ],
-  // شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی پخش: اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
+  // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true نشون داده می‌شن
+  liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۱۰ تا سفر خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر روز با تپسی می‌رم سر کار'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
+  // فعلاً استفاده نمی‌شه: شرکت‌کننده‌های نمونه برای ردیف متحرک صفحه‌ی لودینگ (با reel: true توی قرعه‌کشی روشن می‌شه): اسم کوتاه‌شده و کد قرعه‌کشی. نسخه‌ی واقعی از سرور میاد
   liveUsers: [['سارا م.', 5821], ['علی ر.', 1946], ['نگار ک.', 7032], ['امیر ح.', 2675], ['مریم ص.', 8410], ['رضا ت.', 3359], ['الهام ج.', 6124], ['پویا ن.', 4783], ['زهرا ق.', 9207], ['کیان ف.', 1538], ['مینا ش.', 5096], ['حسین ب.', 7761], ['ترانه د.', 2843], ['آرش و.', 6650]],
   shop: [
     { id: 'ship', title: 'ارسال رایگان', desc: 'برای ۲ سفارش بعدیت از تپسی‌شاپ.', image: 'media/prizes/ship.webp', price: 300, delivery: 'promo', prefix: 'TS0' },
@@ -114,9 +125,9 @@ BRANDS.tapsi = {
   codeDays: 30,
 
   startUser: {
-    tokens: 240, gems: 320, chances: { trips: [3318, 4127], gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
+    tokens: 240, gems: 320, chances: { trips: [3318, 4127], 'past-won': [2746, 6613], 'past-lost': [1904, 5377, 8020], 'past-wait': [3641], gold: [2210, 2211, 7304], ride: [4096], iphone: [1187, 5530] }, dailyCount: 2, friends: 2, photo: true,
     owned: [{ id: 'trip', code: 'TR30-9K3T', active: false, daysAgo: 6 }, { id: 'food', code: 'TF40-6WQP', active: false, daysAgo: 12 }],
-    past: [{ title: 'یک ماه سفر رایگان', image: 'media/prizes/ride.webp', note: 'قرعه‌کشی ۳۰ آذر، این بار برنده نشدی' }, { title: '۲۰٪ تخفیف غذا', image: 'media/prizes/food.webp', note: '۱۵ آذر منقضی شد' }],
+    past: [{ title: '۲۰٪ تخفیف غذا', image: 'media/prizes/food.webp', note: '۱۵ آذر منقضی شد' }],
     done: { club: 4 }, survey: { club: { a: [1, 0, 0] } }, // مأموریت‌هایی که قبلاً تموم شده: چند روز پیش، و جواب‌هاش
   },
 };

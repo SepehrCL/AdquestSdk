@@ -10,7 +10,7 @@ const Store = {
     return {
       tokens: u.tokens, gems: u.gems, chances: u.chances, owned: u.owned.map(({ daysAgo, ...o }) => ({ ...o, at: Date.now() - daysAgo * DAY })), past: u.past,
       done: Object.fromEntries(Object.entries(u.done || {}).map(([k, daysAgo]) => [k, Date.now() - daysAgo * DAY])), survey: u.survey || {}, v: 3, profile: { photo: u.photo }, daily: { count: u.dailyCount, last: '' },
-      friends: u.friends, muted: false, last: null, won: false, seenIntro: false,
+      friends: u.friends, muted: false, last: null, won: false, seenIntro: false, best: {}, week: {}, // best: رکورد هر مینی‌گیم؛ week: بهترین امتیاز همین هفته، برای جدول امتیازها
     };
   },
   load() {
@@ -18,6 +18,7 @@ const Store = {
     const f = this.fresh(), old = this.s || {};
     this.s = { ...f, ...old, ...(old.v >= 3 ? {} : { done: { ...f.done, ...old.done }, survey: { ...f.survey, ...old.survey }, ...(DATA.demo ? { chances: { ...f.chances, ...old.chances }, owned: [...(old.owned || []), ...f.owned.filter((o) => !old.owned?.some((x) => x.code === o.code))] } : {}), v: 3 }), ...(DATA.demo ? { past: f.past } : {}) }; // حساب‌های قبل از صفحه‌ی تاریخچه
     delete this.s.history;
+    if (DATA.demo) DATA.raffles.filter((r) => (isLive(r) || isPast(r)) && !(r.id in this.s.chances) && f.chances[r.id]).forEach((r) => { this.s.chances[r.id] = f.chances[r.id]; }); // حساب نمونه‌ی قدیمی هم کدهای قرعه‌کشی زنده و تموم‌شده رو داشته باشه
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
@@ -65,9 +66,16 @@ const Store = {
     return o;
   },
   activate(code) { const o = this.s.owned.find((x) => x.code === code); if (!o || o.active) return false; o.active = true; this.save(); emit('activate', { item: o.id, code }); return true; },
+  // جایزه‌ی قرعه‌کشی‌ای که برده؛ بار اول ساخته می‌شه و بعدش توی «جوایز من» هم هست
+  winOf(r) { return this.s.owned.find((o) => o.id === r.id); },
+  claim(r) {
+    const o = { id: r.id, code: this.code(r.prefix || 'WIN'), active: false, at: Date.now() };
+    this.s.owned.unshift(o); this.save(); emit('win', { raffle: r.id });
+    return o;
+  },
   // فقط برای نمایش: برنده رو در حالت واقعی سرور مشخص می‌کنه
   demoWin() {
-    const mine = DATA.raffles.filter((x) => this.chancesOf(x).length), r = mine.find((x) => x.delivery === 'code') || mine[0] || mainRaffle();
+    const mine = DATA.raffles.filter((x) => !isPast(x) && this.chancesOf(x).length), r = mine.find((x) => x.delivery === 'code') || mine[0] || mainRaffle();
     const o = { id: r.id, code: this.code(r.prefix || 'WIN'), active: false, at: Date.now() };
     this.s.owned.unshift(o); delete this.s.chances[r.id]; this.s.won = o.code; this.save();
     return o;
@@ -95,8 +103,13 @@ const quest = (id) => DATA.quests.find((q) => q.id === id);
 // live یعنی همین الان داره برگزار می‌شه: بلیت دیگه فروخته نمی‌شه و صفحه‌ش می‌شه صفحه‌ی پخش
 const isLive = (r) => !!r.live;
 const isPast = (r) => !isLive(r) && Date.now() > new Date(r.drawAt);
+// نتیجه‌ی کاربر توی قرعه‌کشی تموم‌شده: won برنده، lost برنده نشده، wait هنوز اعلام نشده، none شرکت نکرده.
+// winners لیست [اسم کوتاه، کد] برنده‌هاست و از سرور میاد؛ تا نیومده یعنی منتظر نتیجه
+const winCode = (r) => Store.chancesOf(r).find((c) => r.winners?.some(([, w]) => w === c));
+const resultOf = (r) => (!Store.chancesOf(r).length ? 'none' : !r.winners ? 'wait' : winCode(r) ? 'won' : 'lost');
+const freshWin = (r) => isPast(r) && resultOf(r) === 'won' && !Store.winOf(r); // برده ولی هنوز بازش نکرده
 const raffle = (id) => DATA.raffles.find((r) => r.id === id);
 const shopItem = (id) => DATA.shop.find((x) => x.id === id);
 const prizeOf = (id) => raffle(id) || shopItem(id) || { id, title: 'جایزه', delivery: 'code' };
 const mainRaffle = () => { const open = DATA.raffles.filter((r) => !isPast(r) && !isLive(r)); return open.find((r) => r.featured) || open[0]; };
-const raffleLeft = (r) => { if (isPast(r)) return 'تموم شد'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };
+const raffleLeft = (r) => { if (isPast(r)) return 'تمام شده'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };
