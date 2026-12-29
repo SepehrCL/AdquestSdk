@@ -37,6 +37,17 @@ BRANDS.filmnet = {
         { q: 'کدوم جمله توی تیزر بود؟', a: ['من هیروشیمای بعد بمبم', 'هر رازی یه قیمتی داره', 'این شهر خواب نداره', 'قهرمان بودن آسونه'] },
       ],
     },
+    { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
+      id: 'quiz', type: 'quiz', color: 'violet', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      title: 'سینما رو چقدر بلدی؟',
+      desc: 'چهار تا سؤال درباره‌ی فیلم و سینما.',
+      quiz: [
+        { q: 'اولین اسکار سینمای ایران رو کدوم فیلم گرفت؟', a: ['جدایی نادر از سیمین', 'فروشنده', 'بچه‌های آسمان', 'طعم گیلاس'] },
+        { q: 'کارگردان «طعم گیلاس» کیه؟', a: ['عباس کیارستمی', 'اصغر فرهادی', 'مجید مجیدی', 'داریوش مهرجویی'] },
+        { q: 'کارگردان «بچه‌های آسمان» کیه؟', a: ['مجید مجیدی', 'عباس کیارستمی', 'بهرام بیضایی', 'اصغر فرهادی'] },
+        { q: 'به سکانسی که بدون کات گرفته بشه چی می‌گن؟', a: ['پلان‌سکانس', 'فلاش‌بک', 'کلوزآپ', 'تیزر'] },
+      ],
+    },
     {
       id: 'profile', type: 'profile', color: 'amber', art: 'pass', tokens: 100, gems: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
@@ -89,15 +100,15 @@ BRANDS.filmnet = {
 
   raffles: [
     { id: 'car', featured: true, title: 'ماشین صفر', desc: 'یک خودروی صفر کیلومتر، به اسم خودت.', image: 'media/prizes/car.svg', people: 12480, price: 100, drawAt: '2027-03-18T20:00:00+03:30', delivery: 'contact' },
-    { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', label: '۱ سال', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
+    { id: 'year', title: 'یک سال فیلم‌نت', desc: '۳۶۵ روز فیلم و سریال، بدون خرید اشتراک.', image: 'media/prizes/year.webp', people: 6340, price: 100, drawAt: '2027-01-20T17:10:00+03:30', delivery: 'code', prefix: 'FN365' },
     { id: 'phone', featured: true, title: 'گوشی موبایل', desc: 'یک گوشی نو با گارانتی.', image: 'media/prizes/phone.svg', people: 4215, price: 50, drawAt: '2027-02-04T20:00:00+03:30', delivery: 'contact' },
     { id: 'console', title: 'کنسول بازی', desc: 'یک کنسول با دو تا دسته.', image: 'media/prizes/console.svg', people: 3870, price: 20, drawAt: '2027-01-08T20:00:00+03:30', delivery: 'contact' },
     // live: true یعنی همین الان در حال برگزاریه؛ liveImage تصویر صفحه‌ی لودینگه و stream تصویر پخش زنده (عکس یا mp4). people تعداد شرکت‌کننده‌ها و wins تعداد برنده‌هاست (نمونه). chat: false یعنی پخش زنده چت نداره؛ برای روشن شدنش همین رو بردار. عکس نمونه از Dylan Nolte، Unsplash
-    { id: 'months', live: true, chat: false, title: '۳ ماه فیلم‌نت', label: '۳ ماه', tone: 'deep', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
+    { id: 'months', live: true, chat: false, title: '۳ ماه فیلم‌نت', image: 'media/prizes/months-3.webp', liveImage: 'media/live.svg', stream: 'media/live-photo.webp', people: 1248, wins: 5, price: 20, drawAt: '2026-12-29T20:00:00+03:30', delivery: 'code', prefix: 'FN90' },
     // سه نمونه‌ی تموم‌شده برای «منقضی‌شده‌ها» توی تاریخچه: برنده شده، برنده نشده، منتظر نتیجه. winners لیست [اسم کوتاه، کد]ه؛ تا وقتی نباشه یعنی نتیجه نیومده
-    { id: 'past-won', title: '۶ ماه فیلم‌نت', label: '۶ ماه', tone: 'main', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'FN180', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
+    { id: 'past-won', title: '۶ ماه فیلم‌نت', image: 'media/prizes/months-6.webp', people: 2310, price: 20, drawAt: '2026-12-26T20:00:00+03:30', delivery: 'code', prefix: 'FN180', winners: [['مریم ص.', 8410], ['پویا ن.', 4783], ['تو', 6613], ['کیان ف.', 1538], ['ترانه د.', 2843]] },
     { id: 'past-lost', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', people: 1874, price: 20, drawAt: '2026-12-21T20:00:00+03:30', delivery: 'code', prefix: 'GC', winners: [['نگار ک.', 7032], ['حسین ب.', 7761], ['الهام ج.', 6124], ['آرش و.', 6650], ['زهرا ق.', 9207]] },
-    { id: 'past-wait', title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'FN30' },
+    { id: 'past-wait', title: 'یک ماه فیلم‌نت', image: 'media/prizes/month.webp', people: 965, price: 20, drawAt: '2026-12-28T20:00:00+03:30', delivery: 'code', prefix: 'FN30' },
   ],
   // پیام‌های نمونه‌ی چت پخش زنده: اسم و متن. فقط با demo: true نشون داده می‌شن
   liveChat: [['سارا م.', 'سلام به همه'], ['علی ر.', 'موفق باشید'], ['نگار ک.', 'کی اعلام می‌کنن؟'], ['امیر ح.', 'من ۴ تا بلیت دارم'], ['مریم ص.', '۳ ماه خیلی خوبه'], ['رضا ت.', 'دفعه‌ی اولمه شرکت می‌کنم'], ['الهام ج.', 'خدا کنه کد من باشه'], ['پویا ن.', 'گوی‌ها دارن می‌چرخن'], ['زهرا ق.', 'من هر شب فیلم می‌بینم'], ['کیان ف.', 'استرس گرفتم'], ['مینا ش.', 'به امید برد'], ['حسین ب.', 'هرکی برد مبارکش باشه']],
@@ -106,8 +117,8 @@ BRANDS.filmnet = {
 
   // خرید مستقیم، با جم
   shop: [
-    { id: 'week', title: 'یک هفته فیلم‌نت', label: '۷ روز', price: 300, delivery: 'code', prefix: 'FN7' },
-    { id: 'month', title: 'یک ماه فیلم‌نت', label: '۳۰ روز', tone: 'deep', price: 900, delivery: 'code', prefix: 'FN30' },
+    { id: 'week', title: 'یک هفته فیلم‌نت', image: 'media/prizes/week.webp', price: 300, delivery: 'code', prefix: 'FN7' },
+    { id: 'month', title: 'یک ماه فیلم‌نت', image: 'media/prizes/month.webp', price: 900, delivery: 'code', prefix: 'FN30' },
     { id: 'cinema', title: '۲ بلیت سینما', image: 'media/prizes/cinema.svg', price: 1200, delivery: 'show', prefix: 'CN2' },
     { id: 'gift', title: 'کارت هدیه', image: 'media/prizes/giftcard.svg', price: 1500, delivery: 'show', prefix: 'GC' },
   ],

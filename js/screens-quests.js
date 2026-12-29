@@ -11,6 +11,7 @@ function questMeta(q) {
   const s = Store.s;
   if (s.done[q.id]) return tags([['check', `${faDay(s.done[q.id])} انجام شد`]]);
   if (q.type === 'video') return tags([['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]]);
+  if (q.type === 'quiz') return `کوییز، ${fa(q.quiz.length)} سؤال`;
   if (q.type === 'profile') return `${fa(profileDone())} از ۳ قدم انجام شده`;
   if (q.type === 'survey') { const n = (s.survey[q.id]?.a || []).filter((x) => x >= 0).length; return n ? `${fa(n)} از ${fa(q.questions.length)} سؤال جواب دادی` : `نظرسنجی، ${fa(q.questions.length)} سؤال`; }
   if (q.type === 'daily') return `<span class="wb"><span aria-hidden="true">${WEEK.map((d) => `<i class="${d <= Store.streak() ? 'on' : ''}"></i>`).join('')}</span>${Store.dailyReady() ? `${fa(Store.streak())} از ۷ روز` : 'فردا بیا'}</span>`;
@@ -76,6 +77,11 @@ Screens.quest = (id) => {
     kind = [['clock', `${fa(q.video.seconds)} ثانیه`], ['ask', `${fa(q.quiz.length)} سؤال`]];
     body = done ? steps(q.quiz.map((x) => [1, x.q, x.a[0]])) : steps([[0, 'ویدیو رو تا آخر ببین'], [0, 'به سؤال‌هاش جواب بده']]);
     foot = btn(icon('play', 20) + 'پخش ویدیو', `go:/q/${id}/play`);
+  }
+  if (q.type === 'quiz') {
+    kind = [['ask', `${fa(q.quiz.length)} سؤال`]];
+    body = steps(done ? q.quiz.map((x) => [1, x.q, x.a[0]]) : [[0, `به ${fa(q.quiz.length)} سؤال جواب بده`, 'هر سؤال یه جواب درست داره'], [0, 'جایزه‌ت رو بگیر', 'همون لحظه می‌گیریش']]);
+    foot = btn('شروع کوییز', `go:/q/${id}/quiz`);
   }
   if (q.type === 'survey') {
     const n = (s.survey[id]?.a || []).filter((x) => x >= 0).length; kind = [['ask', `${fa(q.questions.length)} سؤال`]];
@@ -200,21 +206,22 @@ Screens.play = (id) => {
   };
 };
 
+// سؤال‌های چهارگزینه‌ای: هم بعد از ویدیو، هم مأموریت کوییز که ویدیو نداره
 Screens.quiz = (id) => {
-  const q = quest(id); if (q?.type !== 'video' || justSeen !== id) return null;
+  const q = quest(id), video = q?.type === 'video'; if (video ? justSeen !== id : q?.type !== 'quiz') return null;
   if (Store.s.done[id]) return null;
   return {
     title: 'سؤال‌های ' + q.title, full: true,
     html: `<div class="qz"><div class="bar">${round('x', 'بستن', `back:/q/${id}`)}<span class="segs"></span><span class="bar-l"></span></div><div class="qz-body"></div><footer class="foot"></footer></div>`,
     mount(root) {
-      justSeen = id; // با رنگ عوض شدن، همین صفحه دوباره ساخته می‌شه
+      if (video) justSeen = id; // با رنگ عوض شدن، همین صفحه دوباره ساخته می‌شه
       const body = $('.qz-body', root), foot = $('.foot', root), segs = $('.segs', root);
       const queue = q.quiz.map((_, i) => ({ i })), missed = new Set(); let at = 0, timer = 0;
       const show = () => {
         const { i, again } = queue[at], it = q.quiz[i], opts = it.a.map((t, k) => ({ t, ok: k === 0 })).sort(() => Math.random() - 0.5); let pick = -1, locked = false;
-        segs.innerHTML = '<i class="full"><b></b></i>' + queue.map((_, k) => `<i class="${k < at ? 'full' : k === at ? 'now' : ''}"><b></b></i>`).join('');
+        segs.innerHTML = (video ? '<i class="full"><b></b></i>' : '') + queue.map((_, k) => `<i class="${k < at ? 'full' : k === at ? 'now' : ''}"><b></b></i>`).join('');
         $('.bar-l', root).textContent = again ? 'دوباره' : `سؤال ${fa(at + 1)} از ${fa(q.quiz.length)}`;
-        body.innerHTML = `<div class="qz-in"><div class="still c-${q.color}">${beam()}${sticker(q.art)}</div><h1 class="h1" tabindex="-1">${it.q}</h1><div class="opts">${opts.map((o, k) => `<button type="button" aria-pressed="false" data-k="${k}" style="--i:${k + 2}"><span>${o.t}</span><em></em></button>`).join('')}</div><p class="say" role="status"></p></div>`;
+        body.innerHTML = `<div class="qz-in asks"><h1 class="h1" tabindex="-1">${it.q}</h1><div class="opts">${opts.map((o, k) => `<button type="button" aria-pressed="false" data-k="${k}" style="--i:${k + 2}"><span>${o.t}</span><em></em></button>`).join('')}</div><p class="say" role="status"></p></div>`;
         foot.innerHTML = '<button type="button" class="btn primary" disabled>یکی رو انتخاب کن</button>';
         const bs = $$('.opts button', body), main = $('.btn', foot), say = $('.say', body);
         bs.forEach((b, k) => { b.onclick = () => { if (locked) return; pick = k; bs.forEach((x, j) => x.setAttribute('aria-pressed', j === k)); pop(b); main.disabled = false; main.textContent = 'ثبت جواب'; }; });
@@ -243,9 +250,10 @@ Screens.quiz = (id) => {
         };
         $('.h1', body).focus({ preventScroll: true });
       };
-      const again2 = () => sheet(`<h2 class="h1">جوابش توی ویدیوئه</h2><p>یه بار دیگه ببینش، بعد جواب بده.</p><button type="button" class="btn primary" data-sheet="play">${icon('play', 20)}دوباره ببین</button><button type="button" class="btn text" data-sheet="quiz">سؤال‌ها از اول</button>`, {
+      const again2 = () => sheet(video ? `<h2 class="h1">جوابش توی ویدیوئه</h2><p>یه بار دیگه ببینش، بعد جواب بده.</p><button type="button" class="btn primary" data-sheet="play">${icon('play', 20)}دوباره ببین</button><button type="button" class="btn text" data-sheet="quiz">سؤال‌ها از اول</button>`
+        : '<h2 class="h1">این یکی هم درست نبود</h2><p>یه بار دیگه از اول جواب بده.</p><button type="button" class="btn primary" data-sheet="quiz">سؤال‌ها از اول</button><button type="button" class="btn text" data-sheet="leave">بعداً</button>', {
         label: 'جواب دوباره اشتباه بود', x: false,
-        onAct: (a) => { closeSheet(); if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
+        onAct: (a) => { closeSheet(); if (a === 'leave') back(`/q/${id}`); else if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
       });
       show();
       return () => { clearTimeout(timer); justSeen = null; };
