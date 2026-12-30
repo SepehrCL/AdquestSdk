@@ -74,7 +74,6 @@
 [data-wide] .tds { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 0; padding: 0; overflow: visible; } [data-wide] .td { width: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
 [data-wide] .td > .pic { flex: none; height: auto; aspect-ratio: 1.45; margin-bottom: -24px; border-radius: 0; } [data-wide] .td > .pic::after { content: ''; position: absolute; inset: 62% 0 -1px; background: linear-gradient(transparent, var(--surf) 92%); } [data-wide] .td > .have { top: 12px; right: 12px; }
 [data-wide] .td-b { position: relative; padding: 0 16px 14px; gap: 2px; } [data-wide] .td .go { height: 44px; margin-top: 10px; } [data-wide] .p-row { gap: 14px; margin-top: 12px; } .td > .pic img { transition: transform .4s var(--out); }
-[data-wide][data-tone=light] .td.td { background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); } /* کارت سفید، که عکس بدون خط توش محو بشه */
 /* تاریخچه: ردیف‌ها دو ستونه */
 [data-wide] .mine .rows { display: grid; grid-template-columns: repeat(var(--per), minmax(0, 1fr)); gap: 16px; } [data-wide] .mine .h2 { margin-top: 14px; } [data-wide] .mine > .h2:first-child { margin-top: 0; } [data-wide] .fls-row { margin: 0; padding: 0; gap: 8px; } [data-wide] .fls-row .fl > span { height: 36px; padding: 0 16px; border-radius: 18px; }
 [data-wide] .none.solo { min-height: calc(100cqh - 240px); } [data-wide] .ea { width: 196px; }
@@ -176,3 +175,16 @@
 [data-wide][data-tone=light] .dk-card.is-got .dk-art { filter: saturate(.6) opacity(.62); }
 [data-wide][data-tone=light] .dk-slide > button { box-shadow: 0 0 0 1px var(--line), 0 4px 14px var(--drop); }
 [data-wide][data-tone=light] .bd-t { box-shadow: inset 0 0 0 100cqw rgba(0,0,0,.18); } [data-wide][data-tone=light] .bd-t > * { position: relative; } [data-wide][data-tone=light] .bd-t > .top { position: absolute; }
+/* برندهای روشن: صفحه یه ذره تیره‌تر از کارته، کارت‌ها سفید با خط دور و یه سایه‌ی خیلی کم؛ منو و نوار بالا سفید می‌مونن. موس که میاد، کارت بالا میاد و دورش رنگ برند می‌گیره */
+[data-wide][data-tone=light] { --edge: color-mix(in srgb, var(--dark) 11%, transparent); --up: 0 1px 3px color-mix(in srgb, var(--dark) 7%, transparent); --up2: 0 6px 14px -6px color-mix(in srgb, var(--dark) 20%, transparent); }
+[data-wide][data-tone=light] .view:not(.bare) { background: color-mix(in srgb, var(--s2) 60%, #fff); } [data-wide][data-tone=light] .fl:not([aria-pressed=true]) > span { background: var(--surf); }
+[data-wide][data-tone=light] :is(.dk-card, .td.td, .dk-game) { background: var(--surf); box-shadow: var(--up); } [data-wide][data-tone=light] .mine .row.row { background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), var(--up); }
+[data-wide][data-tone=light] .mine :is(.row.row.is-done, .old) { background: color-mix(in srgb, var(--surf) 55%, transparent); box-shadow: inset 0 0 0 1px var(--edge); }
+[data-wide][data-tone=light] .dk-slide { display: flow-root; } [data-wide][data-tone=light] .dk-row { margin-block: -6px -24px; padding-block: 6px 24px; } /* جا برای سایه */
+[data-wide][data-tone=light] :is(.dk-card, .dk-game, .td.td, .mine .row) { transition: transform .25s var(--out), box-shadow .25s var(--out); } [data-wide][data-tone=light] .dk-card { position: relative; } [data-wide][data-tone=light] :is(.dk-card, .td, .dk-game)::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow .2s; }
+[data-wide][data-tone=light] .dk-art::after { display: none; } [data-wide][data-tone=light] .strip { background: color-mix(in srgb, var(--main) 16%, #fff); }
+@media (hover: hover) {
+  [data-wide][data-tone=light] :is(.dk-card, .dk-game, .td.td):hover:not(:active) { transform: translateY(-2px); box-shadow: var(--up2); }
+  [data-wide][data-tone=light] :is(.dk-card, .td, .dk-game):hover::after { box-shadow: inset 0 0 0 2px var(--main); }
+  [data-wide][data-tone=light] .mine button.row.row:hover { background: var(--surf); box-shadow: inset 0 0 0 2px var(--main), var(--up); }
+}
