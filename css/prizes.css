@@ -19,7 +19,14 @@
 .rf { position: relative; } .rf > .have { position: absolute; right: 13px; bottom: 13px; }
 .tm { display: flex; align-items: center; gap: 5px; color: var(--mute); white-space: nowrap; }
 .tm-big { direction: ltr; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; } .tm-c { display: flex; flex-direction: column; align-items: center; padding: 8px 0 5px; border-radius: 14px; background: var(--s2); overflow: hidden; } .tm-c b { color: var(--ink); } .tm-c small { color: var(--mute); } .tm-big.soon b { color: var(--hi); } .pz-b .tm-big { margin-top: 10px; }
-.have { flex: none; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px; background: var(--have, rgba(22,15,18,.82)); color: var(--have-t, var(--amber)); }
+.have { --hole: 5px; position: relative; flex: none; height: 30px; color: var(--dark); transform: rotate(-4deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.28)); } .have > span { position: relative; display: flex; align-items: center; height: 100%; padding: 0 15px; background: var(--amber); white-space: nowrap; }
+.have.many::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--amber) 64%, #000); transform: rotate(9deg); }
+/* بلیت کاغذی: دو تا نیم‌دایره از کناره‌هاش بریده */
+.have > span, .have::before, .myt-l li { border-radius: 7px; -webkit-mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat; }
+.chips .have { font: var(--label-m); font-weight: 700; } .myt { margin-top: 8px; } .myt .my-h .link { display: flex; align-items: center; gap: 6px; min-height: 36px; margin-inline-start: auto; } .myt .link.ok { color: var(--good-t); }
+.myt-l { display: flex; gap: 10px; margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad) 8px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; } .myt-l::-webkit-scrollbar { display: none; } .myt-l.drag { scroll-snap-type: none; cursor: grabbing; }
+.myt-l li { --hole: 8px; position: relative; flex: 1 0 148px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 62px; border-radius: 12px; background: var(--amber); color: var(--dark); scroll-snap-align: start; } .myt-l li:first-child:nth-last-child(2), .myt-l li:first-child:nth-last-child(2) + li { flex-basis: 120px; } .myt-l li::before, .myt-l li::after { content: ''; position: absolute; top: 9px; bottom: 9px; border-inline-start: 1.5px dashed color-mix(in srgb, currentColor 28%, transparent); } .myt-l li::before { right: 18px; } .myt-l li::after { left: 18px; }
+.myt-l .rc { font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: .05em; } .myt-l small { font: var(--label-m); } .myt-l .t-lost { background: var(--s3); color: var(--mute); } [data-tone=light] .myt-l .t-lost { background: var(--s4); }
 /* بنر قرعه‌کشی اصلی: پایین و راست عکس محو می‌شه، پس نوشته همیشه روی رنگ برنده و با هر عکسی خوناست */
 .hero-pic { position: absolute; inset: 0 auto auto 0; width: 80%; height: 144px; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
 /* بنر با عکس تمام‌قد: عکس تا لبه‌ها می‌ره و فقط زیر نوشته‌ها، از پایین و راست، نرم توی رنگ تیره‌ی خودش (--shade) می‌ره */
@@ -64,11 +71,9 @@
 .mseg { flex: 1 0 auto; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 16px; } .mseg button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 12px; color: var(--mute); white-space: nowrap; transition: background .25s, color .25s; } .mseg [aria-pressed=true] { background: var(--s4); color: var(--ink); }
 .mseg-b { flex-basis: 100%; grid-template-columns: repeat(6, 1fr); } .mseg-b button { grid-column: span 2; } .mseg-b button:nth-last-child(2):nth-child(3n + 1), .mseg-b button:nth-last-child(2):nth-child(3n + 1) + button { grid-column: span 3; } .mseg-b button:last-child:nth-child(3n + 1) { grid-column: span 6; } .mseg-b i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .reset { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); white-space: nowrap; transition: transform .2s var(--spring); } .reset:active { transform: scale(.95); } .reset:active .i { transform: rotate(-120deg); } .reset .i { transition: transform .3s var(--out); }
-.rf > .have { right: 12px; bottom: 12px; height: 25px; padding: 0 7px; border-radius: 9px; } .rf > .have .i { width: 15px; height: 15px; }
+.rf > .have { right: 12px; bottom: 12px; height: 25px; } .rf > .have > span { padding: 0 11px; }
 @container app (max-width: 359px) { .rf > .have { bottom: calc(50% - 36px); } .foot .step { min-height: 92px; } }
 
-/* کدهای قرعه‌کشی: یه ردیف مثل بقیه‌ی ردیف‌ها، کدها با ویرگول از هم جدا */
-.facts .my-codes { align-items: baseline; padding: 10px 0; } .my-codes dt { flex: none; } .my-codes dd { align-items: flex-start; justify-content: flex-end; gap: 10px; min-width: 0; } .my-codes .link { flex: none; display: flex; align-items: center; gap: 6px; margin: -12px 0; } .my-codes .link.ok { color: var(--good-t); }
 .wins { margin: 10px 0 4px; padding: 4px 12px 12px; border-radius: 16px; background: var(--surf); } [data-tone=light] .wins { background: var(--flat); }
 .my-h { display: flex; align-items: center; gap: 6px; min-height: 36px; } .my-h .cnt { color: var(--mute); }
 .codes { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 14px; }
@@ -78,9 +83,9 @@
 /* تصویر هر چی جا مونده رو پر می‌کنه تا بالای دکمه خالی نمونه */
 .is-live .pz-pic { flex: 1 1 0; height: auto; min-height: 150px; } .is-live > .info { flex: none; }
 .how { margin-top: 8px; display: flex; align-items: center; gap: 10px; min-height: 44px; } .how .n .i { color: var(--link); }
-@container app (max-height: 720px) { .how { display: none; } .is-live .facts div { min-height: 36px; } .is-live .facts .my-codes { padding: 6px 0; } }
+@container app (max-height: 720px) { .how { display: none; } .is-live .facts div { min-height: 36px; } }
 /* قرعه‌کشی تموم‌شده */
-.ended .pz-pic { flex: 1 0 min(82cqw, 33cqh); height: auto; } .ended > .info { flex: none; } .ended .code { margin: 10px 0 4px; } .res { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .row-n .res .i { display: none; } .res.r-won { color: var(--good-t); } .res.r-lost { color: var(--cost); } .res.r-wait { color: var(--wait); } .codes .won-c { color: var(--good-t); }
+.is-open .pz-pic { height: min(82cqw, 31cqh); } /* جا برای بلیت‌ها و ردیف‌های زیرش */ .ended .pz-pic { flex: 1 0 min(82cqw, 33cqh); height: auto; } .ended > .info { flex: none; } .ended .code { margin: 10px 0 4px; } .res { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .row-n .res .i { display: none; } .res.r-won { color: var(--good-t); } .res.r-lost { color: var(--cost); } .res.r-wait { color: var(--wait); }
 .wins li { display: flex; align-items: center; justify-content: space-between; min-height: 40px; border-top: 1px solid var(--line); } .wins li:first-child { border-top: 0; } .wins .me { color: var(--good-t); }
 /* بنرها: یکی کامل دیده می‌شه و لبه‌ی بعدی پیداست که معلوم باشه ورق می‌خوره */
 .bans { display: flex; gap: 8px; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; } .bans::-webkit-scrollbar { display: none; } .bans.drag { scroll-snap-type: none; cursor: grabbing; }

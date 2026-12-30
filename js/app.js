@@ -168,7 +168,6 @@ const ACTS = {
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
   purse: () => purse(),
-  codes: (id, b) => { b.closest('.codes').outerHTML = raffleCodes(raffle(id), true); },
   copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).join('، '), b),
   brand: (id) => { closeSheet(); swapBrand(id); },
   admin: () => adminPanel(), demo: (a, b) => demoAct(a, b),

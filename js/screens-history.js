@@ -44,7 +44,7 @@ function prizeSheet(code) {
 // کدهای کاربر توی یه قرعه‌کشی؛ از همین‌جا می‌ره برای خرید بلیت بیشتر، یا اگه در حال برگزاریه برای تماشا
 function raffleSheet(id) {
   const r = raffle(id); if (!r || !Store.chancesOf(r).length) return; if (isPast(r)) { go('/raffle/' + id); return; }
-  sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${facts(codesRow(r))}${btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', 'more:' + r.id)}`, { label: r.title });
+  sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${myTickets(r)}${btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', 'more:' + r.id)}`, { label: r.title });
 }
 
 // فیلتر تا وقتی توی همین بخش و صفحه‌ی قرعه‌کشی‌هاشه می‌مونه؛ از جای دیگه که بیای، اول «همه» رو می‌بینی
