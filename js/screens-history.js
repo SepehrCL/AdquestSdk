@@ -42,9 +42,9 @@ function prizeSheet(code) {
   sheet(`<div class="own">${pic(x)}<h2 class="h1">${x.title}</h2><p class="desc" ${x.desc ? '' : 'data-until'}>${x.desc || prizeNote(o)}</p></div>${codeBox(d.label, o.code)}${x.desc ? `<p class="note" data-until>${prizeNote(o)}</p>` : ''}${ownedFoot(o) || btn('باشه', 'shut', 'soft')}`, { label: x.title });
 }
 // کدهای کاربر توی یه قرعه‌کشی؛ هم از تاریخچه باز می‌شه، هم از «بلیت‌های من» توی منوی کناری. از همین‌جا می‌ره برای خرید بلیت بیشتر، یا اگه در حال برگزاریه برای تماشا
-function raffleSheet(id) {
+function raffleSheet(id, act = 'more') {
   const r = raffle(id); if (!r || !Store.chancesOf(r).length) return; if (isPast(r)) { go('/raffle/' + id); return; }
-  sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${myTickets(r)}${btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', 'more:' + r.id)}`, { label: r.title });
+  sheet(`<div class="own">${pic(r)}<h2 class="h1">${r.title}</h2><p class="desc">${isLive(r) ? liveTag : `زمان قرعه‌کشی: ${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`}</p></div>${myTickets(r)}${btn(isLive(r) ? 'تماشای قرعه‌کشی' : 'خرید بلیت قرعه‌کشی', `${act}:${r.id}`)}`, { label: r.title });
 }
 
 // فیلتر تا وقتی توی همین بخش و صفحه‌ی قرعه‌کشی‌هاشه می‌مونه؛ از جای دیگه که بیای، اول «همه» رو می‌بینی

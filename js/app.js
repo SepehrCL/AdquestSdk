@@ -177,7 +177,8 @@ const ACTS = {
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
   purse: () => purse(),
-  raffle: (id) => raffleSheet(id), more: (id) => { closeSheet(); go('/raffle/' + id); }, // بلیت‌های من، و از اون‌جا صفحه‌ی خود قرعه‌کشی
+  raffle: (id, b) => raffleSheet(id, b?.closest('.dk-side') ? 'buy' : 'more'), more: (id) => { closeSheet(); go('/raffle/' + id); }, // بلیت‌های من، و از اون‌جا صفحه‌ی خود قرعه‌کشی
+  buy: (id) => { closeSheet(); if (here() !== '/prizes') ACTS.tab('/prizes'); go('/raffle/' + id); }, // همون از منوی کناری: صفحه‌ی جوایز باز می‌شه و خرید روی همونه
   hint: (id) => ticketInfo(id), shut: () => closeSheet(),
   brand: (id) => { closeSheet(); swapBrand(id); },
   admin: () => adminPanel(), demo: (a, b) => demoAct(a, b),

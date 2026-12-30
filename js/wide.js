@@ -46,19 +46,18 @@ const partText = (q) => ({ video: () => `${fa(Math.max(1, Math.ceil(q.video.seco
 // حلقه‌ی جایزه. مأموریت که شروع نشده باشه یه کاشی ساده‌ست، شروع که بشه دورش حلقه‌ی پیشرفت میاد
 const ring = (p, inner, on = p > 0) => `<span class="dk-ring ${on ? 'on' : ''}">${on ? `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.500"/><circle class="at" cx="32" cy="32" r="29.500" pathLength="100" stroke-dasharray="${Math.round(p * 100)} 100"/></svg>` : ''}<span>${inner}</span></span>`;
 
-// منوی کناری: لوگو و بستن، بخش‌ها، قرعه‌کشی‌هایی که توشون بلیت داره، و پایینش مأموریت نیمه‌کاره و حساب کاربر.
+// منوی کناری: لوگو و بستن، بخش‌ها، قرعه‌کشی‌هایی که توشون بلیت داره، و پایینش حساب کاربر.
 // روی آیپد فقط آیکون‌ها با اسم کوتاه زیرشون. دکمه‌ی پنل ادمین هم همین‌جاست
 const SIDE_OF = { raffle: 'prizes', item: 'prizes', board: 'home' };
 let sideHtml = '';
 function side() {
   const el = $('.dk-side'); if (!el) return;
-  const full = size === 'desktop', s = Store.s, bare = !!cur?.bare, busy = questsNow().filter((q) => !s.done[q.id] && partOf(q) > 0).sort((a, b) => !!seenOf(b) - !!seenOf(a) || Store.isOpen(b) - Store.isOpen(a) || partOf(b) - partOf(a))[0];
+  const full = size === 'desktop', s = Store.s, bare = !!cur?.bare;
   const mine = full ? myRaffles().filter((r) => !isPast(r)).sort((a, b) => isLive(b) - isLive(a) || new Date(a.drawAt) - new Date(b.drawAt)).slice(0, 5) : [];
   const html = `<div class="dk-top">${full ? `<img class="logo" src="${asset(DATA.logo)}" alt="${DATA.name}">` : ''}${round('x', `برگشت به ${DATA.name}`, 'close')}</div>
     <nav class="dk-nav" aria-label="بخش‌ها">${TABS.map(([k, p, l, i]) => `<button type="button" data-act="tab:${p}" data-side="${k}"><span>${icon(i || questIcon())}${k === 'history' && unusedPrize() ? '<i class="dot"></i>' : ''}</span>${l}</button>`).join('')}</nav>
     ${mine.length ? `<section class="dk-mine"><h2>بلیت‌های من</h2>${mine.map((r) => `<button type="button" data-act="raffle:${r.id}" aria-haspopup="dialog">${pic(r)}<span><b>${r.title}</b><small>${isLive(r) ? liveTag : `${fa(Store.chancesOf(r).length)} بلیت`}</small></span></button>`).join('')}</section>` : ''}
-    <div class="dk-low">${busy ? `<div class="dk-busy"><div class="dk-busy-x"><div><button type="button" class="dk-busy-a c-${busy.color}" data-act="go:/q/${busy.id}" aria-label="جزئیات ${busy.title}">${beam()}${sticker(busy.art)}${busy.type === 'video' ? `<span class="dk-play">${icon('play', 20)}</span>` : ''}</button></div></div><button type="button" class="dk-busy-r" data-act="${questGo(busy)[1]}">${ring(partOf(busy), tokenIcon(26))}<span class="dk-busy-t"><b>${busy.title}</b><small>${partText(busy)}</small></span></button><div class="dk-busy-x"><div>${btn(questGo(busy)[0], questGo(busy)[1])}</div></div></div>` : ''}
-    <div class="dk-user"><span class="dk-ava">${s.profile.name ? esc(s.profile.name[0]) : icon('user', 20)}</span><span class="dk-user-t"><b>${s.profile.name ? esc(s.profile.name) : `کاربر ${DATA.name}`}</b><small>${DATA.club}</small></span>${DATA.demo ? `<button type="button" class="dk-adm" data-act="admin" aria-label="پنل ادمین" aria-haspopup="dialog">${icon('tune', 20)}</button>` : ''}</div></div>`;
+    <div class="dk-low"><div class="dk-user"><span class="dk-ava">${s.profile.name ? esc(s.profile.name[0]) : icon('user', 20)}</span><span class="dk-user-t"><b>${s.profile.name ? esc(s.profile.name) : `کاربر ${DATA.name}`}</b><small>${DATA.club}</small></span>${DATA.demo ? `<button type="button" class="dk-adm" data-act="admin" aria-label="پنل ادمین" aria-haspopup="dialog">${icon('tune', 20)}</button>` : ''}</div></div>`;
   if (html !== sideHtml) { el.innerHTML = html; sideHtml = html; }
   el.classList.toggle('off', bare); el.inert = bare; $('.dk-dim')?.classList.toggle('on', bare);
   const top = bare && base ? base : cur, on = top?.tab || SIDE_OF[top?.name]; $$('[data-side]', el).forEach((b) => { if (b.dataset.side === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -134,7 +133,8 @@ const dkHero = ({ tone, cls = '', style = '', art, chip = '', top = '', title, d
 let questBy = 'all';
 const WIDE = {
   home: () => {
-    if (cur && ['prizes', 'history'].includes(cur.name)) questBy = 'all';
+    const games = DATA.games?.length ? `<div class="dk-grid dk-games">${DATA.games.map((g, i) => gameCard(g, i)).join('')}</div>` : '';
+    if ((cur && ['prizes', 'history'].includes(cur.name)) || (questBy === 'games' && !games)) questBy = 'all';
     const s = Store.s, quests = questsNow(), open = quests.filter((q) => Store.isOpen(q)), rest = quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), hero = open.find((q) => q.type === 'video') || open[0], list = [...open, ...rest].filter((q) => q !== hero);
     const going = list.filter((q) => partOf(q) > 0), fresh = list.filter((q) => !partOf(q)), rows = [['مأموریت‌ها', 'new', fresh], ['در حال انجام', 'busy', going]].filter(([, , xs]) => xs.length);
     const top = () => (!quests.length ? emptyBox('quests', !DATA.games?.length) : hero
@@ -142,12 +142,13 @@ const WIDE = {
       : dkHero({ tone: 'c-main', art: `${beam('wide')}<span class="dk-hero-a art-coin">${sticker(DATA.art.win)}</span>`, title: 'همه رو انجام دادی!', desc: 'مأموریت تازه که بیاد، همین‌جا می‌بینیش.', go: mainRaffle() ? btn('دیدن قرعه‌کشی‌ها', 'tab:/prizes', 'cream') : '' }));
     const body = {
       all: () => `${top()}${quests.length && mainRaffle() ? `<button type="button" class="strip" data-act="tab:/prizes" style="--i:1">${img(DATA.art.strip)}<b>توکن جمع کن و بلیت بخر</b>${icon('left', 20)}</button>` : ''}${rows.map(([t, id, xs]) => dkSec(id, t, xs.map((q, i) => questCard(q, i + 1)))).join('')}
-        ${DATA.games?.length ? `<section class="dk-sec"><h2 class="h2">مینی‌گیم‌ها</h2><div class="dk-grid dk-games">${DATA.games.map((g, i) => gameCard(g, i + 4)).join('')}</div></section>` : ''}`,
+        ${games ? `<section class="dk-sec"><h2 class="h2">مینی‌گیم‌ها</h2>${games}</section>` : ''}`,
+      ...(games && { games: () => games }),
       busy: () => { const xs = [...open, ...rest].filter((q) => partOf(q) > 0); return xs.length ? dkGrid(xs.map(questCard)) : `<section class="few-b" data-empty="busy"><p>${FILTERS.busy.none}</p>${btn('دیدن همه‌ی مأموریت‌ها', 'tab:/', 'text')}</section>`; },
       done: () => { const xs = doneQuests(); return xs.length ? dkGrid(xs.map(questCard)) : emptyBox('done'); },
     };
     return {
-      tab: 'home', title: 'مأموریت‌ها', html: dkPage({ tab: 'home', title: 'مأموریت‌ها', attr: 'data-by', xs: [['all', 'همه'], ['busy', 'در حال انجام'], ['done', 'انجام‌شده‌ها']], at: questBy, body: body[questBy]() }),
+      tab: 'home', title: 'مأموریت‌ها', html: dkPage({ tab: 'home', title: 'مأموریت‌ها', attr: 'data-by', xs: [['all', 'همه'], ...(games ? [['games', 'مینی‌گیم‌ها']] : []), ['busy', 'در حال انجام'], ['done', 'انجام‌شده‌ها']], at: questBy, body: body[questBy]() }),
       mount(root) {
         const tabs = $('.dk-tabs', root), panel = $('.seg-panel', root), ids = Object.keys(body);
         const pick = (k) => { if (k === questBy || !body[k]) return; const dir = Math.sign(ids.indexOf(k) - ids.indexOf(questBy)); questBy = k; buzz(8); $$('[data-by]', tabs).forEach((b) => b.setAttribute('aria-selected', b.dataset.by === k)); panel.innerHTML = body[k](); rowArrows(root); root.scrollTop = 0; move(panel, [{ transform: `translateX(${dir * -28}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 }); };
