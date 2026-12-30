@@ -55,7 +55,7 @@ Screens.history = (sub) => (cur && ['history', 'raffle', 'live'].includes(cur.na
       if (k === mineBy) return; mineBy = k; buzz(8); $$('.fl', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
       const box = $('.mine', root); box.innerHTML = mineRows(); $$('.row', box).forEach((r) => { r.style.animation = 'none'; }); move(box, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 });
     },
-    prize: prizeSheet, raffle: raffleSheet, more: (id) => { closeSheet(); go('/raffle/' + id); }, shut: () => closeSheet(),
+    prize: prizeSheet, raffle: raffleSheet, more: (id) => { closeSheet(); go('/raffle/' + id); },
     activate: async (code) => { await activate(code); $('.sheet [data-until]')?.remove(); const row = $(`[data-act="prize:${code}"]`, root); if (row) { $('small', row).textContent = 'فعال شده'; $('.dot', row)?.classList.add('off'); } newDot(); },
   }),
 });

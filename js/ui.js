@@ -104,14 +104,14 @@ function pull(w, close) {
   w.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(); }); w.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') end(); });
 }
 let sheetOff = null;
-// x: false برای سؤال‌هایی که خودشون دکمه‌ی انصراف دارن
-function sheet(html, { onAct, label = '', x = true, cls = '' } = {}) {
-  closeSheet(true);
+// x: false برای سؤال‌هایی که خودشون دکمه‌ی انصراف دارن. over: روی برگه‌ی باز میاد و با بستنش، همون برگه می‌مونه
+function sheet(html, { onAct, label = '', x = true, cls = '', over = false } = {}) {
+  const below = over ? sheetOff : null; if (!over) closeSheet(true);
   const from = document.activeElement, w = document.createElement('div');
   w.className = `sheet-wrap ${cls}`; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}">${x ? SHUT : ''}${GRAB}${html}</div>`;
   $('#app').append(w); layer(); pull(w, () => closeSheet());
   sheetOff = (now) => {
-    sheetOff = null; dropLayer(w, now);
+    sheetOff = below; dropLayer(w, now); if (now) below?.(true);
     if (from?.isConnected) from.focus({ preventScroll: true });
   };
   if (onAct) w.addEventListener('click', (e) => { const b = e.target.closest('[data-sheet]'); if (b) onAct(b.dataset.sheet, w, b); });
