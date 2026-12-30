@@ -1,4 +1,5 @@
 // حرکت‌ها. اگه کاربر «کاهش حرکت» رو روشن کرده باشه، همه خاموش می‌شن.
+let appK = 1; // پیش‌نمایش آیپد و دسکتاپ توی پنجره‌ی کوچیک، کل صفحه رو با این ضریب کوچیک می‌کنه؛ اندازه‌هایی که از صفحه خونده می‌شن باید بهش تقسیم بشن
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? Math.min(ms, 60) : ms));
 const buzz = (p) => { try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(p); } catch { /* پشتیبانی نمی‌شه */ } };
@@ -57,7 +58,7 @@ function confetti({ x = 0.5, y = 0.35, n = 90, spread = 1 } = {}) {
 function fly(from, to, icon, n = 7) {
   if (calm.matches || !from || !to) return Promise.resolve();
   const app = $('#app').getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-  const x0 = a.left + a.width / 2 - app.left, y0 = a.top + a.height / 2 - app.top, x1 = b.left + b.width / 2 - app.left, y1 = b.top + b.height / 2 - app.top;
+  const [x0, y0, x1, y1] = [a.left + a.width / 2 - app.left, a.top + a.height / 2 - app.top, b.left + b.width / 2 - app.left, b.top + b.height / 2 - app.top].map((v) => v / appK);
   return Promise.all(Array.from({ length: n }, (_, i) => {
     const e = document.createElement('span'); e.className = 'flyer'; e.innerHTML = icon; $('#app').append(e);
     const mx = x0 + (Math.random() - 0.5) * 150, my = y0 + 30 + Math.random() * 60;

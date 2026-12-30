@@ -23,6 +23,7 @@ const PATHS = {
   copy: 'M9 9h10v11H9zM5 15V4h10', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 13v6h14v-6',
   sound: 'M4 10v4h3l5 4V6l-5 4zM16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10', mute: 'M4 10v4h3l5 4V6l-5 4zM16.5 9.5l5 5M21.5 9.5l-5 5',
   send: 'M4 12L20 4.5l-3 7.5 3 7.5zM4 12h13', // رو به چپ، چون نوشته فارسیه
+  open: 'M7.500 11V8a4.500 4.500 0 0 1 8.600-1.800M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z', full: 'M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3',
   minus: 'M6 12h12', plus: 'M6 12h12M12 6v12', play: 'M8 5l11 7-11 7z', pause: 'M8.5 5v14M15.5 5v14', again: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5',
 };
 const icon = (n, s = 22, w = 2) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[n]}"/></svg>`;
@@ -85,7 +86,7 @@ async function copyText(text) {
 const layers = () => $$('.sheet-wrap:not(.out)');
 function layer() {
   const xs = layers(), top = xs[xs.length - 1], n = $('.nav');
-  $$('.view:not(.leaving)').forEach((e) => { e.inert = !!top; }); n.inert = !!top || n.classList.contains('off'); const adm = $('.adm-b'); if (adm) adm.inert = !!top; xs.forEach((x) => { x.inert = x !== top; });
+  $$('.view:not(.leaving)').forEach((e) => { e.inert = !!top || e.classList.contains('dk-under'); }); n.inert = !!top || n.classList.contains('off'); const adm = $('.adm-b'); if (adm) adm.inert = !!top; const sd = $('.dk-side'); if (sd) sd.inert = !!top || sd.classList.contains('off'); xs.forEach((x) => { x.inert = x !== top; });
 }
 const GRAB = '<i class="grab" aria-hidden="true"></i>', SHUT = `<button type="button" class="shut" aria-label="بستن">${icon('x', 20, 2)}</button>`;
 function dropLayer(w, now) { w.classList.add('out'); $('.sheet', w).style.transform = ''; layer(); if (now || calm.matches) w.remove(); else setTimeout(() => w.remove(), 260); }
@@ -109,13 +110,13 @@ function sheet(html, { onAct, label = '', x = true, cls = '', over = false } = {
   const below = over ? sheetOff : null; if (!over) closeSheet(true);
   const from = document.activeElement, w = document.createElement('div');
   w.className = `sheet-wrap ${cls}`; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${label}">${x ? SHUT : ''}${GRAB}${html}</div>`;
-  $('#app').append(w); layer(); pull(w, () => closeSheet());
+  $('#app').append(w); layer(); pull(w, () => closeSheet()); if (wide()) ticketArrows(w);
   sheetOff = (now) => {
     sheetOff = below; dropLayer(w, now); if (now) below?.(true);
     if (from?.isConnected) from.focus({ preventScroll: true });
   };
   if (onAct) w.addEventListener('click', (e) => { const b = e.target.closest('[data-sheet]'); if (b) onAct(b.dataset.sheet, w, b); });
-  ($('input, select', w) || $('button:not(.shut)', w))?.focus({ preventScroll: true });
+  ($('input, select', w) || $('button:not(.shut, .tix-a *)', w))?.focus({ preventScroll: true });
   return w;
 }
 function closeSheet(now) { sheetOff?.(now); }

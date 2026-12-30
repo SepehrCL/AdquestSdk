@@ -1,0 +1,18 @@
+/* ---------- حالت‌های خالی ---------- */
+.none { --n1: color-mix(in srgb, var(--ink) 80%, #fff); --n2: var(--ink); --a1: color-mix(in srgb, var(--main) 74%, #fff); --a3: color-mix(in srgb, var(--main) 34%, #fff); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 10px 32px; text-align: center; }
+[data-tone=dark] .none, #app:not([data-tone=light]) .none { --n1: var(--s6); --n2: var(--s4); }
+.none.solo { justify-content: center; min-height: 58cqh; } .none p { max-width: 288px; color: var(--mute); text-wrap: balance; } .none .btn { width: auto; min-width: 208px; margin-top: 14px; }
+.ea { width: 168px; height: auto; margin-bottom: 10px; overflow: visible; }
+.ea-n1 { stop-color: var(--n1); } .ea-n2 { stop-color: var(--n2); } .ea-a1 { stop-color: var(--a1); } .ea-a2 { stop-color: var(--main); }
+.ea path, .ea circle, .ea rect { stroke-linecap: round; stroke-linejoin: round; }
+.ea-l { fill: none; stroke: #fff; stroke-width: 6; opacity: .85; } .ea-o { fill: none; stroke: #fff; stroke-width: 3; opacity: .85; } .ea-g { fill: none; stroke: var(--on-main); stroke-width: 3.6; } .ea-rim { fill: none; stroke: rgba(255,255,255,.18); stroke-width: 1.5; }
+.ea-k { fill: none; stroke: var(--n1); stroke-width: 7; } .ea-k2 { fill: none; stroke: var(--a1); stroke-width: 7; } .ea-h { fill: none; stroke: color-mix(in srgb, var(--main) 45%, #000); stroke-width: 6; } .ea-x { fill: none; stroke: #fff; stroke-width: 5; opacity: .85; } .ea-p { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: .1 7.4; opacity: .65; }
+.ea-w { fill: #fff; } .ea-m { fill: var(--a3); } .ea-m2 { fill: var(--main); } .ea-t { fill: none; stroke: var(--n2); stroke-width: 2; opacity: .5; } .ea-c { fill: none; stroke: var(--n2); stroke-width: 2.6; } g > .ea-w + .ea-c[stroke-dasharray] { stroke-width: 5; } .ea-blur { fill: var(--main); filter: blur(6px); opacity: .8; }
+.few-b { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 14px 6px; border-radius: 16px; background: var(--surf); color: var(--mute); text-align: center; } [data-tone=light] .few-b { background: var(--flat); } .few-b .btn { width: auto; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .none > * { animation: rise .5s var(--out) backwards; } .none > b { animation-delay: .06s; } .none > p { animation-delay: .1s; } .none > .btn { animation-delay: .16s; }
+  .ea { animation: rise .5s var(--out) backwards, ea-float 3.6s ease-in-out .5s infinite; } .ea-b { transform-box: fill-box; transform-origin: 50% 50%; animation: ea-pop .5s var(--spring) .3s backwards; }
+}
+@keyframes ea-float { 50% { transform: translateY(-6px); } } @keyframes ea-pop { from { transform: scale(0); } }
+/* پنل ادمین: کلیدهای «حالت خالی» */
+#app .adm .emp .sw { background: none; box-shadow: none; } .adm .demo .emp { display: flex; flex-direction: column; gap: 0; padding: 0 0 8px; } .emp small { padding: 8px 0 0; font: var(--label-m); color: var(--mute); } .emp .sw { flex: none; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--ink); } .emp p { font: var(--body-m); } .adm .demo .emp .btn { margin-top: 8px; }

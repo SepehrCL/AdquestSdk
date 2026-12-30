@@ -22,7 +22,7 @@
 .have { flex: none; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border-radius: 10px; background: var(--have, rgba(22,15,18,.82)); color: var(--have-t, var(--amber)); }
 .chips .have { gap: 6px; padding: 0 11px; border-radius: 15px; background: var(--glass2); color: var(--on-glass); } .chips .have .i { width: 16px; height: 16px; }
 /* بلیت‌های تو: کدها توی کادرهای کوچیک و یه ردیف؛ سه تا جا می‌شه و بیشترش با انگشت میاد */
-.myt { margin-top: 8px; } .myt .my-h .link { display: flex; align-items: center; gap: 6px; min-height: 36px; margin-inline-start: auto; } .myt .link.ok { color: var(--good-t); }
+.myt { margin-top: 8px; }
 .hint { position: relative; display: grid; place-items: center; width: 32px; height: 32px; margin-inline-start: -2px; border-radius: 50%; color: var(--mute); } .hint::after { content: ''; position: absolute; inset: -6px; }
 .myt-l { --n: 3; display: flex; gap: 8px; margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad) 8px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; } .myt-l::-webkit-scrollbar { display: none; } .myt-l.more { --n: 3.4; } .myt-l.drag { scroll-snap-type: none; cursor: grabbing; }
 .myt-l li { flex: 0 0 calc((100% - 16px) / var(--n)); } .myt li { display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px; border-radius: 10px; background: var(--s3); scroll-snap-align: start; } [data-tone=light] .myt:not(.tix) li:not(.t-won) { background: var(--s4); }
@@ -57,7 +57,7 @@
 /* برگه‌ی یک جایزه */
 .own { display: flex; flex-direction: column; align-items: center; text-align: center; } .own .pic { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 10px; border-radius: 20px; } .own .desc { color: var(--mute); } .sheet .code { border-color: var(--s6); } .sheet .copy { background: var(--s4); color: var(--ink); } .sheet .note.ok { min-height: 56px; } .sheet .copy.ok { background: var(--good); color: var(--dark); }
 .old { display: flex; align-items: center; gap: 14px; padding: 9px; border-radius: 16px; background: var(--surf); } .old .pic { flex: none; width: 48px; height: 48px; border-radius: 11px; opacity: .75; } .old span:last-child { min-width: 0; } .old > span > b { display: block; } .old .pic > b { display: block; } .old small { color: var(--mute); }
-.none { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 10px; text-align: center; } .none .i { color: var(--mute); margin-bottom: 6px; } .none .btn { margin-top: 12px; }
+
 
 /* موجودی (برگه‌ای که با زدن توکن و جم بالای صفحه باز می‌شه) */
 .w-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .w-two > :only-child { grid-column: 1 / -1; }

@@ -19,7 +19,7 @@ function questMeta(q) {
 }
 
 // مأموریت‌های تموم‌شده، تازه‌ترین اول؛ هم ته صفحه‌ی مأموریت‌ها میان هم توی تاریخچه
-const doneQuests = () => { const at = Store.s.done; return DATA.quests.filter((q) => at[q.id]).sort((a, b) => at[b.id] - at[a.id]); };
+const doneQuests = () => { const at = Store.s.done; return isOff('done') ? [] : DATA.quests.filter((q) => at[q.id]).sort((a, b) => at[b.id] - at[a.id]); };
 // یه ردیف مأموریت؛ توی خونه و تاریخچه یه‌جوره. کم‌رنگ با تیک: «روزانه»‌ای که امروز ثبت شده، و تموم‌شده‌های ته صفحه‌ی مأموریت‌ها
 function questRow(q, i, faded) {
   const ok = faded || (!Store.isOpen(q) && !Store.s.done[q.id]);
@@ -28,24 +28,24 @@ function questRow(q, i, faded) {
 
 // فیلتر مأموریت‌ها: هر کدوم یه برچسبه بالای لیست. برای فیلتر تازه، همین‌جا یه خط اضافه کن
 const begun = (q) => (q.type === 'profile' ? profileDone() > 0 : q.type === 'daily' ? Store.streak() > 0 : q.type === 'survey' && (Store.s.survey[q.id]?.a || []).some((x) => x >= 0));
-const FILTERS = { busy: { label: 'در حال انجام', has: begun, none: 'الان مأموریت نیمه‌کاره‌ای نداری.' } };
+const FILTERS = { busy: { label: 'در حال انجام', has: (q) => !isOff('busy') && begun(q), none: 'الان مأموریت نیمه‌کاره‌ای نداری.' } };
 let filter = null;
-const questList = (list) => { const f = FILTERS[filter], xs = f ? list.filter(f.has) : list; return xs.length ? xs.map((q, i) => questRow(q, i + 3)).join('') : `<p class="few">${f.none}</p>`; };
+const questList = (list) => { const f = FILTERS[filter], xs = f ? list.filter(f.has) : list; return xs.length ? xs.map((q, i) => questRow(q, i + 3)).join('') : `<section class="few-b" data-empty="${filter}"><p>${f.none}</p>${btn('دیدن همه‌ی مأموریت‌ها', `filter:${filter}`, 'text')}</section>`; };
 const filterBar = () => `<div class="fls" role="group" aria-label="فیلتر مأموریت‌ها">${Object.entries(FILTERS).map(([k, f]) => `<button type="button" class="fl" data-act="filter:${k}" aria-pressed="${filter === k}"><span>${icon('check', 14, 3)}${f.label}</span></button>`).join('')}</div>`;
 
 Screens.home = () => {
-  const s = Store.s, open = DATA.quests.filter((q) => Store.isOpen(q)), rest = DATA.quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), past = doneQuests();
+  const s = Store.s, quests = questsNow(), open = quests.filter((q) => Store.isOpen(q)), rest = quests.filter((q) => !Store.isOpen(q) && !s.done[q.id]), past = doneQuests();
   const hero = open.find((q) => q.type === 'video') || open[0];
   const list = [...open.filter((q) => q !== hero), ...rest];
-  const big = mainRaffle();
+  const big = mainRaffle(), idle = !quests.length; // idle: هیچ مأموریتی تعریف نشده
   return {
     tab: 'home', title: 'مأموریت‌ها',
-    act: { filter: (k, b) => { filter = filter === k ? null : k; buzz(8); $$('.fl', cur.el).forEach((x) => x.setAttribute('aria-pressed', x === b && !!filter)); const rows = $('.q-rows', cur.el); rows.innerHTML = questList(list); $$('.row', rows).forEach((r) => { r.style.animation = 'none'; }); move(rows, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } },
+    act: { filter: (k) => { filter = filter === k ? null : k; buzz(8); $$('.fl', cur.el).forEach((x) => x.setAttribute('aria-pressed', x.dataset.act === `filter:${filter}`)); const rows = $('.q-rows', cur.el); rows.innerHTML = questList(list); $$('.row', rows).forEach((r) => { r.style.animation = 'none'; }); move(rows, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } },
     html: `${header()}<main class="home">
-      ${hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
+      ${idle ? emptyBox('quests', !past.length && !DATA.games?.length) : hero ? `<button type="button" class="hero c-${hero.color}" data-act="go:/q/${hero.id}" data-quest="${hero.id}" style="--i:0">${beam('b-hero')}<span class="hero-art art-${hero.art}">${sticker(hero.art)}</span><span class="chip">${timeLeft(hero.until)}</span>
         <span class="hero-b"><span class="h1" role="heading" aria-level="1">${hero.title}</span><span class="hero-r"><span><span class="hero-m">${questMeta(hero)}</span><span class="hero-p"><span>${tokenIcon()}${plus(gain(hero, 'tokens'))} توکن</span>${shopOn() ? `<span>${gemIcon()}${plus(gain(hero, 'gems'))} جم</span>` : ''}</span></span><span class="hero-go">شروع کن</span></span></span></button>`
         : `<section class="hero c-main all-done" style="--i:0">${beam('b-hero')}<span class="hero-art art-coin">${sticker(DATA.art.win)}</span><span class="hero-b"><h1 class="h1">همه رو انجام دادی!</h1><span class="hero-m">مأموریت تازه که بیاد، همین‌جا می‌بینیش.</span></span></section>`}
-      ${big ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>توکن جمع کن و بلیت بخر</b>${icon('left', 20)}</button>` : ''}
+      ${big && !idle ? `<button type="button" class="strip" data-act="go:/prizes" style="--i:1">${img(DATA.art.strip)}<b>توکن جمع کن و بلیت بخر</b>${icon('left', 20)}</button>` : ''}
       ${list.length ? `<div class="q-h"><h2 class="h2" style="--i:2">مأموریت‌ها</h2>${filterBar()}</div><div class="rows q-rows">${questList(list)}</div>` : ''}
       ${gamesList(list.length + 3)}
       ${past.length ? `<section class="past" style="--i:${list.length + 3}">${countH2('مأموریت‌های انجام‌شده', past.length)}<div class="rows">${past.map((q, i) => questRow(q, list.length + i + 4, true)).join('')}</div></section>` : ''}</main>`,
@@ -64,7 +64,8 @@ const steps = (xs) => `<ol class="steps">${xs.map(([ok, t, sub, act], i) => `<li
 // قالب پاپ‌آپ هر مأموریت، هم‌شکل پاپ‌آپ جایزه‌ها. نوشته‌ها وسط؛ جایزه‌ها و قدم‌ها توی کادر هم‌عرض عکس، که دو طرف صفحه هم‌وزن بمونه
 // مشخصات: آیکون + کوتاه‌ترین متن. بقیه‌ی جمله فقط برای صفحه‌خوان‌هاست
 const more = (t) => `<span class="sr"> ${t}</span>`;
-const questPop = ({ color, stage, kind, title, desc, body, foot }) => `<div class="pop-in"><div class="stage c-${color}">${beam()}<div class="stage-art">${stage}</div></div>
+const questStage = (color, art) => `<div class="stage c-${color}">${beam()}<div class="stage-art">${art}</div></div>`; // روی آیپد و دسکتاپ بیرون از متن میاد: یه نیمه‌ی پنجره عکسه، یه نیمه‌ش نوشته
+const questPop = ({ color, stage, kind, title, desc, body, foot }) => `${wide() ? questStage(color, stage) : ''}<div class="pop-in">${wide() ? '' : questStage(color, stage)}
     <h2 class="h1">${title}</h2>${kind.length ? `<p class="kind">${tags(kind, 18)}</p>` : ''}<p class="desc">${desc}</p>${body}</div><footer class="foot">${foot}</footer>`;
 // مأموریت تموم‌شده از تاریخچه باز می‌شه: جواب‌ها و ویدیوش هنوز همون‌جاست
 const doneFoot = (q) => (q.type === 'video' ? btn(icon('play', 20) + 'ویدیو رو دوباره ببین', `go:/q/${q.id}/play`) : btn('باشه', 'drop', 'soft'));
@@ -192,16 +193,19 @@ Screens.play = (id) => {
         if (k++ % 6 === 0 && v.readyState > 1) try { g.drawImage(v, 4, 4, 1, 1, 0, 0, 1, 1); const [r, gg, b] = g.getImageData(0, 0, 1, 1).data; P.style.backgroundColor = `rgb(${r},${gg},${b})`; } catch { k = -1e9; /* بدون سرور، رنگ لبه ثابت می‌مونه */ }
         raf = requestAnimationFrame(tick);
       };
+      // پنجره‌ی دسکتاپ که وسط ویدیو کوچیک بشه، این‌جا از همون ثانیه ادامه پیدا می‌کنه. روی خود گوشی چیزی ذخیره نشده و از اول شروع می‌شه
+      const from = done ? 0 : Store.s.seen?.[id] || 0;
+      if (from > 1) v.addEventListener('loadedmetadata', () => { if (from < v.duration - 1) { max = from; v.currentTime = from; } }, { once: true });
       v.addEventListener('seeking', () => { if (v.currentTime > max + 0.6) v.currentTime = max; });
       v.addEventListener('play', () => { big.hidden = true; }); v.addEventListener('pause', () => { if (!v.ended) big.hidden = false; });
       v.addEventListener('waiting', () => { spin.hidden = false; }); v.addEventListener('playing', () => { spin.hidden = true; });
-      v.addEventListener('ended', () => { if (done) { back(`/q/${id}`); return; } justSeen = id; emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
+      v.addEventListener('ended', () => { if (done) { outTo(`/q/${id}`); return; } justSeen = id; emit('watched', { quest: id }); go(`/q/${id}/quiz`, { replace: true }); });
       v.addEventListener('error', () => { if (off) return; spin.hidden = true; sheet(`<h2 class="h1">ویدیو باز نشد</h2><p>اینترنتت رو چک کن و دوباره بزن.</p><button type="button" class="btn primary" data-sheet="again">${icon('again', 20)}دوباره</button>`, { label: 'خطای پخش', x: false, onAct: () => { closeSheet(); v.load(); play(); } }); });
       $('.hit', root).onclick = () => (v.paused ? play() : v.pause());
       mb.onclick = () => { Store.s.muted = !Store.s.muted; Store.save(); mute(); };
       const hide = () => { if (document.hidden) v.pause(); }; document.addEventListener('visibilitychange', hide);
       mute(); play(); tick();
-      return () => { off = true; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hide); v.pause(); v.removeAttribute('src'); v.load(); };
+      return () => { if (from > 1 && max > from) { Store.s.seen = { ...Store.s.seen, [id]: max }; Store.save(); } off = true; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hide); v.pause(); v.removeAttribute('src'); v.load(); };
     },
   };
 };
@@ -248,12 +252,12 @@ Screens.quiz = (id) => {
           }
           next();
         };
-        $('.h1', body).focus({ preventScroll: true });
+        runAt(root); $('.h1', body).focus({ preventScroll: true });
       };
       const again2 = () => sheet(video ? `<h2 class="h1">جوابش توی ویدیوئه</h2><p>یه بار دیگه ببینش، بعد جواب بده.</p><button type="button" class="btn primary" data-sheet="play">${icon('play', 20)}دوباره ببین</button><button type="button" class="btn text" data-sheet="quiz">سؤال‌ها از اول</button>`
         : '<h2 class="h1">این یکی هم درست نبود</h2><p>یه بار دیگه از اول جواب بده.</p><button type="button" class="btn primary" data-sheet="quiz">سؤال‌ها از اول</button><button type="button" class="btn text" data-sheet="leave">بعداً</button>', {
         label: 'جواب دوباره اشتباه بود', x: false,
-        onAct: (a) => { closeSheet(); if (a === 'leave') back(`/q/${id}`); else if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
+        onAct: (a) => { closeSheet(); if (a === 'leave') outTo(`/q/${id}`); else if (a === 'play') go(`/q/${id}/play`, { replace: true }); else { queue.length = 0; q.quiz.forEach((_, k) => queue.push({ i: k })); missed.clear(); at = 0; show(); } },
       });
       show();
       return () => { clearTimeout(timer); justSeen = null; };
@@ -282,9 +286,9 @@ Screens.survey = (id) => {
         };
         const bs = $$('.tiles button', body);
         bs.forEach((b, k) => { b.onclick = () => { sv.a[at] = k; Store.save(); bs.forEach((x, j) => x.setAttribute('aria-pressed', j === k)); pop(b); buzz(8); paint(); }; });
-        paint(); $('.h1', body).focus({ preventScroll: true });
+        paint(); runAt(root); $('.h1', body).focus({ preventScroll: true });
       };
-      $('[data-leave]', root).onclick = () => sheet('<h2 class="h1">از نظرسنجی می‌ری بیرون؟</h2><p>جواب‌هات می‌مونه و بعداً می‌تونی ادامه بدی.</p><button type="button" class="btn primary" data-sheet="stay">ادامه‌ی نظرسنجی</button><button type="button" class="btn text" data-sheet="leave">خروج</button>', { label: 'خروج از نظرسنجی', x: false, onAct: (a) => { closeSheet(); if (a === 'leave') back(`/q/${id}`); } });
+      $('[data-leave]', root).onclick = () => sheet('<h2 class="h1">از نظرسنجی می‌ری بیرون؟</h2><p>جواب‌هات می‌مونه و بعداً می‌تونی ادامه بدی.</p><button type="button" class="btn primary" data-sheet="stay">ادامه‌ی نظرسنجی</button><button type="button" class="btn text" data-sheet="leave">خروج</button>', { label: 'خروج از نظرسنجی', x: false, onAct: (a) => { closeSheet(); if (a === 'leave') outTo(`/q/${id}`); } });
       show();
     },
   };
@@ -292,14 +296,14 @@ Screens.survey = (id) => {
 
 Screens.done = (id) => {
   const s = Store.s, q = quest(id), l = s.last; if (!q || l?.id !== id) return null;
-  const P = mainRaffle()?.price || 100, left = P - (s.tokens % P);
-  const next = DATA.quests.find((x) => x.id !== id && x.type !== 'invite' && Store.isOpen(x));
+  const P = mainRaffle()?.price, left = P - (s.tokens % P);
+  const next = questsNow().find((x) => x.id !== id && x.type !== 'invite' && Store.isOpen(x));
   return {
     title: 'آفرین', full: true,
     html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main><div class="coin3d">${img(DATA.art.win)}</div><h1 class="shout ${q.type === 'daily' ? 'sm' : ''}">${q.type === 'daily' ? 'هفت روز کامل شد!' : 'آفرین!'}</h1><p class="sr">${fa(l.tokens)} توکن${shopOn() ? ` و ${fa(l.gems)} جم` : ''} گرفتی</p>
       <div class="got" aria-hidden="true"><span>${tokenIcon(24)}<span dir="ltr">+<b data-t>۰</b></span> توکن</span>${shopOn() ? `<span>${gemIcon(24)}<span dir="ltr">+<b data-g>۰</b></span> جم</span>` : ''}</div></main>
-      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b><button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button></div><p>${fa(left)} توکن دیگه تا بلیت بعدی</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>
-      ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : btn('برو سراغ قرعه‌کشی', 'next:/prizes')}${btn('برو سراغ مأموریت‌ها', 'back:/', 'text')}</section></div>`,
+      <section class="panel"><div class="panel-h"><b>الان <span data-total>${fa(l.from)}</span> توکن داری</b>${P ? '<button type="button" class="link" data-act="go:/prizes">قرعه‌کشی</button>' : ''}</div>${P ? `<p>${fa(left)} توکن دیگه تا بلیت بعدی</p><div class="meter"><i style="--p:${(s.tokens % P) / P}"></i></div>` : '<p>قرعه‌کشی بعدی که بیاد، می‌تونی باهاش بلیت بخری.</p>'}
+      ${next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`) : P ? btn('برو سراغ قرعه‌کشی', 'next:/prizes') : ''}${btn('برو سراغ مأموریت‌ها', 'back:/', 'text')}</section></div>`,
     async mount(root) {
       await wait(350); if (!root.isConnected) return; confetti({ n: q.type === 'daily' ? 180 : 110, y: 0.3 }); buzz([20, 40, 20]);
       countUp($('[data-t]', root), 0, l.tokens); if ($('[data-g]', root)) countUp($('[data-g]', root), 0, l.gems);

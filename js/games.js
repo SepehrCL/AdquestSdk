@@ -93,7 +93,7 @@ function playGame(st, g, on) {
   const wake = () => { last = 0; if (!raf) raf = requestAnimationFrame(loop); };
   const size = () => { const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); k = h / H; E.W = w / k; draw(); };
 
-  const worldX = (e) => (e.clientX - st.getBoundingClientRect().left) / k;
+  const worldX = (e) => (e.clientX - st.getBoundingClientRect().left) / k / appK;
   const press = (e) => { if (e.target.closest('button')) return; if (E.mode === 'play') { e.preventDefault(); game.press?.(worldX(e)); } else if (E.mode === 'idle' || E.mode === 'pause') begin(); };
   const drag = (e) => { if (E.mode === 'play') game.drag?.(worldX(e)); };
   const click = (e) => { if (e.target.closest('[data-play]')) begin(); };

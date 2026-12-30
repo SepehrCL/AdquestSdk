@@ -42,7 +42,7 @@ b, strong { font-weight: 700; }
 
 /* متن */
 .say2, .opts button, .field input, .field select, .talk-f input { font: var(--body-l); }
-.desc, .say, .note, .panel p, .how, .talk-l li, .wins li, .few, .lb li, .pod-n, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo, .adm-p { font: var(--body-m); }
+.desc, .say, .note, .panel p, .how, .talk-l li, .wins li, .few-b, .lb li, .pod-n, .seg-d, .hero-r, .price, .tm, .stub-t p, .player-t span, .w-n, .field, .demo, .adm-p { font: var(--body-m); }
 small, .w-t, .stub-n { font: var(--body-s); }
 .opts button, .steps b, .line { font-weight: 500; }
 .say b, .talk-l b, .lb .me, .pod .me .pod-n, .wins .me, .codes .won-c, .step small.warn { font-weight: 700; }

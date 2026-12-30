@@ -16,7 +16,8 @@ const fromNumber = (n) => { let x = n; return raffleCode(() => { x = (x * 48271)
 
 // فروشگاه جم روشنه یا نه: توی پنل ادمین خاموش و روشن می‌شه (برای هر برند جدا)، و اگه shop توی data.js خالی باشه خودش خاموشه.
 // خاموش که باشه جم هم مصرفی نداره: از موجودی، مأموریت‌ها و جدول بازی‌ها می‌ره، و جایزه‌ای که فقط جم بود همون‌قدر توکن می‌شه
-const shopOn = () => DATA.shop.length > 0 && !(DATA.demo && Store.s?.noShop);
+// فروشگاهی که هست ولی الان جایزه‌ای نداره: shopSoon: true توی data.js؛ تبش می‌مونه و حالت خالیش میاد
+const shopOn = () => (DATA.shop.length > 0 || !!DATA.shopSoon) && !(DATA.demo && Store.s?.noShop);
 const payOf = (p) => (shopOn() || !p?.gems ? p || {} : { ...p, tokens: p.tokens || p.gems, gems: 0 });
 
 const Store = {
@@ -39,7 +40,7 @@ const Store = {
     if (Array.isArray(this.s.chances)) Object.assign(this.s, { chances: { year: this.s.chances.map(fromNumber) }, ticket: null }); // نسخه‌ی قبلی فقط یه قرعه‌کشی داشت
   },
   save() { try { localStorage.setItem(keyOf(), JSON.stringify(this.s)); } catch { /* حالت خصوصی مرورگر */ } },
-  reset() { this.s = { ...this.fresh(), menu: this.s.menu, noShop: this.s.noShop }; this.save(); }, // جای منو و کلید فروشگاه جم با ریست عوض نمی‌شن
+  reset() { this.s = { ...this.fresh(), menu: this.s.menu, size: this.s.size, noShop: this.s.noShop }; this.save(); }, // جای منو، اندازه‌ی صفحه و کلید فروشگاه جم با ریست عوض نمی‌شن
 
   // جایزه‌ی یه مأموریت
   reward(q, { finish = true, pay = q } = {}) {
@@ -95,7 +96,7 @@ const Store = {
   },
   // فقط برای نمایش: برنده رو در حالت واقعی سرور مشخص می‌کنه
   demoWin() {
-    const mine = DATA.raffles.filter((x) => !isPast(x) && this.chancesOf(x).length), r = mine.find((x) => x.delivery === 'code') || mine[0] || mainRaffle();
+    const mine = DATA.raffles.filter((x) => !isPast(x) && this.chancesOf(x).length), r = mine.find((x) => x.delivery === 'code') || mine[0] || mainRaffle(DATA.raffles);
     const o = { id: r.id, code: this.code(r.prefix || 'WIN'), active: false, at: Date.now() };
     this.s.owned.unshift(o); delete this.s.chances[r.id]; this.s.won = o.code; this.save();
     return o;
@@ -128,8 +129,15 @@ const isPast = (r) => !isLive(r) && Date.now() > new Date(r.drawAt);
 const winCode = (r) => Store.chancesOf(r).find((c) => r.winners?.some(([, w]) => w === c));
 const resultOf = (r) => (!Store.chancesOf(r).length ? 'none' : !r.winners ? 'wait' : winCode(r) ? 'won' : 'lost');
 const freshWin = (r) => isPast(r) && resultOf(r) === 'won' && !Store.winOf(r); // برده ولی هنوز بازش نکرده
+// چیزهایی که الان برای نشون دادن داریم. توی نسخه‌ی نمایشی هر بخش از پنل ادمین خاموش می‌شه تا حالت خالیش دیده بشه؛ خود داده‌ها دست نمی‌خورن
+const isOff = (k) => !!(DATA.demo && Store.s?.off?.[k]);
+const questsNow = () => (isOff('quests') ? [] : DATA.quests);
+const rafflesNow = () => DATA.raffles.filter((r) => !isOff(isPast(r) ? 'over' : 'raffles'));
+const shopNow = () => (isOff('shop') ? [] : DATA.shop);
+const myRaffles = () => DATA.raffles.filter((r) => Store.chancesOf(r).length && !isOff(isPast(r) ? 'results' : 'tickets')); // قرعه‌کشی‌هایی که توشون بلیت داره
+const ownedNow = () => Store.s.owned.filter((o) => !isOff(shopItem(o.id) ? 'gem' : 'results')), pastNow = () => (isOff('gem') ? [] : Store.s.past);
 const raffle = (id) => DATA.raffles.find((r) => r.id === id);
 const shopItem = (id) => DATA.shop.find((x) => x.id === id);
 const prizeOf = (id) => raffle(id) || shopItem(id) || { id, title: 'جایزه', delivery: 'code' };
-const mainRaffle = () => { const open = DATA.raffles.filter((r) => !isPast(r) && !isLive(r)); return open.find((r) => r.featured) || open[0]; };
+const mainRaffle = (xs = rafflesNow()) => { const open = xs.filter((r) => !isPast(r) && !isLive(r)); return open.find((r) => r.featured) || open[0]; };
 const raffleLeft = (r) => { if (isPast(r)) return 'تمام شده'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };

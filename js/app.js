@@ -8,6 +8,7 @@ const DEPTH = { home: 0, prizes: 0, history: 0, raffle: 1, item: 1, game: 1, liv
 
 // cur صفحه‌ی زیره و popup مأموریتی که روش باز شده
 let idx = 0, stack = [], cur = null, shown = null, origin = null, popup = null, last = null, opener = null;
+let base = null; // آیپد و دسکتاپ: صفحه‌ای که زیر پنجره‌ی پخش، سؤال‌ها، بازی یا جشن مونده (js/wide.js)
 const scrolls = {};
 const here = () => location.hash.slice(1) || '/';
 const keep = () => { try { sessionStorage.setItem('fn-stack', JSON.stringify(stack)); } catch { /* مهم نیست */ } };
@@ -29,7 +30,7 @@ addEventListener('popstate', () => {
 });
 
 function match(path) {
-  for (const [re, name] of ROUTES) { const m = re.exec(path); if (m) { const s = Screens[name](m[1]); return s && { ...s, name, path, raw: s }; } }
+  for (const [re, name] of ROUTES) { const m = re.exec(path); if (m) { const s = ((wide() && WIDE[name]) || Screens[name])(m[1]); return s && { ...s, name, path, raw: s }; } }
   return null;
 }
 
@@ -83,28 +84,34 @@ function closePop(below) {
 }
 
 function view(s, path) {
-  const app = $('#app'), old = cur, oldEl = old?.el;
+  const bare = inWindow(s), on = bare && baseOf(path);
+  if (bare && base?.path !== on && (!cur || cur.bare || cur.path !== on)) view(match(on), on); // اول صفحه‌ی زیرش، بعد خود پنجره
+  const app = $('#app'), old = cur, oldEl = old?.el, stay = bare && old && !old.bare;
   if (oldEl) { scrolls[old.path] = oldEl.scrollTop; $$('[data-keep]', oldEl).forEach((r) => { scrolls['row-' + r.dataset.keep] = r.scrollLeft; }); }
   old?.off?.();
   const el = document.createElement('div');
-  el.className = `view v-${s.name}${s.tab ? ' has-nav' : ''}`; el.tabIndex = -1; el.setAttribute('aria-label', s.title); el.innerHTML = s.html;
+  el.className = `view v-${s.name}${s.tab ? ' has-nav' : ''}${bare ? ' bare' : ''}`; el.tabIndex = -1; el.setAttribute('aria-label', s.title); el.innerHTML = s.html;
   const same = old?.path === path;
   if (!same) $$('.fx, .flyer').forEach((e) => { e.hidden = true; }); // افکت صفحه‌ی قبل توی این یکی نمونه
-  cur = { ...s, el }; document.title = `${s.title} | ${DATA.club}`;
+  cur = { ...s, el, bare }; document.title = `${s.title} | ${DATA.club}`;
   app.insertBefore(el, $('.nav')); if (same || (DEPTH[s.name] ?? 2) < (DEPTH[old?.name] ?? -1)) { el.scrollTop = scrolls[path] || 0; $$('[data-keep]', el).forEach((r) => { r.scrollLeft = scrolls['row-' + r.dataset.keep] || 0; }); }
-  el.classList.toggle('still-view', same || !!(old && (DEPTH[s.name] ?? 2) < (DEPTH[old.name] ?? 2)));
+  el.classList.toggle('still-view', same || !!(old && (DEPTH[s.name] ?? 2) < (DEPTH[old.name] ?? 2)) || (!!old?.bare && !bare));
+  if (wide() && (!bare || s.name === 'board')) backArrow(el);
+  if (stay) base = { el: oldEl, path: old.path, tab: old.tab, name: old.name };
   nav(s.tab);
-  if (oldEl) { if (same || calm.matches) oldEl.remove(); else leave(oldEl, el, old, s); }
+  if (stay) { oldEl.inert = true; oldEl.classList.add('dk-under'); move(el, [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280 }); }
+  else if (oldEl) { if (same || calm.matches) oldEl.remove(); else if (old.bare) leaveWindow(oldEl, el, bare); else leave(oldEl, el, old, s); }
+  if (!bare && base) { base.el.remove(); base = null; }
   morph(el, s);
   balances(el);
-  cur.off = s.mount?.call(s.raw, el); if (typeof cur.off !== 'function') cur.off = null;
+  cur.off = s.mount?.call(s.raw, el); if (typeof cur.off !== 'function') cur.off = null; if (wide()) { rowArrows(el); ticketArrows(el); }
   if (s.raw.act) cur.act = s.raw.act;
   if (old && !same && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
 }
 
 function leave(a, b, from, to) {
   const d = Math.sign((DEPTH[to.name] ?? 2) - (DEPTH[from.name] ?? 2)); let x = 0, y = 0;
-  const big = d && $(`.td[data-act="go:${d > 0 ? to.path : from.path}"]`, d > 0 ? a : b), br = big && big.getBoundingClientRect(); // کارت بزرگ قرعه‌کشی
+  const big = d && !wide() && $(`.td[data-act="go:${d > 0 ? to.path : from.path}"]`, d > 0 ? a : b), br = big && big.getBoundingClientRect(); // کارت بزرگ قرعه‌کشی
   if (br && br.bottom > 0 && br.top < innerHeight && (d < 0 || origin)) {
     a.inert = true; a.classList.add('leaving'); a.style.zIndex = d < 0 ? 3 : 0; origin = null;
     const z = grow(d > 0 ? b : a, br, d < 0); if (z) z.finished.catch(() => {}).then(() => { a.remove(); b.style.transformOrigin = ''; }); setTimeout(() => a.remove(), 900); return;
@@ -123,7 +130,7 @@ function morph(el, s) {
   const k = $('.stk, .pic', t) || t, r = k.getBoundingClientRect(); if (!r.width) return;
   const z = o.width / r.width;
   t.classList.add('morph');
-  t.animate([{ transform: `translate(${o.left + o.width / 2 - r.left - r.width / 2}px,${o.top + o.height / 2 - r.top - r.height / 2 - 36}px) scale(${z})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  t.animate([{ transform: `translate(${(o.left + o.width / 2 - r.left - r.width / 2) / appK}px,${(o.top + o.height / 2 - r.top - r.height / 2) / appK - 36}px) scale(${z})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,1.35,.5,1)' });
 }
 
 function balances(el) {
@@ -132,6 +139,7 @@ function balances(el) {
 }
 
 function nav(tab) {
+  side();
   $('.adm-b')?.classList.toggle('off', !tab); const n = $('.nav'); n.classList.toggle('off', !tab); n.inert = !tab; if (!tab) return;
   const i = TABS.findIndex((t) => t[0] === tab); n.style.setProperty('--at', i);
   $$('button', n).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -140,7 +148,7 @@ function nav(tab) {
 // نقطه‌ی کنار «تاریخچه»: جایزه‌ای داری که هنوز ازش استفاده نکردی
 function newDot() {
   const b = $('.nav button:last-of-type'), on = unusedPrize(); b.classList.toggle('has-new', on); if (on) b.setAttribute('aria-label', 'تاریخچه، یه جایزه‌ی استفاده‌نشده داری'); else b.removeAttribute('aria-label');
-  $('.seg .dot', cur?.el)?.classList.toggle('off', !on);
+  $(':is(.seg, .dk-tabs) .dot', cur?.el)?.classList.toggle('off', !on); side();
 }
 
 // هر ثانیه، تایمر قرعه‌کشی‌های صفحه‌ی فعلی
@@ -160,16 +168,17 @@ const beat = () => { tick(); setTimeout(beat, 1000 - (Date.now() % 1000) + 10); 
 const ACTS = {
   go: (p, b) => { const k = b?.classList.contains('td') ? b : $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; opener = b; if (p !== here()) go(p); opener = null; },
   // بستن یه صفحه، برمی‌گرده به همون بخشی که ازش باز شده
-  back: (p) => { const from = stack[idx - 1]; back(['raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'), drop: () => { if (popup) back(cur.path); },
+  back: (p, b) => { if (cur.bare && base && cur.name !== 'board' && (!b || b.closest('.top'))) { back(base.path); return; } const from = stack[idx - 1]; back(['raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'), drop: () => { if (popup) back(cur.path); },
   tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
+  size: (k) => setSize(k), slide: (d, b) => slide(d, b), shift: (d, b) => shift(+d, b), tix: (d, b) => moveTix(+d, b), dim: () => { if (cur.name !== 'quiz') $('.top :is([data-act^="back"], [data-leave])', cur.el)?.click(); }, // بیرون پنجره؛ وسط سؤال‌ها کاری نمی‌کنه که جواب‌ها نپرن
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);
     $$('[data-act^="menu:"]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === 'menu:' + at));
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
   purse: () => purse(),
+  raffle: (id) => raffleSheet(id), more: (id) => { closeSheet(); go('/raffle/' + id); }, // بلیت‌های من، و از اون‌جا صفحه‌ی خود قرعه‌کشی
   hint: (id) => ticketInfo(id), shut: () => closeSheet(),
-  copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).join('، '), b),
   brand: (id) => { closeSheet(); swapBrand(id); },
   admin: () => adminPanel(), demo: (a, b) => demoAct(a, b),
   reset: () => { closeSheet(true); Store.reset(); Object.keys(chats).forEach((k) => delete chats[k]); shown = null; paint(DATA.theme); buzz(15); if (here() === '/') { render(); cur.el.scrollTop = 0; } else back('/'); toast('همه‌چیز از اول شروع شد'); },
@@ -182,7 +191,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   const xs = layers(), w = xs[xs.length - 1];
-  if (e.key === 'Escape') { if (w) { if (w === popup?.el) ACTS.drop(); else closeSheet(); } else $('.top [data-act^="back"], .bar [data-act^="back"], .bar [data-leave]', cur.el)?.click(); }
+  if (e.key === 'Escape') { if (w) { if (w === popup?.el) ACTS.drop(); else closeSheet(); } else $('.top [data-act^="back"], .bar [data-act^="back"], .bar [data-leave], .top [data-leave]', cur.el)?.click(); }
   if (e.key === 'Tab' && w) { const f = $$('button:not(:disabled), input, select', w), a = document.activeElement; if (e.shiftKey ? a === f[0] : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
 });
 
@@ -191,8 +200,9 @@ let warm = [], worn = [];
 function wear() {
   const st = document.documentElement.style, app = $('#app');
   worn.forEach((k) => st.removeProperty('--' + k)); worn = Object.keys(DATA.look || {}); worn.forEach((k) => st.setProperty('--' + k, DATA.look[k]));
-  paint(Store.s.theme || DATA.theme); app.dataset.menu = menuAt(); app.dataset.art = DATA.artStyle || 'sticker'; app.dataset.tone = DATA.tone || 'dark';
-  $('.adm-b')?.remove(); $('.nav').insertAdjacentHTML('afterend', adminButton()); app.classList.toggle('is-demo', !!DATA.demo);
+  size = sizeNow(); fit(); sideHtml = '';
+  paint(Store.s.theme || DATA.theme); app.dataset.menu = wide() ? 'bottom' : menuAt(); app.dataset.art = DATA.artStyle || 'sticker'; app.dataset.tone = DATA.tone || 'dark';
+  $('.adm-b')?.remove(); $('.dk-side')?.remove(); $('.dk-dim')?.remove(); $('.nav').insertAdjacentHTML('afterend', wide() ? '<aside class="dk-side" aria-label="منوی کناری"></aside><i class="dk-dim" data-act="dim" aria-hidden="true"></i>' : adminButton()); app.classList.toggle('is-demo', !!DATA.demo);
   $('link[rel=icon]').href = asset(DATA.favicon); $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   $('.nav').innerHTML = `<i class="pill" aria-hidden="true"></i>${TABS.map(([, p, l, i]) => `<button type="button" data-act="tab:${p}"><span>${icon(i || questIcon())}</span>${l}</button>`).join('')}`;
   warm = [...DATA.raffles, ...DATA.shop].flatMap((x) => [x.banner, x.wide, x.image]).filter((f) => f && !/\.(mp4|webm)$/i.test(f)).map((f) => Object.assign(new Image(), { src: asset(f) }));
@@ -202,7 +212,7 @@ let swapping = false;
 async function swapBrand(id) {
   if (swapping || !BRANDS[id] || id === DATA.id) return;
   swapping = true; const B = BRANDS[id], w = document.createElement('div'), change = () => {
-    const menu = Store.s.menu; useBrand(id); Store.load(); Store.s.menu = menu; Store.save(); shown = null; wear();
+    const { menu, size: sz } = Store.s; useBrand(id); Store.load(); Object.assign(Store.s, { menu, size: sz }); Store.save(); shown = null; wear();
     history.replaceState({ idx }, '', '#' + here()); render(); cur.el.classList.add('still-view');
   };
   w.className = 'swap'; w.style.background = B.look?.['main-bg'] || B.theme.main; w.innerHTML = `<img src="${asset(B.logoOnMain || B.logo, id)}" alt="">`;

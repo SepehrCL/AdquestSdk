@@ -37,8 +37,8 @@ function slider(xs, card) {
   return `<div class="ban-w"><div class="bans" role="group" aria-label="بنرها">${xs.map((x, i) => card(x, 1, BAN_TONES[i % BAN_TONES.length])).join('')}</div><div class="ban-d" aria-hidden="true">${xs.map((x, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
 }
 function banners() {
-  const main = mainRaffle(), xs = [main, ...DATA.raffles.filter(isLive), ...DATA.raffles.filter((r) => r.featured && r !== main && !isPast(r) && !isLive(r))].filter(Boolean);
-  return slider(xs, raffleBanner);
+  const main = mainRaffle(), all = rafflesNow(), xs = [main, ...all.filter(isLive), ...all.filter((r) => r.featured && r !== main && !isPast(r) && !isLive(r))].filter(Boolean);
+  return wide() ? dkSlides(xs) : slider(xs, raffleBanner);
 }
 document.addEventListener('scroll', (e) => {
   const b = e.target; if (!b.classList?.contains('bans')) return;
@@ -47,7 +47,7 @@ document.addEventListener('scroll', (e) => {
 }, true);
 // با ماوس هم بشه کشید (گوشی خودش بلده)
 document.addEventListener('pointerdown', (e) => {
-  const b = e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.bans, .tds, .myt-l'); if (!b) return;
+  const b = e.pointerType === 'mouse' && e.button === 0 && e.target.closest?.('.bans, .tds, .myt-l, .dk-row'); if (!b) return;
   const x = e.clientX, from = b.scrollLeft; let moved = 0;
   const drag = (v) => { moved = v.clientX - x; if (Math.abs(moved) > 5) { b.classList.add('drag'); b.scrollLeft = from - moved; } };
   const end = () => {
@@ -84,18 +84,18 @@ function gemTile(x, i) {
   if (Store.bought(x)) return tile(x, i, to, { price, cls: 'is-done', cta: cta(`${icon('check', 18, 3)}خریدی`, true) });
   return tile(x, i, to, { price, cta: miss > 0 ? cta(`${fa(miss)} جم کم داری`, true) : cta('خرید') });
 }
-const prizeRow = (id, title, xs) => (xs.length ? `<section class="p-row" id="${id}"><h2 class="h2">${title}</h2><div class="tds" role="group" aria-label="${title}" data-keep="${id}">${xs.join('')}</div></section>` : '');
+const prizeRow = (id, title, xs) => (!xs.length ? '' : wide() ? dkSec(id, title, xs) : `<section class="p-row" id="${id}"><h2 class="h2">${title}</h2><div class="tds" role="group" aria-label="${title}" data-keep="${id}">${xs.join('')}</div></section>`);
 // بنر فروشگاه جم: همون قاب بنر قرعه‌کشی؛ جای تایمر، دکمه‌ی خرید نشسته. فقط چیزهایی که هنوز نخریده، حداکثر سه تا.
 const gemBanner = (x, i, tone = 'c-main') => { const miss = x.price - Store.s.gems; return `<button type="button" class="hero ${tone} hero-rf ${banFull(x)}" data-act="go:/item/${x.id}" style="--i:${i}${banShade(x)}"><span class="hero-pic">${pic({ ...x, image: x.banner || x.image })}</span>
   <span class="hero-b"><span class="h1">${x.title}</span><span class="hero-r"><span><span class="hero-m">${miss > 0 ? `${fa(miss)} جم کم داری` : 'قیمت'}</span><span class="hero-p"><span>${gemIcon()}${fa(x.price)} جم</span></span></span><span class="hero-go">${miss > 0 ? 'دیدن جایزه' : 'خرید'}</span></span></span></button>`; };
-const gemBanners = () => slider(shopList().filter((x) => !Store.bought(x)).slice(0, 3), gemBanner);
+const gemBanners = () => { const xs = shopList().filter((x) => !Store.bought(x)).slice(0, 3); return wide() ? dkSlides(xs) : slider(xs, gemBanner); };
 // هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت
 const ROWS = {
   token: () => {
-    const open = raffleList().filter((r) => !isPast(r)), over = DATA.raffles.filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
-    return (open.length ? banners() : noRaffle()) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
+    const open = raffleList().filter((r) => !isPast(r)), over = rafflesNow().filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
+    return (open.length ? banners() : emptyBox('raffles', !over.length)) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
   },
-  gem: () => gemBanners() + prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2))),
+  gem: () => (shopList().length ? '' : emptyBox('shop')) + gemBanners() + prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2))),
 };
 const shopPath = () => (shopOn() ? '/prizes/gem' : '/prizes');
 function gemCard(x, i) {
@@ -103,14 +103,13 @@ function gemCard(x, i) {
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
   return `<button type="button" class="gx" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="price">${gemIcon(18)}<b>${fa(x.price)}</b></span>${miss > 0 ? `${meter(Store.s.gems / x.price)}<small>${fa(miss)} جم کم داری</small>` : '<span class="go">خرید</span>'}</span></button>`;
 }
-const raffleList = () => DATA.raffles.filter((r) => !isPast(r) || !Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt)); // تموم‌شده‌هایی که شرکت کرده توی تاریخچه‌ان
-const shopList = () => [...DATA.shop].sort((a, b) => !!Store.bought(a) - !!Store.bought(b));
-const noRaffle = () => `<section class="none">${icon('ticket', 56, 1.5)}<b>الان قرعه‌کشی نداریم</b><p>قرعه‌کشی بعدی همین‌جا میاد.</p></section>`;
+const raffleList = () => rafflesNow().filter((r) => !isPast(r) || !Store.chancesOf(r).length).sort((a, b) => isLive(b) - isLive(a) || isPast(a) - isPast(b) || new Date(a.drawAt) - new Date(b.drawAt)); // تموم‌شده‌هایی که شرکت کرده توی تاریخچه‌ان
+const shopList = () => [...shopNow()].sort((a, b) => !!Store.bought(a) - !!Store.bought(b));
 function prizeList(kind) {
-  if (kind === 'gem') return `<div class="grid">${shopList().map(gemCard).join('')}</div>`;
+  if (kind === 'gem') return !shopList().length ? emptyBox('shop') : `<div class="grid">${shopList().map(gemCard).join('')}</div>`;
   const xs = raffleList();
-  if (!xs.length) return noRaffle();
-  return banners() + xs.map((r, i) => raffleCard(r, i + 2)).join('');
+  if (!xs.length) return emptyBox('raffles');
+  return (xs.some((r) => !isPast(r)) ? banners() : emptyBox('raffles', false)) + xs.map((r, i) => raffleCard(r, i + 2)).join('');
 }
 
 // قالب صفحه‌هایی که بخش دارن (جوایز، تاریخچه). اگه فقط یه بخش بمونه، کلیدش هم نمیاد
@@ -118,16 +117,16 @@ function segPage({ tab, title, kinds, start, after = '', act, cls = '' }) {
   const ids = Object.keys(kinds); let kind = ids.includes(start) ? start : ids[0];
   return {
     tab, title,
-    html: `${header()}<main class="prizes ${cls}"><h1 class="sr">${title}</h1>
+    html: wide() ? dkPage({ tab, title, cls, xs: ids.map((k) => [k, kinds[k].label, kinds[k].dot?.()]), at: kind, body: kinds[kind]?.body() || '' }) : `${header()}<main class="prizes ${cls}"><h1 class="sr">${title}</h1>
       ${ids.length > 1 ? `<div class="seg" role="tablist" aria-label="بخش‌های ${title}" style="--n:${ids.length};--at:${ids.indexOf(kind)}">${ids.map((k) => `<button type="button" role="tab" id="seg-${k}" aria-controls="seg-panel" aria-selected="${k === kind}" data-kind="${k}">${kinds[k].icon(18)}${kinds[k].label}${kinds[k].dot?.() ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>` : ''}
       <div class="seg-panel" id="seg-panel" ${ids.length > 1 ? 'role="tabpanel"' : ''}>${kinds[kind]?.body() || ''}</div>${after}</main>`,
     mount(root) {
-      const seg = $('.seg', root), panel = $('.seg-panel', root); this.act = act?.(root) || {}; if (!seg) return;
+      const seg = $('.seg, .dk-tabs', root), panel = $('.seg-panel', root); this.act = act?.(root) || {}; if (!seg) return;
       const pick = (k) => {
         if (!ids.includes(k) || k === kind) return;
         const dir = Math.sign(ids.indexOf(k) - ids.indexOf(kind)); kind = k; setPath(kinds[k].path); buzz(8);
         seg.style.setProperty('--at', ids.indexOf(k)); $$('[data-kind]', seg).forEach((b) => b.setAttribute('aria-selected', b.dataset.kind === k));
-        panel.innerHTML = kinds[k].body(); root.scrollTop = 0; move(panel, [{ transform: `translateX(${dir * -36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
+        panel.innerHTML = kinds[k].body(); if (wide()) rowArrows(root); root.scrollTop = 0; move(panel, [{ transform: `translateX(${dir * -36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
       };
       seg.onclick = (e) => pick(e.target.closest('[data-kind]')?.dataset.kind);
       seg.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key], k = d && ids[ids.indexOf(kind) + d]; if (k) { pick(k); $(`[data-kind=${k}]`, seg).focus(); } };
@@ -136,11 +135,11 @@ function segPage({ tab, title, kinds, start, after = '', act, cls = '' }) {
 }
 Screens.prizes = (sub) => {
   const rows = DATA.prizeRows, [token, gem] = ['token', 'gem'].map((k) => (rows ? { ...KINDS[k], body: ROWS[k] } : KINDS[k]));
-  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { ...(DATA.raffles.length ? { token } : {}), ...(shopOn() ? { gem } : {}) }, start: sub || 'token', cls: rows ? 'p-all' : '' });
+  return segPage({ tab: 'prizes', title: 'جوایز', kinds: { token, ...(shopOn() ? { gem } : {}) }, start: sub || 'token', cls: rows ? 'p-all' : '' });
 };
 
 // قالب صفحه‌ی هر جایزه؛ فقط عکس، متن و رنگش عوض می‌شه
-const prizePage = ({ x, chip, body, foot, back: to, cls = '' }) => `<div class="pz ${cls}"><div class="pz-pic">${pic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
+const prizePage = ({ x, chip, body, foot, back: to, cls = '' }) => `<div class="pz ${cls}"><div class="pz-pic">${bigPic(x)}</div><div class="top">${round('x', 'بستن', 'back:' + to, 'dark')}${chip ? `<span class="chip solid">${chip}</span>` : ''}</div>
   <main class="info pz-b"><h1 class="h1">${x.title}</h1><p class="desc">${x.desc || ''}</p>${body}</main><footer class="foot">${foot}</footer></div>`;
 
 const codeTag = (c, cls = '') => `<bdi class="rc ${cls}" dir="ltr">${esc(c)}</bdi>`;
@@ -152,7 +151,7 @@ function myTickets(r, { info = true } = {}) {
   const has = (c) => r.winners?.some(([, w]) => w === c), xs = [...Store.chancesOf(r)].reverse().sort((a, b) => !!has(b) - !!has(a)), many = xs.length > 1; if (!xs.length) return '';
   const state = (c) => (!isPast(r) ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
   const paper = DATA.paperTickets;
-  return `<section class="myt ${paper ? 'tix' : ''}"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${info ? `<button type="button" class="hint" data-act="hint:${r.id}" aria-haspopup="dialog" aria-label="کد بلیت چیه؟">${icon('info', 20)}</button>` : ''}<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button></div>
+  return `<section class="myt ${paper ? 'tix' : ''}"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${info ? `<button type="button" class="hint" data-act="hint:${r.id}" aria-haspopup="dialog" aria-label="کد بلیت چیه؟">${icon('info', 20)}</button>` : ''}${wide() && many ? tixArrows : ''}</div>
     <ul class="myt-l ${xs.length > 3 ? 'more' : ''}" tabindex="0" aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' && !paper ? icon('check', 16, 2.6) : ''}${codeTag(c)}${paper ? `<small>${TICKET[k] || 'کد قرعه‌کشی'}</small>` : TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
 }
 // برگه‌ی راهنما: اول می‌گه کد به چه دردی می‌خوره، زیرش ردیف بلیت‌ها. روی پاپ‌آپ «جوایز من» هم باز می‌شه و با بستنش همون پاپ‌آپ می‌مونه
@@ -244,8 +243,8 @@ function endedPage(r) {
   const say = { won: `تبریک! کد ${codeTag(winCode(r) || '')} برنده شد.`, lost: Store.chancesOf(r).length > 1 ? 'این بار بلیت‌هات برنده نشدن.' : 'این بار بلیتت برنده نشد.', none: 'توی این قرعه‌کشی بلیت نداشتی.' };
   return {
     title: r.title, act: { activate },
-    html: `<div class="pz ended"><div class="pz-pic">${pic(r)}</div><div class="top">${round('x', 'بستن', 'back:' + from, 'dark')}<span class="chip solid">تمام شده</span></div>
-  <main class="info pz-b"><h1 class="h1">${r.title}</h1><p class="desc">${r.winners ? say[k] : 'برنده‌ها به‌زودی همین‌جا اعلام می‌شن.'}</p>${o ? (over ? `<p class="desc">کد جایزه ${codeUntil(o)} منقضی شد.</p>` : codeBox(deliveryOf(o).label, o.code) + (o.active ? '' : `<p class="desc">${deliveryOf(o).note(o)}.</p>`)) : ''}${myTickets(r)}${facts([['وضعیت', 'تمام شده'], ['وضعیت تو', resultTag(r)], ['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ...winsRow(r), ...peopleRow(r)])}${r.winners ? winnersBox(r) : ''}</main><footer class="foot">${(o && !over && ownedFoot(o)) || btn('قرعه‌کشی‌های دیگه', 'next:/prizes')}</footer></div>`,
+    html: `<div class="pz ended"><div class="pz-pic">${bigPic(r)}</div><div class="top">${round('x', 'بستن', 'back:' + from, 'dark')}<span class="chip solid">تمام شده</span></div>
+  <main class="info pz-b"><h1 class="h1">${r.title}</h1><p class="desc">${r.winners ? say[k] : 'برنده‌ها به‌زودی همین‌جا اعلام می‌شن.'}</p>${o ? (over ? `<p class="desc">کد جایزه ${codeUntil(o)} منقضی شد.</p>` : codeBox(deliveryOf(o).label, o.code) + (o.active ? '' : `<p class="desc">${deliveryOf(o).note(o)}.</p>`)) : ''}${myTickets(r)}${facts([['وضعیت', 'تمام شده'], ['وضعیت تو', resultTag(r)], ['زمان قرعه‌کشی', `${drawWeek(r)} ${drawDay(r)}، ${drawTime(r)}`], ...winsRow(r), ...peopleRow(r)])}${r.winners ? winnersBox(r) : ''}</main><footer class="foot">${(o && !over && ownedFoot(o)) || (wide() ? btn('بستن', 'dim', 'soft') : btn('قرعه‌کشی‌های دیگه', 'next:/prizes'))}</footer></div>`,
   };
 }
 
