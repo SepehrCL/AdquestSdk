@@ -150,9 +150,9 @@ const TICKET = { wait: 'منتظر نتیجه', won: 'برنده شد', lost: '�
 function myTickets(r, copy = true) {
   const has = (c) => r.winners?.some(([, w]) => w === c), xs = [...Store.chancesOf(r)].reverse().sort((a, b) => !!has(b) - !!has(a)), many = xs.length > 1, past = isPast(r); if (!xs.length) return '';
   const state = (c) => (!past ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
-  return `<section class="myt"><div class="my-h"><b>${many ? 'بلیت‌های تو' : 'بلیت تو'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}<button type="button" class="hint" data-act="hint" aria-expanded="false" aria-label="این کدها به چه دردی می‌خورن؟">${icon('info', 20)}</button>${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
+  return `<section class="myt"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}<button type="button" class="hint" data-act="hint" aria-expanded="false" aria-label="این کدها به چه دردی می‌خورن؟">${icon('info', 20)}</button>${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
     <p class="hint-t" hidden>هر بلیت یه کد داره که باهاش توی قرعه‌کشی شرکت ${past ? 'کردی' : 'می‌کنی'}. اگه کدت برنده بشه، جایزه مال توئه.${past ? '' : ' بلیت بیشتر، شانس بیشتر.'}</p>
-    <ul class="myt-l ${xs.length > 3 ? 'more' : ''}" tabindex="0" aria-label="کدهای بلیت‌های تو">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' ? icon('check', 16, 2.6) : ''}${codeTag(c)}${TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
+    <ul class="myt-l ${xs.length > 3 ? 'more' : ''}" tabindex="0" aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' ? icon('check', 16, 2.6) : ''}${codeTag(c)}${TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
 }
 
 // فعلاً خاموشه و برای قرعه‌کشی‌های بدون پخش زنده نگه داشته شده؛ با reel: true توی data.js روشن می‌شه.
