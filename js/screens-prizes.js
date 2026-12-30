@@ -153,7 +153,7 @@ function myTickets(r, copy = true, { info = true, all = false } = {}) {
   const state = (c) => (!isPast(r) ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
   const paper = DATA.paperTickets;
   return `<section class="myt ${paper ? 'tix' : ''}"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${info ? `<button type="button" class="hint" data-act="hint:${r.id}" aria-haspopup="dialog" aria-label="کد بلیت چیه؟">${icon('info', 20)}</button>` : ''}${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
-    <ul class="${all ? 'myt-g' : `myt-l ${xs.length > 3 ? 'more' : ''}`}" ${all ? '' : 'tabindex="0"'} aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' && !paper ? icon('check', 16, 2.6) : ''}${codeTag(c)}${paper ? `<small>${TICKET[k] || 'کد قرعه‌کشی'}</small>` : TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
+    <ul class="${all ? 'myt-g' : `myt-l ${xs.length > 3 ? 'more' : ''}`}" ${all ? '' : 'tabindex="0"'} aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' && !paper ? icon('check', 16, 2.6) : ''}${codeTag(c)}${!TICKET[k] ? '' : paper ? `<small>${TICKET[k]}</small>` : `<span class="sr"> ${TICKET[k]}</span>`}</li>`; }).join('')}</ul></section>`;
 }
 // برگه‌ی راهنما: اول می‌گه کد به چه دردی می‌خوره، زیرش همه‌ی بلیت‌ها. روی پاپ‌آپ «جوایز من» هم باز می‌شه و با بستنش همون پاپ‌آپ می‌مونه
 function ticketInfo(id) {
