@@ -239,7 +239,7 @@ const RESULTS = { won: 'برنده شدی', lost: 'برنده نشدی', wait: '
 const resultTag = (r) => { const k = resultOf(r); return `<span class="res r-${k}">${k === 'won' ? icon('check', 16, 3) : ''}${RESULTS[k]}</span>`; };
 const winnersBox = (r) => { const me = winCode(r); return `<section class="wins"><div class="my-h"><b>برنده‌ها</b><span class="cnt">${fa(r.winners.length)}</span></div><ul>${r.winners.map(([name, code]) => `<li class="${code === me ? 'me' : ''}"><span>${code === me ? 'تو' : esc(name)}</span>${codeTag(code)}</li>`).join('')}</ul></section>`; };
 function endedPage(r) {
-  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o), from = stack[idx - 1] === '/prizes' ? '/prizes' : '/history/prizes'; // از هر جا اومده، بستن همون‌جا برمی‌گرده
+  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o), from = stack[idx - 1] === '/prizes' ? '/prizes' : '/history'; // از هر جا اومده، بستن همون‌جا برمی‌گرده
   const say = { won: `تبریک! کد ${codeTag(winCode(r) || '')} برنده شد.`, lost: Store.chancesOf(r).length > 1 ? 'این بار بلیت‌هات برنده نشدن.' : 'این بار بلیتت برنده نشد.', none: 'توی این قرعه‌کشی بلیت نداشتی.' };
   return {
     title: r.title, act: { activate },
@@ -290,7 +290,7 @@ Screens.ticket = () => {
     title: 'بلیتت ثبت شد', full: true,
     html: `<div class="tk">${beam()}<div class="top">${round('x', 'بستن', 'back:/prizes')}</div><h1 class="shout sm">${fa(t.n.length)} بلیت گرفتی!</h1>
       <div class="printer"><i class="slot" aria-hidden="true"></i><div class="paper"><i class="under" aria-hidden="true"></i><section class="stub" aria-label="بلیت قرعه‌کشی"><div class="stub-a">${pic(r)}</div><div class="stub-t"><b>${r.title}</b><p>${drawDay(r)}، ساعت ${drawTime(r)}</p></div><div class="stub-n"><span>کد<br>قرعه‌کشی</span><b>${t.n.slice(0, 2).map((c) => codeTag(c)).join('<br>')}</b></div>${t.n.length > 2 ? `<small class="stub-m">و ${fa(t.n.length - 2)} کد دیگه</small>` : ''}<div class="bars" aria-hidden="true">${BARS}</div></section></div></div>
-      <footer class="foot"><p class="say2"><b>الان ${fa(Store.chancesOf(r).length)} بلیت داری.</b> نتیجه رو روز قرعه‌کشی همین‌جا ببین.</p>${btn('برو سراغ مأموریت‌ها', 'home')}${btn('بلیت‌های من', 'next:/history/prizes', 'text')}</footer></div>`,
+      <footer class="foot"><p class="say2"><b>الان ${fa(Store.chancesOf(r).length)} بلیت داری.</b> نتیجه رو روز قرعه‌کشی همین‌جا ببین.</p>${btn('برو سراغ مأموریت‌ها', 'home')}${btn('بلیت‌های من', 'next:/history', 'text')}</footer></div>`,
     async mount(root) {
       const p = $('.paper', root);
       p.onpointermove = (e) => { if (calm.matches) return; const b = p.getBoundingClientRect(); p.style.setProperty('--rx', `${(0.5 - (e.clientY - b.top) / b.height) * 14}deg`); p.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 18}deg`); };
@@ -309,7 +309,7 @@ Screens.item = (id) => {
   // قبلا خریده: به جای خرید، کدش رو نشون بده
   if (o) {
     const over = expired(o), f = over ? '' : ownedFoot(o);
-    return { title: x.title, act: { activate }, html: prizePage({ x, back: shopPath(), chip: icon('check', 16, 3) + 'خریدی', body: over ? `<p class="desc">کدش ${codeUntil(o)} منقضی شد.</p>` : `${codeBox(deliveryOf(o).label, o.code)}<p class="desc">${prizeNote(o)}</p>`, foot: f + btn('جوایز من', 'next:/history/prizes', f ? 'text' : 'soft') }) };
+    return { title: x.title, act: { activate }, html: prizePage({ x, back: shopPath(), chip: icon('check', 16, 3) + 'خریدی', body: over ? `<p class="desc">کدش ${codeUntil(o)} منقضی شد.</p>` : `${codeBox(deliveryOf(o).label, o.code)}<p class="desc">${prizeNote(o)}</p>`, foot: f + btn('جوایز من', 'next:/history', f ? 'text' : 'soft') }) };
   }
   return {
     title: x.title,
@@ -326,7 +326,7 @@ Screens.item = (id) => {
         await fly(b, $('.pz-pic'), gemIcon(28), 9); const v = $('.pz'); if (!v) return;
         confetti({ n: 90, y: 0.3 }); pop($('.pz-pic .pic'));
         $('.info', v).innerHTML = `<div class="in"><h1 class="h1" tabindex="-1">خریدت انجام شد!</h1><p class="desc">${x.title}. ${deliveryOf(o).note(o)}.</p>${codeBox(deliveryOf(o).label, o.code)}</div>`;
-        $('.foot', v).innerHTML = ownedFoot(o) + btn('جوایز من', 'next:/history/prizes', 'text'); $('.info .h1', v).focus({ preventScroll: true });
+        $('.foot', v).innerHTML = ownedFoot(o) + btn('جوایز من', 'next:/history', 'text'); $('.info .h1', v).focus({ preventScroll: true });
       },
     },
   };

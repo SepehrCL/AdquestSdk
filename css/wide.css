@@ -74,6 +74,7 @@
 [data-wide] .tds { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 0; padding: 0; overflow: visible; } [data-wide] .td { width: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
 [data-wide] .td > .pic { flex: none; height: auto; aspect-ratio: 1.45; margin-bottom: -24px; border-radius: 0; } [data-wide] .td > .pic::after { content: ''; position: absolute; inset: 62% 0 -1px; background: linear-gradient(transparent, var(--surf) 92%); } [data-wide] .td > .have { top: 12px; right: 12px; }
 [data-wide] .td-b { position: relative; padding: 0 16px 14px; gap: 2px; } [data-wide] .td .go { height: 44px; margin-top: 10px; } [data-wide] .p-row { gap: 14px; margin-top: 12px; } .td > .pic img { transition: transform .4s var(--out); }
+[data-wide][data-tone=light] .td.td { background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); } /* کارت سفید، که عکس بدون خط توش محو بشه */
 /* تاریخچه: ردیف‌ها دو ستونه */
 [data-wide] .mine .rows { display: grid; grid-template-columns: repeat(var(--per), minmax(0, 1fr)); gap: 16px; } [data-wide] .mine .h2 { margin-top: 14px; } [data-wide] .mine > .h2:first-child { margin-top: 0; } [data-wide] .fls-row { margin: 0; padding: 0; gap: 8px; } [data-wide] .fls-row .fl > span { height: 36px; padding: 0 16px; border-radius: 18px; }
 [data-wide] .none.solo { min-height: calc(100cqh - 240px); } [data-wide] .ea { width: 196px; }
@@ -107,7 +108,7 @@
 
 /* ---------- پنجره‌ی اجرا: ویدیو، سؤال‌ها، جایزه، بازی و پخش زنده ----------
    خود صفحه عوض نمی‌شه و زیر یه لایه‌ی تیره می‌مونه. ‎--rh ارتفاع صحنه‌ست و ‎--rk نسبت پهنا به ارتفاعش */
-.dk-dim { position: absolute; z-index: 5; inset: 0; background: rgba(5,3,5,.84); opacity: 0; pointer-events: none; transition: opacity .25s; } .dk-dim.on { opacity: 1; pointer-events: auto; }
+.dk-dim { position: absolute; z-index: 5; inset: 0; background: rgba(5,3,5,.84); opacity: 0; pointer-events: none; transition: opacity .25s; } .dk-dim.on { opacity: 1; pointer-events: auto; } [data-tone=light] .dk-dim { background: var(--scrim); } /* همون تیرگی پشت جزئیات مأموریت */
 [data-wide] .view.bare { --rk: 1.6; --rf: 88px; --rh: min(84cqh - var(--rf), (100cqw - 96px) / var(--rk)); container: app / size; inset: 0; margin: auto; z-index: 6; width: calc(var(--rh) * var(--rk)); height: calc(var(--rh) + var(--rf)); border-radius: 18px; background: var(--bar); box-shadow: 0 0 0 1px var(--s4), 0 30px 90px rgba(0,0,0,.6); overflow: hidden auto; }
 [data-wide] .view.bare:is(.v-ticket, .v-won, .v-game, :has(> .win)) { --rf: 0px; --rk: .66; --rh: min(84cqh, 780px); } [data-wide] .view.v-live { --rf: 0px; --rh: min(84cqh, (100cqw - 96px) / var(--rk)); --rk: .62; }
 .dk-run { height: 100%; display: flex; flex-direction: column; background: var(--bar); } .dk-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--night); }
@@ -159,8 +160,9 @@
 [data-tall] .hero.full > .hero-pic { left: 0; right: auto; width: 52%; } [data-tall] .hero.full > .hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--shade), color-mix(in srgb, var(--shade) 40%, transparent) 28%, transparent 56%); } [data-tall] .hero.full .hero-pic img { object-position: 0 10%; }
 @container app (max-width: 900px) { [data-wide] .view.bare:not(.v-ticket, .v-won, .v-game, .v-live) { --rk: .92; --rh: min(84cqh - var(--rf), (100cqw - 48px) / var(--rk)); } .dk-main { --per: 2; } [data-wide] .dk-hero { height: 300px; } .dk-hero h2 { font: var(--display-s); } .dk-hero-b { inset: auto 26px 26px auto; width: 54%; } .dk-hero-a { left: 6%; width: 31%; } .dk-bar .dk-tabs button { padding: 0 10px; } .dk-tabs button::after { inset-inline: 10px; } }
 /* پنجره که باریک می‌شه: اول دو کارت و یه تیکه از سومی، بعد عکس پنجره و تصویر بازی‌ها جمع‌تر، تا جایی که چیدمان گوشی بیاد (js/wide.js) */
+@container app (max-width: 1400px) { [data-wide] .mine .rows { --per: 2; } } /* اسم جایزه و وضعیتش توی یه خط جا بشن */
 @container app (max-width: 1060px) { .dk-main { --per: 2; } [data-size=tablet] .dk-row { --peek: .4; } }
-@container app (max-width: 860px) { [data-size=tablet] .dk-row { --peek: .15; } [data-wide] > * { --cut: 37%; } [data-wide] .pz .buy .btn { padding: 0 8px; font: var(--label-l); white-space: nowrap; } .dk-game { height: 250px; } .ga-o { transform: scale(.62); } .ga-moon { width: 64px; height: 64px; top: 18px; } }
+@container app (max-width: 860px) { [data-wide] .mine .rows { --per: 1; } [data-size=tablet] .dk-row { --peek: .15; } [data-wide] > * { --cut: 37%; } [data-wide] .pz .buy .btn { padding: 0 8px; font: var(--label-l); white-space: nowrap; } .dk-game { height: 250px; } .ga-o { transform: scale(.62); } .ga-moon { width: 64px; height: 64px; top: 18px; } }
 @media (hover: hover) { @container app (max-width: 860px) { .dk-game:not(:hover, :focus-visible) .ga-o { transform: scale(.74); } } }
 @container app (max-width: 1180px) { [data-size=desktop] .dk-main { --per: 2; } .dk-game { height: 280px; } }
 @container app (min-width: 1640px) { .dk-main { --per: 4; } }
@@ -168,3 +170,9 @@
 @container app (min-width: 1400px) { .dk-hero { height: 348px; } .dk-slides > button { top: 154px; } .dk-hero h2 { font: var(--display-l); } .dk-hero-a .stk { width: min(100%, calc(258px * var(--ar, 1))); } }
 @container app (max-height: 690px) { [data-wide] .mg-o { gap: 4px; padding-bottom: 72px; } [data-wide] .mg-o .btn { min-height: 48px; } }
 @container app (max-height: 720px) { [data-size=desktop] .dk-mine button:nth-of-type(n + 4) { display: none; } }
+/* برندهای روشن: دکمه و برچسب روی عکس سفیدن، مثل نسخه‌ی گوشی، و سایه‌ها سبک‌ترن */
+[data-wide][data-tone=light] .view.bare .top .round.round, [data-wide][data-tone=light] .view .top .chip.chip { background: var(--glass); color: var(--on-glass); }
+[data-wide][data-tone=light] .view.bare.v-quiz .top .round.round { background: var(--s1); color: var(--ink); }
+[data-wide][data-tone=light] .dk-card.is-got .dk-art { filter: saturate(.6) opacity(.62); }
+[data-wide][data-tone=light] .dk-slide > button { box-shadow: 0 0 0 1px var(--line), 0 4px 14px var(--drop); }
+[data-wide][data-tone=light] .bd-t { box-shadow: inset 0 0 0 100cqw rgba(0,0,0,.18); } [data-wide][data-tone=light] .bd-t > * { position: relative; } [data-wide][data-tone=light] .bd-t > .top { position: absolute; }

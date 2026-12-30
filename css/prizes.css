@@ -70,6 +70,7 @@
 @media (prefers-reduced-motion: no-preference) { .gm i { animation: fill .9s var(--out) .35s backwards; } .pz-pic:not(.morph) .pic { animation: zoom .6s var(--out) backwards; } .pz-b { animation: up .5s var(--out); } .pz-b > * { animation: rise .5s var(--out) .14s backwards; } }
 @keyframes zoom { from { transform: scale(1.12); } }
 @container app (max-width: 359px) { .rf > .pic { width: 80px; height: 80px; } .rf { gap: 10px; min-height: 100px; } .w-card { padding: 10px 12px 6px; } .w-n { gap: 5px; } .w-n .i, .w-n svg { width: 22px; height: 22px; } .seg button .i { display: none; } }
+/* «مأموریت‌های انجام‌شده» بلنده؛ توی گوشی بدون آیکون، دورش جا می‌مونه */ @container app (max-width: 479px) { .v-history .seg button .i { display: none; } }
 @container app (max-height: 700px) { .pz-pic { height: min(82cqw, 27cqh); } .pz-m, .pz .step { margin-top: 8px; } }
 .tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .mseg { flex: 1 0 auto; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 16px; } .mseg button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 12px; color: var(--mute); white-space: nowrap; transition: background .25s, color .25s; } .mseg [aria-pressed=true] { background: var(--s4); color: var(--ink); }

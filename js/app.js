@@ -1,6 +1,6 @@
 // مسیرها، جابه‌جایی بین صفحه‌ها و کلیک‌ها
 const ROUTES = [
-  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/live\/([\w-]+)$/, 'live'], [/^\/ticket$/, 'ticket'], [/^\/game\/([\w-]+)$/, 'game'], [/^\/game\/([\w-]+)\/board$/, 'board'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(prizes))?$/, 'history'], [/^\/won$/, 'won'],
+  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/live\/([\w-]+)$/, 'live'], [/^\/ticket$/, 'ticket'], [/^\/game\/([\w-]+)$/, 'game'], [/^\/game\/([\w-]+)\/board$/, 'board'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(quests|prizes))?$/, 'history'], [/^\/won$/, 'won'],
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
 const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['history', '/history', 'تاریخچه', 'history']];
@@ -64,7 +64,7 @@ function render() {
 }
 
 // مأموریت روی همون بخشی باز می‌شه که ازش اومدی
-const under = (s) => stack.slice(0, idx).reverse().find((p) => p === '/' || p === '/history') || (Store.s.done[s.quest] ? '/history' : '/');
+const under = (s) => stack.slice(0, idx).reverse().find((p) => p === '/' || p === '/history/quests') || (Store.s.done[s.quest] ? '/history/quests' : '/');
 function openPop(s) {
   origin = null; document.title = `${s.title} | ${DATA.club}`;
   if (popup?.quest === s.quest) { // یه قدمش تموم شده: فقط محتواش تازه می‌شه

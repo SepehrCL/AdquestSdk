@@ -1,10 +1,10 @@
-// تاریخچه: مأموریت‌های تموم‌شده و جوایز من
+// تاریخچه: اول جوایز من، بعد مأموریت‌های انجام‌شده
 const expired = (o) => !o.active && deliveryOf(o) !== DELIVERY.contact && Date.now() > o.at + DATA.codeDays * DAY; // مهلت کدش گذشته
 const toUse = (o) => !o.active && !expired(o) && !!deliveryOf(o).action; // جایزه‌ای که هنوز باید فعالش کنه
 const unusedPrize = () => ownedNow().some(toUse) || myRaffles().some(freshWin);
 const HISTORY = {
-  quests: { path: '/history', label: 'انجام‌شده‌ها', icon: (n) => icon('check', n, 2.6), body: doneList },
-  mine: { path: '/history/prizes', label: 'جوایز من', icon: (n) => icon('gift', n), dot: unusedPrize, body: mineList },
+  mine: { path: '/history', label: 'جوایز من', icon: (n) => icon('gift', n), dot: unusedPrize, body: mineList },
+  quests: { path: '/history/quests', label: 'مأموریت‌های انجام‌شده', icon: (n) => icon('check', n, 2.6), body: doneList },
 };
 
 function doneList() {
@@ -49,7 +49,7 @@ function raffleSheet(id) {
 
 // فیلتر تا وقتی توی همین بخش و صفحه‌ی قرعه‌کشی‌هاشه می‌مونه؛ از جای دیگه که بیای، اول «همه» رو می‌بینی
 Screens.history = (sub) => (cur && ['history', 'raffle', 'live'].includes(cur.name) || (mineBy = 'all')) && segPage({
-  tab: 'history', title: 'تاریخچه', kinds: HISTORY, start: sub === 'prizes' ? 'mine' : 'quests',
+  tab: 'history', title: 'تاریخچه', kinds: HISTORY, start: sub === 'quests' ? 'quests' : 'mine',
   act: (root) => ({
     mine: (k) => {
       const b = $(`.fl[data-act="mine:${k}"]`, root); if (k === mineBy) return; mineBy = k; buzz(8); $$('.fl', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
