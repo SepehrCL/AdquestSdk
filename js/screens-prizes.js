@@ -72,8 +72,8 @@ function raffleTile(r, i) {
   const have = Store.chancesOf(r).length, badge = have ? `<span class="have">${icon('ticket', 18)}${fa(have)}<span class="sr"> بلیت داری</span></span>` : '', side = peopleTag(r), to = `/raffle/${r.id}`;
   if (isLive(r)) return tile(r, i, to, { badge, side, price: liveTag, cta: cta('تماشا کن') });
   if (isPast(r)) { // تموم‌شده: جای قیمت، وضعیت خود کاربر. دکمه‌ی رنگی فقط وقتیه که برده و هنوز جایزه‌ش رو نگرفته
-    const k = resultOf(r), label = k === 'won' ? (freshWin(r) ? 'گرفتن جایزه' : 'دیدن جایزه') : k === 'wait' ? 'دیدن کدها' : r.winners ? 'دیدن برنده‌ها' : 'دیدن جزئیات';
-    return tile(r, i, to, { badge, side, price: resultTag(r), cls: k === 'lost' || k === 'none' ? 'is-over' : '', cta: cta(label, !freshWin(r)) });
+    const k = resultOf(r);
+    return tile(r, i, to, { badge, side, price: resultTag(r), cls: k === 'lost' || k === 'none' ? 'is-over' : '', cta: cta('دیدن نتیجه', !freshWin(r)) });
   }
   return tile(r, i, to, { badge, side, price: `<span class="cost">${tokenIcon(20)}${plus(-r.price)}<span class="sr"> توکن برای هر بلیت قرعه‌کشی</span><span class="get" aria-hidden="true">${icon('ticket', 20)}${plus(1)}</span></span>`, cta: cta('خرید بلیت') });
 }
