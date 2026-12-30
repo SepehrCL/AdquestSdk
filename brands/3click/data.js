@@ -54,7 +54,7 @@ BRANDS['3click'] = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-credit', title: '۱۰۰ هزار تومان اعتبار', short: '۱۰۰ هزار تومان', desc: 'برای پرواز، هتل یا تور بعدیت.', image: 'media/prizes/credit.webp', delivery: 'auto' }, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-credit', title: '۱۰۰ هزار تومان اعتبار', short: 'اعتبار رایگان', desc: 'برای پرواز، هتل یا تور بعدیت.', image: 'media/prizes/credit.webp', delivery: 'code' }, until: '2027-01-20',
       title: 'دنیا رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی سفر.',
       quiz: [

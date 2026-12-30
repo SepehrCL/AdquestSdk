@@ -55,7 +55,7 @@ BRANDS.ecotrust = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-day', title: 'یک روز اکوتراست رایگان', short: '۱ روز رایگان', desc: 'همه‌ی تحلیل‌ها، برای یک روز.', image: 'media/prizes/month.webp', delivery: 'auto' }, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-day', title: 'یک روز اشتراک رایگان', short: 'اشتراک رایگان', desc: 'همه‌ی تحلیل‌ها، برای یک روز.', image: 'media/prizes/month.webp', delivery: 'code' }, until: '2027-01-20',
       title: 'بازار رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی طلا و سرمایه‌گذاری.',
       quiz: [

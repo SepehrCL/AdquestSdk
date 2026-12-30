@@ -57,7 +57,7 @@ BRANDS.tapsi = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'wine', art: 'quiz', prize: { id: 'free-ride', title: 'یک سفر رایگان', short: '۱ سفر رایگان', desc: 'سفر بعدیت با تپسی رایگانه.', image: 'media/prizes/trip.webp', delivery: 'auto' }, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'wine', art: 'quiz', prize: { id: 'free-ride', title: 'یک سفر رایگان', short: 'سفر رایگان', desc: 'سفر بعدیت با تپسی رایگانه.', image: 'media/prizes/trip.webp', delivery: 'code' }, until: '2027-01-20',
       title: 'تهران رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی جاهای معروف تهران.',
       quiz: [

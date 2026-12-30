@@ -208,7 +208,7 @@ button.hero { transition: transform .3s var(--spring); } button.hero:active { tr
 @container app (max-height: 660px) { .stage { --h: 19cqh; } .wk { padding-top: 12px; } .wk-7 img { max-height: 78px; } .pop .foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .printer { --k: .66; min-height: 264px; } .tk > .shout { margin-top: calc(14px + env(safe-area-inset-top)); } .coin3d { width: 15cqh; } .got { margin-top: 2px; } .got > span { height: 40px; padding: 0 12px; } .won-pic { width: 30cqh; } .meter { margin-bottom: 4px; } }
 @container app (max-width: 359px) { .strip { gap: 8px; padding: 0 18px 0 14px; } .hero-go { padding: 0 11px; } .hero-p { gap: 6px; } .hero-p > span { gap: 3px; } .hero-r { gap: 6px; } }
 @container app (max-width: 359px) { .head { gap: 8px; } .logo { flex: 0 1 80px; min-width: 0; } .balance > span { padding: 0 8px; gap: 5px; } }
-@container app (max-width: 374px) { .row-p.is-gift { margin-inline-start: -8px; } } /* روی گوشی باریک هم اسم مأموریت یه خط بمونه */
+@container app (max-width: 374px) { .row-p.is-gift { margin-inline: -8px -4px; } } /* روی گوشی باریک هم اسم مأموریت یه خط بمونه */
 @container app (max-width: 359px) { .pays > div { gap: 8px; padding: 8px; } .pays .i { width: 24px; height: 24px; } .row { gap: 10px; padding-left: 12px; } .row .tags { gap: 0 8px; } .row .tags > span { gap: 3px; } .row .wb { gap: 6px; } .row .wb > span { gap: 2px; } .row .wb i { width: 6px; } }
 
 /* حالت دوم: منو بالا. سربرگ و منو بالای صفحه می‌مونن و محتوا از زیرشون رد می‌شه */

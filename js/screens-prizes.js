@@ -91,20 +91,28 @@ const prizeRow = (id, title, xs) => (!xs.length ? '' : wide() ? dkSec(id, title,
 const gemBanner = (x, i, tone = 'c-main') => { const miss = x.price - Store.s.gems; return `<button type="button" class="hero ${tone} hero-rf ${banFull(x)}" data-act="go:/item/${x.id}" style="--i:${i}${banShade(x)}"><span class="hero-pic">${pic({ ...x, image: x.banner || x.image })}</span>
   <span class="hero-b"><span class="h1">${x.title}</span><span class="hero-r"><span><span class="hero-m">${miss > 0 ? `${fa(miss)} جم کم داری` : 'قیمت'}</span><span class="hero-p"><span>${gemIcon()}${fa(x.price)} جم</span></span></span><span class="hero-go">${miss > 0 ? 'دیدن جایزه' : 'خرید'}</span></span></span></button>`; };
 const gemBanners = () => { const xs = shopList().filter((x) => !Store.bought(x)).slice(0, 3); return wide() ? dkSlides(xs) : slider(xs, gemBanner); };
-// هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت.
-// روی دسکتاپ تب نیست و هر دو توی یه صفحه‌ان (all): قرعه‌کشی‌ها، زیرش ردیف فروشگاه جم، ته صفحه انجام‌شده‌ها. گوشی و آیپد همون دو تا تب رو دارن
-const onePage = () => wide() && picked() === 'desktop' && !!DATA.prizeRows && shopOn();
+// هر دو تب گوشی و آیپد یه چیدمان دارن: بنرها، زیرش یه ردیف کارت
+const openRaffles = () => raffleList().filter((r) => !isPast(r)), overRaffles = () => rafflesNow().filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
 const shopRow = () => prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2)));
-const toShop = (root, behavior = 'auto') => $('#shop', root)?.scrollIntoView({ block: 'start', behavior });
 const ROWS = {
-  all: () => ROWS.token(shopRow() || `<section class="dk-sec" id="shop"><h2 class="h2">فروشگاه جم</h2>${emptyBox('shop', false)}</section>`),
   token: (mid = '') => {
-    const open = raffleList().filter((r) => !isPast(r)), over = rafflesNow().filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
+    const open = openRaffles(), over = overRaffles();
     return (open.length ? banners() : emptyBox('raffles', !over.length && !mid)) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + mid + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
   },
   gem: () => (shopList().length ? '' : emptyBox('shop')) + gemBanners() + shopRow(),
 };
-const shopPath = () => (shopOn() && !onePage() ? '/prizes/gem' : '/prizes');
+// دسکتاپ: همه‌چیز توی یه صفحه‌ست (قرعه‌کشی‌ها، زیرش فروشگاه جم، آخر انجام‌شده‌ها) و بالاش مثل مأموریت‌ها فیلتر داره. هر فیلتر فقط کارت‌های خودش رو نشون می‌ده
+const onePage = () => wide() && picked() === 'desktop' && !!DATA.prizeRows;
+const deskKinds = () => {
+  const only = (xs, card, none) => (xs.length ? dkGrid(xs.map((x, i) => card(x, i + 1))) : emptyBox(none));
+  return {
+    all: { path: '/prizes', label: 'همه', body: () => ROWS.token(!shopOn() ? '' : shopRow() || `<section class="dk-sec" id="shop"><h2 class="h2">فروشگاه جم</h2>${emptyBox('shop', false)}</section>`) },
+    raffles: { path: '/prizes/raffles', label: 'قرعه‌کشی‌ها', body: () => only(openRaffles(), raffleTile, 'raffles') },
+    ...(shopOn() && { gem: { path: '/prizes/gem', label: 'فروشگاه جم', body: () => only(shopList(), gemTile, 'shop') } }),
+    ...(overRaffles().length && { over: { path: '/prizes/over', label: 'قرعه‌کشی‌های انجام‌شده', body: () => only(overRaffles(), raffleTile, 'raffles') } }),
+  };
+};
+const shopPath = () => (shopOn() ? '/prizes/gem' : '/prizes');
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
@@ -142,10 +150,7 @@ function segPage({ tab, title, kinds, start, after = '', act, cls = '' }) {
 }
 Screens.prizes = (sub) => {
   const rows = DATA.prizeRows, [token, gem] = ['token', 'gem'].map((k) => (rows ? { ...KINDS[k], body: ROWS[k] } : KINDS[k]));
-  if (onePage()) { // کسی که از «برو به فروشگاه جم» بیاد، مستقیم سر ردیف فروشگاه می‌ره
-    const p = segPage({ tab: 'prizes', title: 'جوایز', kinds: { token: { ...token, body: ROWS.all } }, cls: 'p-all' }), mount = p.mount;
-    p.mount = function (root) { mount.call(this, root); if (sub === 'gem' && !root.scrollTop) toShop(root); }; return p;
-  }
+  if (onePage()) return segPage({ tab: 'prizes', title: 'جوایز', kinds: deskKinds(), start: sub, cls: 'p-all' });
   return segPage({ tab: 'prizes', title: 'جوایز', kinds: { token, ...(shopOn() ? { gem } : {}) }, start: sub || 'token', cls: rows ? 'p-all' : '' });
 };
 
@@ -250,7 +255,7 @@ const RESULTS = { won: 'برنده شدی', lost: 'برنده نشدی', wait: '
 const resultTag = (r) => { const k = resultOf(r); return `<span class="res r-${k}">${k === 'won' ? icon('check', 16, 3) : ''}${RESULTS[k]}</span>`; };
 const winnersBox = (r) => { const me = winCode(r); return `<section class="wins"><div class="my-h"><b>برنده‌ها</b><span class="cnt">${fa(r.winners.length)}</span></div><ul>${r.winners.map(([name, code]) => `<li class="${code === me ? 'me' : ''}"><span>${code === me ? 'تو' : esc(name)}</span>${codeTag(code)}</li>`).join('')}</ul></section>`; };
 function endedPage(r) {
-  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o), from = stack[idx - 1] === '/prizes' ? '/prizes' : '/history'; // از هر جا اومده، بستن همون‌جا برمی‌گرده
+  const k = resultOf(r), o = k === 'won' && Store.winOf(r), over = o && expired(o), from = /^\/prizes/.test(stack[idx - 1]) ? stack[idx - 1] : '/history'; // از هر جا اومده، بستن همون‌جا برمی‌گرده
   const say = { won: `تبریک! کد ${codeTag(winCode(r) || '')} برنده شد.`, lost: Store.chancesOf(r).length > 1 ? 'این بار بلیت‌هات برنده نشدن.' : 'این بار بلیتت برنده نشد.', none: 'توی این قرعه‌کشی بلیت نداشتی.' };
   return {
     title: r.title, act: { activate },

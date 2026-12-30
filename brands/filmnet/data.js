@@ -40,7 +40,7 @@ BRANDS.filmnet = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'violet', art: 'quiz', prize: { id: 'free-day', title: 'یک روز فیلم‌نت رایگان', short: '۱ روز رایگان', desc: 'هر چی دوست داری تماشا کن.', image: 'media/prizes/day.webp', delivery: 'auto' }, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'violet', art: 'quiz', prize: { id: 'free-day', title: 'یک روز اشتراک رایگان', short: 'اشتراک رایگان', desc: 'هر چی دوست داری تماشا کن.', image: 'media/prizes/day.webp', delivery: 'code' }, until: '2027-01-20',
       title: 'سینما رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی فیلم و سینما.',
       quiz: [

@@ -43,7 +43,7 @@
 .dk-slides { position: relative; } [data-wide] .bans { gap: 12px; margin: 0; padding: 0; border-radius: 24px; } .dk-slides > button { position: absolute; z-index: 2; top: 146px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--glass); color: var(--on-glass); opacity: 0; transition: opacity .2s; } .dk-prev { right: -14px; } .dk-next { left: -14px; } .dk-slides:hover > button, .dk-slides > button:focus-visible { opacity: 1; } @media (hover: none) { .dk-slides > button { display: none; } }
 
 /* ---------- کارت‌ها ---------- */
-.dk-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; scroll-margin-top: 84px; } .dk-sec > .h2 { margin: 0; } :is(.strip, .dk-hero) + .dk-sec { margin-top: 0; } .dk-slides + .dk-sec { margin-top: -4px; } /* اولین بخش نزدیک بنر می‌شینه */
+.dk-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; } .dk-sec > .h2 { margin: 0; } :is(.strip, .dk-hero) + .dk-sec { margin-top: 0; } .dk-slides + .dk-sec { margin-top: -4px; } /* اولین بخش نزدیک بنر می‌شینه */
 .dk-grid { display: grid; grid-template-columns: repeat(var(--per), minmax(0, 1fr)); gap: 16px; } .dk-games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* ردیف کارت‌ها. دسکتاپ: همیشه چند کارت کامل (--per)، پس هر دو سرش با بنر هم‌ترازه و بقیه با فلش میان.
    آیپد لمسیه: یه تیکه از کارت بعدی هم پیداست (--peek) که معلوم باشه ادامه داره */

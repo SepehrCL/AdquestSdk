@@ -1,6 +1,6 @@
 // مسیرها، جابه‌جایی بین صفحه‌ها و کلیک‌ها
 const ROUTES = [
-  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/live\/([\w-]+)$/, 'live'], [/^\/ticket$/, 'ticket'], [/^\/game\/([\w-]+)$/, 'game'], [/^\/game\/([\w-]+)\/board$/, 'board'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(quests|prizes))?$/, 'history'], [/^\/won$/, 'won'],
+  [/^\/$/, 'home'], [/^\/prizes(?:\/(gem|raffles|over))?$/, 'prizes'], [/^\/raffle\/([\w-]+)$/, 'raffle'], [/^\/live\/([\w-]+)$/, 'live'], [/^\/ticket$/, 'ticket'], [/^\/game\/([\w-]+)$/, 'game'], [/^\/game\/([\w-]+)\/board$/, 'board'], [/^\/item\/([\w-]+)$/, 'item'], [/^\/history(?:\/(quests|prizes))?$/, 'history'], [/^\/won$/, 'won'],
   [/^\/q\/([\w-]+)$/, 'quest'], [/^\/q\/([\w-]+)\/(?:play)$/, 'play'], [/^\/q\/([\w-]+)\/(?:quiz)$/, 'quiz'], [/^\/q\/([\w-]+)\/(?:survey)$/, 'survey'], [/^\/done\/([\w-]+)$/, 'done'],
 ];
 const TABS = [['home', '/', 'مأموریت‌ها', ''], ['prizes', '/prizes', 'جوایز', 'gift'], ['history', '/history', 'تاریخچه', 'history']];
@@ -169,7 +169,7 @@ const ACTS = {
   go: (p, b) => { const k = b?.classList.contains('td') ? b : $('.stk, .pic', b); origin = k && !k.closest('.strip') ? k.getBoundingClientRect() : null; opener = b; if (p !== here()) go(p); opener = null; },
   // بستن یه صفحه، برمی‌گرده به همون بخشی که ازش باز شده
   back: (p, b) => { if (cur.bare && base && cur.name !== 'board' && (!b || b.closest('.top'))) { back(base.path); return; } const from = stack[idx - 1]; back(['raffle', 'item', 'ticket'].includes(cur.name) && /^\/(?:$|prizes|history)/.test(from || '') ? from : p); }, next: (p) => go(p, { replace: true }), home: () => back('/'), drop: () => { if (popup) back(cur.path); },
-  tab: (p) => { if (p === '/prizes/gem' && cur.tab === 'prizes' && onePage()) { toShop(cur.el, calm.matches ? 'auto' : 'smooth'); return; } if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
+  tab: (p) => { if (p === here()) { cur.el.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p === '/') back('/'); else go(p, { replace: idx > 0 && stack[idx - 1] === '/' && !!cur.tab }); },
   size: (k) => setSize(k), slide: (d, b) => slide(d, b), shift: (d, b) => shift(+d, b), tix: (d, b) => moveTix(+d, b), dim: () => { if (cur.name !== 'quiz') $('.top :is([data-act^="back"], [data-leave])', cur.el)?.click(); }, // بیرون پنجره؛ وسط سؤال‌ها کاری نمی‌کنه که جواب‌ها نپرن
   menu: (at) => {
     if (at === menuAt()) return; Store.s.menu = at; Store.save(); $('#app').dataset.menu = at; buzz(10);

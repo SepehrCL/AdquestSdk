@@ -73,7 +73,7 @@ const dkPage = ({ tab, title, xs, at, attr = 'data-kind', cls = '', body }) => `
 const cardMeta = (q) => { const s = Store.s; return s.done[q.id] ? `${faDay(s.done[q.id])} انجام شد` : q.type === 'video' ? `ویدیو، ${fa(q.video.seconds)} ثانیه` : q.type === 'daily' && !Store.dailyReady() ? 'امروز رو گرفتی' : partOf(q) > 0 ? partText(q) : { quiz: () => `کوییز، ${fa(q.quiz.length)} سؤال`, survey: () => `نظرسنجی، ${fa(q.questions.length)} سؤال`, profile: () => 'پروفایل، ۳ قدم', daily: () => 'هر روز، تا ۷ روز', invite: () => 'برای هر دوست تازه' }[q.type](); };
 function questGo(q) {
   const at = `go:/q/${q.id}`;
-  if (Store.s.done[q.id]) return q.type === 'video' ? ['دوباره ببین', at + '/play', 'soft'] : [q.type === 'quiz' || q.type === 'survey' ? 'دیدن جواب‌ها' : 'دیدن جزئیات', at, 'soft'];
+  if (Store.s.done[q.id]) return giftCode(q) ? ['دیدن کد جایزه', at, 'soft'] : q.type === 'video' ? ['دوباره ببین', at + '/play', 'soft'] : [q.type === 'quiz' || q.type === 'survey' ? 'دیدن جواب‌ها' : 'دیدن جزئیات', at, 'soft'];
   if (q.type === 'daily' && !Store.dailyReady()) return ['فردا بیا', at, 'soft'];
   return { video: [seenOf(q) ? 'ادامه‌ی ویدیو' : 'پخش ویدیو', at + '/play'], quiz: ['شروع کوییز', at + '/quiz'], survey: [surveyDone(q) ? 'ادامه‌ی نظرسنجی' : 'شروع نظرسنجی', at + '/survey'], profile: ['تکمیل پروفایل', at], daily: ['گرفتن جایزه', at], invite: ['دعوت دوستان', at] }[q.type];
 }

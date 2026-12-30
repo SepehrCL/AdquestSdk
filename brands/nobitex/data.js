@@ -53,7 +53,7 @@ BRANDS.nobitex = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-fee', title: 'یک روز بدون کارمزد', short: 'کارمزد صفر', desc: 'یک روز، معامله‌هات کارمزد نداره.', image: 'media/prizes/fee.webp', delivery: 'auto' }, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-fee', title: 'یک روز بدون کارمزد', short: 'کارمزد صفر', desc: 'یک روز، معامله‌هات کارمزد نداره.', image: 'media/prizes/fee.webp', delivery: 'code' }, until: '2027-01-20',
       title: 'رمزارز رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی رمزارزها.',
       quiz: [

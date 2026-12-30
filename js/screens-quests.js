@@ -3,14 +3,16 @@ const Screens = {};
 const gain = (q, k) => (payOf(q)[k] || 0) + (q.type === 'daily' && Store.s.done[q.id] ? 6 * (payOf(q.day)[k] || 0) : 0); // هفت روز که کامل شد، جایزه‌ی بزرگ با جمع روزهای قبلش
 // جایزه‌ی هر مأموریت آزاده: فقط توکن، فقط جم، هر دو، یا یه جایزه‌ی مستقیم (prize توی data.js). هر جا که جایزه نشون داده می‌شه از همین‌ها میاد
 const paysOf = (q) => [['tokens', 'توکن', tokenIcon, 'برای قرعه‌کشی'], ['gems', 'جم', gemIcon, 'برای فروشگاه جم']].map(([k, unit, ic, use]) => ({ n: gain(q, k), unit, ic, use })).filter((x) => x.n);
-const payWords = (q) => [...paysOf(q).map((x) => `${fa(x.n)} ${x.unit}`), q.prize?.title].filter(Boolean).join(' و ');
+const payWords = (q) => [...paysOf(q).map((x) => `${fa(x.n)} ${x.unit}`), q.prize && giftName(q)].filter(Boolean).join(' و ');
 const giftBox = (cls = '') => `<span class="gift ${cls}">${img(DATA.art.prize || DATA.art.win)}</span>`; // جایزه‌ی قطعی توی مأموریت‌ها همیشه یه هدیه‌ست با اسم کوتاهش؛ عکس خودش توی «جوایز من» میاد
-const giftName = (q) => q.prize.short || q.prize.title;
+const giftName = (q) => (!Store.s.done[q.id] && q.prize.short) || q.prize.title; // قبلش اسم کوتاه («اشتراک رایگان»)، بعد از گرفتن اسم کامل («یک روز اشتراک رایگان»)
+const giftHad = (q) => (q.prize && Store.s.done[q.id] ? Store.s.owned.find((o) => o.id === q.prize.id) : null); // جایزه‌ای که از این مأموریت گرفته
+const giftCode = (q) => { const o = giftHad(q); return o && !expired(o) ? codeOf(o) : ''; };
 const payMark = (q, s) => (q.prize ? giftBox() : (paysOf(q)[0]?.ic || tokenIcon)(s)); // یه شکل برای کل جایزه: هدیه، توکن یا جم
 const payBits = (q, s = 18, unit = false) => paysOf(q).map((x) => `<span>${x.ic(s)}${plus(x.n)}${unit ? ` ${x.unit}` : `<span class="sr"> ${x.unit}</span>`}</span>`).join('') + (q.prize ? `<span>${giftBox('gift-s')}${giftName(q)}</span>` : '');
 const rewardChips = (q) => {
-  const got = Store.s.done[q.id], xs = paysOf(q).map((x) => [x.ic(28), `${plus(x.n)} ${x.unit}`, got ? 'گرفتی' : x.use]); if (q.prize) xs.push([wide() ? giftBox() : giftIcon(28), q.prize.title, got ? 'به حسابت اضافه شد' : 'جایزه‌ی قطعی، بدون قرعه‌کشی']);
-  return `<div class="pays ${xs.length === 1 ? 'one' : ''}">${xs.map(([ic, t, d]) => `<div>${ic}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`;
+  const got = Store.s.done[q.id], xs = paysOf(q).map((x) => [x.ic(28), `${plus(x.n)} ${x.unit}`, got ? 'گرفتی' : x.use]), o = giftHad(q); if (q.prize) xs.push([wide() ? giftBox() : giftIcon(28), giftName(q), o ? (expired(o) ? `کدش ${codeUntil(o)} منقضی شد` : prizeNote(o)) : got ? 'گرفتی' : 'جایزه‌ی قطعی، بدون قرعه‌کشی']);
+  return `<div class="pays ${xs.length === 1 ? 'one' : ''}">${xs.map(([ic, t, d]) => `<div>${ic}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>${giftCode(q)}`; // کد جایزه بعد از تموم شدن هم همین‌جا می‌مونه
 };
 const ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم'];
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
@@ -91,7 +93,7 @@ Screens.quest = (id) => {
   }
   if (q.type === 'quiz') {
     kind = [['ask', `${fa(q.quiz.length)} سؤال`]];
-    body = steps(done ? q.quiz.map((x) => [1, x.q, x.a[0]]) : [[0, `به ${fa(q.quiz.length)} سؤال جواب بده`, 'هر سؤال یه جواب درست داره'], [0, 'جایزه‌ت رو بگیر', 'همون لحظه می‌گیریش']]);
+    body = steps(done ? q.quiz.map((x) => [1, x.q, x.a[0]]) : [[0, `به ${fa(q.quiz.length)} سؤال جواب بده`, 'هر سؤال یه جواب درست داره'], [0, 'جایزه‌ت رو بگیر', q.prize && !DELIVERY[q.prize.delivery]?.auto ? 'کدش رو همون لحظه می‌گیری' : 'همون لحظه می‌گیریش']]);
     foot = btn('شروع کوییز', `go:/q/${id}/quiz`);
   }
   if (q.type === 'survey') {
@@ -119,7 +121,7 @@ Screens.quest = (id) => {
     foot = btn(icon('share', 20) + 'برای دوستت بفرست', 'share');
     extra.act = { share: () => shareInvite(q) };
   }
-  if (done) { foot = doneFoot(q); kind = [['check', faDay(done) + more('انجام شد')]]; } else if (q.type !== 'daily') { const d = daysTo(q.until); kind.push(['cal', d ? `${fa(d)} روز${more('مونده')}` : 'روز آخره']); }
+  if (done) { const o = giftHad(q); foot = (o && toUse(o) ? ownedFoot(o) : '') + doneFoot(q); if (o) extra.act = { ...extra.act, activate }; kind = [['check', faDay(done) + more('انجام شد')]]; } else if (q.type !== 'daily') { const d = daysTo(q.until); kind.push(['cal', d ? `${fa(d)} روز${more('مونده')}` : 'روز آخره']); }
   return { title: q.title, pop: true, quest: id, ...extra, html: questPop({ color: q.color, stage: sticker(q.art), kind, title: q.title, desc, body: (q.type === 'daily' ? '' : rewardChips(q)) + body, foot }) };
 };
 
@@ -326,9 +328,9 @@ Screens.done = (id) => {
   const more = (cls) => (next ? btn(`مأموریت بعدی: ${next.title}`, `next:/q/${next.id}`, cls) : '');
   return {
     title: 'آفرین', full: true, act: { activate },
-    html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main>${winMark(l)}<h1 class="shout ${q.type === 'daily' || o ? 'sm' : ''}">${o ? x.title : q.type === 'daily' ? 'هفت روز کامل شد!' : 'آفرین!'}</h1>${o ? `${x.desc ? `<p class="lead">${x.desc}</p>` : ''}<div class="got"><span>${icon('check', 18, 3)}${deliveryOf(o).auto ? prizeNote(o) : 'مال توئه'}</span></div>` : `<p class="sr">${payText(l)} گرفتی</p>`}
+    html: `<div class="win c-main">${beam()}<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div><main>${winMark(l)}<h1 class="shout ${q.type === 'daily' || o ? 'sm' : ''}">${o ? x.title : q.type === 'daily' ? 'هفت روز کامل شد!' : 'آفرین!'}</h1>${o ? `${x.desc ? `<p class="lead">${x.desc}</p>` : ''}${deliveryOf(o).auto ? `<div class="got"><span>${icon('check', 18, 3)}${prizeNote(o)}</span></div>` : ''}` : `<p class="sr">${payText(l)} گرفتی</p>`}
       ${got ? `<div class="got" aria-hidden="true">${got}</div>` : ''}</main>
-      <section class="panel">${o ? `${deliveryOf(o).auto ? '' : `${codeOf(o)}<p>${prizeNote(o)}.</p>${use}`}${more(use ? 'soft' : 'primary')}${btn('جوایز من', 'next:/history', 'text')}`
+      <section class="panel">${o ? `${deliveryOf(o).auto ? '' : `${codeOf(o)}<p>${prizeNote(o)}.</p>${use}`}${more(use ? 'soft' : 'primary')}${use && next ? '' : btn('جوایز من', 'next:/history', 'text')}`
     : `<div class="panel-h"><b>الان <span data-total>${fa(w.from)}</span> ${w.unit} داری</b>${w.to ? `<button type="button" class="link" data-act="go:${w.to}">${w.link}</button>` : ''}</div><p>${w.say}</p>${w.p == null ? '' : `<div class="meter"><i style="--p:${w.p}"></i></div>`}
       ${more('primary') || (w.to ? btn(`برو سراغ ${w.link}`, `next:${w.to}`) : '')}${btn('برو سراغ مأموریت‌ها', 'back:/', 'text')}`}</section></div>`,
     async mount(root) {
