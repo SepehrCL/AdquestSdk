@@ -23,8 +23,8 @@ const KINDS = {
 // چند نفر شرکت کردن؛ توی نمونه، خود کاربر هم وقتی بلیت بگیره اضافه می‌شه
 const peopleOf = (r) => (r.people ? r.people + (DATA.demo && !isPast(r) && !isLive(r) && Store.chancesOf(r).length ? 1 : 0) : 0);
 const peopleTag = (r) => (peopleOf(r) ? `<small class="ppl">${icon('users', 16)}${fa(peopleOf(r))} نفر<span class="sr"> شرکت کردن</span></small>` : '');
-// تعداد بلیت‌های کاربر روی کارت و بنر، شکل یه بلیت کاغذی؛ از یکی بیشتر که باشه، یکی هم پشتش پیداست
-const haveTag = (r) => { const n = Store.chancesOf(r).length; return n ? `<span class="have ${n > 1 ? 'many' : ''}"><span>${fa(n)} بلیت<span class="sr"> داری</span></span></span>` : ''; };
+// تعداد بلیت‌های کاربر روی عکس کارت و بنر: آیکون بلیت و عدد کنارش
+const haveTag = (r) => { const n = Store.chancesOf(r).length; return n ? `<span class="have">${icon('ticket', 18)}${fa(n)}<span class="sr"> بلیت ${isPast(r) ? 'داشتی' : 'داری'}</span></span>` : ''; };
 // عکس banner کل بنر رو پر می‌کنه (آیتم بالا سمت چپ) و زیر نوشته‌ها نرم توی shade می‌ره: یه رنگ تیره از خود عکس، که نوشته‌ی سفید همیشه خونا بمونه. بدون banner، مثل بنر قرعه‌کشی توی رنگ برند محو می‌شه
 const banFull = (x) => (x.banner && !isLive(x) ? 'full' : ''), banShade = (x) => (banFull(x) ? `;--shade:${x.shade || 'var(--wine)'}` : '');
 // قرعه‌کشی اصلی: هم‌شکل بنر بالای مأموریت‌ها. عکس جایزه بالا توی رنگ برند محو می‌شه و جای دکمه، تایمر نشسته
@@ -145,13 +145,14 @@ const prizePage = ({ x, chip, body, foot, back: to, cls = '' }) => `<div class="
 
 const codeTag = (c, cls = '') => `<bdi class="rc ${cls}" dir="ltr">${esc(c)}</bdi>`;
 const raffleCodes = (r) => `<span class="codes">${Store.chancesOf(r).map((n) => codeTag(n)).join('')}</span>`; // نوار بالای پخش زنده
-// بلیت‌های کاربر توی صفحه‌ی هر قرعه‌کشی و پاپ‌آپ «جوایز من»: هر کد یه بلیت کاغذی، تازه‌ترین اول، و با انگشت جابه‌جا می‌شن. بعد از اعلام نتیجه، بلیت برنده زرد می‌مونه و میاد اول، بقیه طوسی
-const TICKET = { open: 'کد قرعه‌کشی', wait: 'منتظر نتیجه', won: 'برنده شد', lost: 'برنده نشد' };
+// بلیت‌های کاربر توی صفحه‌ی هر قرعه‌کشی و پاپ‌آپ «جوایز من»: کدها توی کادرهای کوچیک، تازه‌ترین اول، و با انگشت جابه‌جا می‌شن. بعد از اعلام نتیجه، کد برنده سبز می‌شه و میاد اول. آیکون راهنما می‌گه کدها به چه دردی می‌خورن
+const TICKET = { wait: 'منتظر نتیجه', won: 'برنده شد', lost: 'برنده نشد' };
 function myTickets(r, copy = true) {
-  const has = (c) => r.winners?.some(([, w]) => w === c), xs = [...Store.chancesOf(r)].reverse().sort((a, b) => !!has(b) - !!has(a)), many = xs.length > 1; if (!xs.length) return '';
-  const state = (c) => (!isPast(r) ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
-  return `<section class="myt"><div class="my-h"><b>${many ? 'بلیت‌های تو' : 'بلیت تو'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
-    <ul class="myt-l" tabindex="0" aria-label="بلیت‌های تو">${xs.map((c) => `<li class="t-${state(c)}">${codeTag(c)}<small>${TICKET[state(c)]}</small></li>`).join('')}</ul></section>`;
+  const has = (c) => r.winners?.some(([, w]) => w === c), xs = [...Store.chancesOf(r)].reverse().sort((a, b) => !!has(b) - !!has(a)), many = xs.length > 1, past = isPast(r); if (!xs.length) return '';
+  const state = (c) => (!past ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
+  return `<section class="myt"><div class="my-h"><b>${many ? 'بلیت‌های تو' : 'بلیت تو'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}<button type="button" class="hint" data-act="hint" aria-expanded="false" aria-label="این کدها به چه دردی می‌خورن؟">${icon('info', 20)}</button>${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
+    <p class="hint-t" hidden>هر بلیت یه کد داره که باهاش توی قرعه‌کشی شرکت ${past ? 'کردی' : 'می‌کنی'}. اگه کدت برنده بشه، جایزه مال توئه.${past ? '' : ' بلیت بیشتر، شانس بیشتر.'}</p>
+    <ul class="myt-l ${xs.length > 3 ? 'more' : ''}" tabindex="0" aria-label="کدهای بلیت‌های تو">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' ? icon('check', 16, 2.6) : ''}${codeTag(c)}${TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
 }
 
 // فعلاً خاموشه و برای قرعه‌کشی‌های بدون پخش زنده نگه داشته شده؛ با reel: true توی data.js روشن می‌شه.

@@ -168,6 +168,12 @@ const ACTS = {
     move($('.nav'), [{ transform: `translateY(${at === 'top' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 });
   },
   purse: () => purse(),
+  // آیکون راهنما: توضیح زیر عنوان رو باز و بسته می‌کنه
+  hint: (a, b) => {
+    const box = b.closest('section'), t = $('.hint-t', box), v = b.closest('.view'), f = v && $('.foot', v); t.hidden = !t.hidden; b.setAttribute('aria-expanded', !t.hidden); if (t.hidden) return;
+    const under = f ? box.getBoundingClientRect().bottom - f.getBoundingClientRect().top : 0; if (under > 0) v.scrollBy({ top: under, behavior: calm.matches ? 'auto' : 'smooth' }); // زیر دکمه‌ی پایین نمونه
+    move(t, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  },
   copycodes: (id, b) => ACTS.copy(Store.chancesOf(raffle(id)).join('، '), b),
   brand: (id) => { closeSheet(); swapBrand(id); },
   admin: () => adminPanel(), demo: (a, b) => demoAct(a, b),
