@@ -151,13 +151,14 @@ const TICKET = { wait: 'منتظر نتیجه', won: 'برنده شد', lost: '�
 function myTickets(r, copy = true, { info = true, all = false } = {}) {
   const has = (c) => r.winners?.some(([, w]) => w === c), xs = [...Store.chancesOf(r)].reverse().sort((a, b) => !!has(b) - !!has(a)), many = xs.length > 1; if (!xs.length) return '';
   const state = (c) => (!isPast(r) ? 'open' : !r.winners ? 'wait' : has(c) ? 'won' : 'lost');
-  return `<section class="myt"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${info ? `<button type="button" class="hint" data-act="hint:${r.id}" aria-haspopup="dialog" aria-label="کد بلیت چیه؟">${icon('info', 20)}</button>` : ''}${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
-    <ul class="${all ? 'myt-g' : `myt-l ${xs.length > 3 ? 'more' : ''}`}" ${all ? '' : 'tabindex="0"'} aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' ? icon('check', 16, 2.6) : ''}${codeTag(c)}${TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
+  const paper = DATA.paperTickets;
+  return `<section class="myt ${paper ? 'tix' : ''}"><div class="my-h"><b>${many ? 'بلیت‌های من' : 'بلیت من'}</b>${many ? `<span class="cnt">${fa(xs.length)}</span>` : ''}${info ? `<button type="button" class="hint" data-act="hint:${r.id}" aria-haspopup="dialog" aria-label="کد بلیت چیه؟">${icon('info', 20)}</button>` : ''}${copy ? `<button type="button" class="link" data-act="copycodes:${r.id}" aria-label="${many ? 'کپی همه‌ی کدها' : 'کپی کد'}">${icon('copy', 18)}<span>کپی</span></button>` : ''}</div>
+    <ul class="${all ? 'myt-g' : `myt-l ${xs.length > 3 ? 'more' : ''}`}" ${all ? '' : 'tabindex="0"'} aria-label="کدهای بلیت‌های من">${xs.map((c) => { const k = state(c); return `<li class="t-${k}">${k === 'won' && !paper ? icon('check', 16, 2.6) : ''}${codeTag(c)}${paper ? `<small>${TICKET[k] || 'کد قرعه‌کشی'}</small>` : TICKET[k] ? `<span class="sr"> ${TICKET[k]}</span>` : ''}</li>`; }).join('')}</ul></section>`;
 }
 // برگه‌ی راهنما: اول می‌گه کد به چه دردی می‌خوره، زیرش همه‌ی بلیت‌ها. روی پاپ‌آپ «جوایز من» هم باز می‌شه و با بستنش همون پاپ‌آپ می‌مونه
 function ticketInfo(id) {
   const r = raffle(id); if (!r) return; const t = 'کد بلیت چیه؟', past = isPast(r);
-  sheet(`<h2 class="h1">${t}</h2><p>هر بلیت یه کد داره که باهاش توی قرعه‌کشی شرکت ${past ? 'کردی' : 'می‌کنی'}. ${r.winners ? 'کدی که برنده بشه، سبز می‌شه.' : `اگه کدت برنده بشه، جایزه مال توئه.${past ? '' : ' بلیت بیشتر، شانس بیشتر.'}`}</p>${myTickets(r, !past && !isLive(r), { info: false, all: true })}${btn('باشه', 'shut', 'soft')}`, { label: t, over: true });
+  sheet(`<h2 class="h1">${t}</h2><p>هر بلیت یه کد داره که باهاش توی قرعه‌کشی شرکت ${past ? 'کردی' : 'می‌کنی'}. ${r.winners ? `کدی که برنده بشه، ${DATA.paperTickets ? 'زرد می‌مونه' : 'سبز می‌شه'}.` : `اگه کدت برنده بشه، جایزه مال توئه.${past ? '' : ' بلیت بیشتر، شانس بیشتر.'}`}</p>${myTickets(r, !past && !isLive(r), { info: false, all: true })}${btn('باشه', 'shut', 'soft')}`, { label: t, over: true });
 }
 
 // فعلاً خاموشه و برای قرعه‌کشی‌های بدون پخش زنده نگه داشته شده؛ با reel: true توی data.js روشن می‌شه.
