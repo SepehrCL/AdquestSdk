@@ -12,7 +12,7 @@ const wide = () => size !== 'phone' && !tall;
 // عکس بزرگ صفحه‌ی جایزه. آیپد عمودی عکس پهن می‌خواد. توی پنجره‌ی دسکتاپ جا باریکه، پس کل عکس کامل دیده می‌شه و لبه‌ی بالا و پایینش تا آخر قاب ادامه پیدا می‌کنه که جایزه بریده نشه
 const bigPic = (x) => { const edge = `<span><img src="${asset(x.image)}" alt="" draggable="false"></span>`; return tall && x.wide ? pic({ ...x, image: x.wide }) : wide() && x.image && !/\.(mp4|webm)$/i.test(x.image) ? `<div class="dk-fit">${edge}${edge}${pic(x)}</div>` : pic(x); };
 // اندازه‌ای که کاربر انتخاب کرده. «دسکتاپ» ریسپانسیوه: پنجره که کوچیک بشه، منوی کناری اول فقط آیکون می‌شه، بعد چیدمان گوشی تمام‌عرض میاد و آخرش خود گوشی. نسخه‌ی واقعی هم همیشه همینه
-const picked = () => (!DATA.wide ? 'phone' : !DATA.demo ? 'desktop' : SIZES[Store.s.size] ? Store.s.size : 'phone');
+const picked = () => (!DATA.wide ? 'phone' : !DATA.demo ? 'desktop' : SIZES[Store.s?.size] ? Store.s.size : 'phone');
 const RAIL = 760, FULL = 1100, PHONE = 560; // کمتر از FULL منو آیکونی، کمتر از RAIL چیدمان گوشی، کمتر از PHONE خود گوشی
 const touch = () => matchMedia('(pointer: coarse)').matches;
 const sizeNow = () => { const k = picked(); return k !== 'desktop' ? k : innerWidth < PHONE || (touch() && innerHeight < PHONE) ? 'phone' : innerWidth < FULL ? 'tablet' : 'desktop'; };
@@ -77,11 +77,11 @@ function questGo(q) {
   if (q.type === 'daily' && !Store.dailyReady()) return ['فردا بیا', at, 'soft'];
   return { video: [seenOf(q) ? 'ادامه‌ی ویدیو' : 'پخش ویدیو', at + '/play'], quiz: ['شروع کوییز', at + '/quiz'], survey: [surveyDone(q) ? 'ادامه‌ی نظرسنجی' : 'شروع نظرسنجی', at + '/survey'], profile: ['تکمیل پروفایل', at], daily: ['گرفتن جایزه', at], invite: ['دعوت دوستان', at] }[q.type];
 }
-const payLine = (q) => `<span class="dk-pay"><span>${tokenIcon(18)}${plus(gain(q, 'tokens'))}<span class="sr"> توکن</span></span>${shopOn() ? `<span>${gemIcon(18)}${plus(gain(q, 'gems'))}<span class="sr"> جم</span></span>` : ''}</span>`;
+const payLine = (q) => `<span class="dk-pay">${payBits(q)}</span>`;
 function questCard(q, i) {
   const done = Store.s.done[q.id], [label, act, cls] = questGo(q), more = !done && act !== `go:/q/${q.id}`;
   return `<article class="dk-card ${done ? 'is-got' : ''}" data-quest="${q.id}" style="--i:${i}"><button type="button" class="dk-art c-${q.color}" data-act="go:/q/${q.id}" tabindex="-1" aria-hidden="true">${beam()}<span class="dk-stk">${sticker(q.art)}</span>${q.type === 'video' ? `<span class="dk-play">${icon('play', 18)}</span>` : ''}</button>
-    <div class="dk-in">${ring(done ? 1 : partOf(q), done ? icon('check', 28, 3) : tokenIcon(36))}<span class="dk-t"><small>${cardMeta(q)}</small><button type="button" class="dk-name" data-act="go:/q/${q.id}">${q.title}</button>${payLine(q)}</span></div>
+    <div class="dk-in">${ring(done ? 1 : partOf(q), done ? icon('check', 28, 3) : payMark(q, 36))}<span class="dk-t"><small>${cardMeta(q)}</small><button type="button" class="dk-name" data-act="go:/q/${q.id}">${q.title}</button>${payLine(q)}</span></div>
     <div class="dk-two">${more ? btn('جزئیات', `go:/q/${q.id}`, 'soft') : ''}${btn(label, act, cls)}</div></article>`;
 }
 // ردیفی که با انگشت، چرخ موس یا فلش‌هاش جابه‌جا می‌شه
@@ -179,7 +179,7 @@ function leaveWindow(a, b, stay) {
 }
 const runX = `<div class="top">${round('x', 'بستن', 'back:/', 'dark')}</div>`;
 const lockBtn = `<button type="button" class="btn soft dk-lock" disabled>${icon('lock', 19)}گرفتن جایزه</button>`;
-const runBox = (q, { p, cls, stage, foot, x = runX }) => `<div class="dk-run ${cls}"><div class="dk-stage">${stage}${x}</div><footer class="dk-rf">${ring(p, p === 1 ? icon('check', 26, 3) : tokenIcon(30), true)}<span class="dk-rt"><b>${q.title}</b>${payLine(q)}</span>${foot}</footer></div>`;
+const runBox = (q, { p, cls, stage, foot, x = runX }) => `<div class="dk-run ${cls}"><div class="dk-stage">${stage}${x}</div><footer class="dk-rf">${ring(p, p === 1 ? icon('check', 26, 3) : payMark(q, 30), true)}<span class="dk-rt"><b>${q.title}</b>${payLine(q)}</span>${foot}</footer></div>`;
 // حلقه‌ی پایین پنجره. بدون p خودش از روی سؤال‌های جواب‌داده حساب می‌کنه. روی گوشی حلقه‌ای نیست و کاری نمی‌کنه
 function runAt(root, p) {
   const c = $('.dk-rf .at', root); if (!c) return;
@@ -238,15 +238,16 @@ Object.assign(WIDE, {
     return {
       title: 'آفرین', full: true,
       html: runBox(q, { cls: 'is-end', p: 1, foot: `<div class="foot two">${btn(icon('open', 19) + 'گرفتن جایزه', 'take')}</div>`,
-        stage: `<div class="dk-end c-main">${beam()}<div class="coin3d">${img(DATA.art.win)}</div><h1 class="shout" role="status">${q.type === 'daily' ? 'هفت روز کامل شد!' : 'مأموریت تموم شد!'}</h1><p>جایزه‌ت آماده‌ست.</p></div>` }),
+        stage: `<div class="dk-end c-main">${beam()}${winMark(l)}<h1 class="shout" role="status">${q.type === 'daily' ? 'هفت روز کامل شد!' : 'مأموریت تموم شد!'}</h1><p>جایزه‌ت آماده‌ست.</p></div>` }),
       act: {
+        activate,
         take: (_, b) => {
           b.disabled = true; const box = $('.dk-end', cur.el), h = $('.shout', box), p = $('p', box), foot = $('.foot', cur.el); buzz([20, 40, 20]); confetti({ n: q.type === 'daily' ? 180 : 120, y: 0.4 });
-          h.textContent = 'آفرین!'; move(h, [{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 480, easing: SPRING });
-          p.outerHTML = `<div class="got"><span>${tokenIcon(24)}<span dir="ltr">+<b data-t>۰</b></span> توکن</span>${shopOn() ? `<span>${gemIcon(24)}<span dir="ltr">+<b data-g>۰</b></span> جم</span>` : ''}</div>`;
-          countUp($('[data-t]', box), 0, l.tokens); countUp($('[data-g]', box), 0, l.gems);
-          const pay = $('.dk-rt .dk-pay', cur.el); if (pay) { pay.className = 'dk-now'; pay.innerHTML = `الان <span data-n>${fa(l.from)}</span> توکن داری`; setTimeout(() => countUp($('[data-n]', pay), l.from, s.tokens, 700), calm.matches ? 0 : 700); }
-          foot.innerHTML = btn('بستن', 'shutRun', 'soft') + (next ? btn('مأموریت بعدی', `next:/q/${next.id}`) : ''); $('.btn:last-child', foot).focus({ preventScroll: true });
+          h.textContent = l.code ? prizeOf(giftOf(l)?.id).title : 'آفرین!'; move(h, [{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 480, easing: SPRING });
+          const o = giftOf(l), x = o && prizeOf(o.id), w = walletNow(l), got = gotHtml(l), pay = $('.dk-rt .dk-pay', cur.el);
+          p.outerHTML = `${x?.desc ? `<p class="lead">${x.desc}</p>` : ''}${got ? `<div class="got">${got}</div>` : ''}${o ? codeOf(o) || `<div class="got"><span>${icon('check', 18, 3)}${prizeNote(o)}</span></div>` : ''}`; countGot(box);
+          if (pay) { pay.className = 'dk-now'; pay.innerHTML = o ? 'جایزه‌ت توی «جوایز من»ه' : `الان <span data-n>${fa(w.from)}</span> ${w.unit} داری`; if (!o) setTimeout(() => countUp($('[data-n]', pay), w.from, w.now, 700), calm.matches ? 0 : 700); }
+          foot.innerHTML = btn('بستن', 'shutRun', 'soft') + ((o && ownedFoot(o)) || (next ? btn('مأموریت بعدی', `next:/q/${next.id}`) : '')); $('.btn:last-child', foot).focus({ preventScroll: true });
         },
         shutRun: () => outTo('/'),
       },

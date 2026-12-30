@@ -43,7 +43,7 @@
 .dk-slides { position: relative; } [data-wide] .bans { gap: 12px; margin: 0; padding: 0; border-radius: 24px; } .dk-slides > button { position: absolute; z-index: 2; top: 146px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--glass); color: var(--on-glass); opacity: 0; transition: opacity .2s; } .dk-prev { right: -14px; } .dk-next { left: -14px; } .dk-slides:hover > button, .dk-slides > button:focus-visible { opacity: 1; } @media (hover: none) { .dk-slides > button { display: none; } }
 
 /* ---------- کارت‌ها ---------- */
-.dk-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; } .dk-sec > .h2 { margin: 0; } :is(.strip, .dk-hero) + .dk-sec { margin-top: 0; } .dk-slides + .dk-sec { margin-top: -4px; } /* اولین بخش نزدیک بنر می‌شینه */
+.dk-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; scroll-margin-top: 84px; } .dk-sec > .h2 { margin: 0; } :is(.strip, .dk-hero) + .dk-sec { margin-top: 0; } .dk-slides + .dk-sec { margin-top: -4px; } /* اولین بخش نزدیک بنر می‌شینه */
 .dk-grid { display: grid; grid-template-columns: repeat(var(--per), minmax(0, 1fr)); gap: 16px; } .dk-games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* ردیف کارت‌ها. دسکتاپ: همیشه چند کارت کامل (--per)، پس هر دو سرش با بنر هم‌ترازه و بقیه با فلش میان.
    آیپد لمسیه: یه تیکه از کارت بعدی هم پیداست (--peek) که معلوم باشه ادامه داره */
@@ -122,7 +122,7 @@
 .is-qz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .is-qz .opts button { min-height: 72px; padding: 10px 20px; border-radius: 14px; } .is-qz .say { flex: none; min-height: 28px; margin-top: 16px; text-align: center; } .is-qz .tiles button { height: clamp(96px, 23cqh, 168px); border-radius: 18px; }
 .is-qz .segs { position: absolute; inset: auto 20px 22px; } .is-qz .segs i { height: 5px; background: var(--s4); } .is-qz .segs b { background: var(--good); transition: transform .5s var(--out); }
 /* پایان: قفل باز می‌شه */
-.dk-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; overflow: hidden; } .dk-end > :not(.beam) { position: relative; } .dk-end .coin3d { width: min(210px, 34cqh); margin-bottom: 14px; }
+.dk-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; overflow: hidden; } .dk-end > :not(.beam) { position: relative; } .dk-end .coin3d { width: min(210px, 34cqh); margin-bottom: 14px; } .dk-end .code { width: min(340px, 80%); margin-top: 12px; text-align: start; } .dk-ring .gift { width: 44px; height: 44px; } .dk-ring.on .gift { width: 30px; height: 30px; }
 /* بلیت، برد، بازی و پخش زنده: پنجره‌ی عمودی، چون خودشون عمودین */
 [data-wide] .tk .foot { padding-bottom: 20px; background: none; } [data-wide] .win .panel { margin: 0; } [data-wide] .bare .mg-st { width: 100%; height: 100%; } [data-wide] .on-air .talk { width: 100%; } [data-wide] .on-air .air { top: 16px; right: 16px; max-width: calc(100% - 180px); } [data-wide] .on-air .top .chip { margin: 0; order: 1; margin-left: 10px; }
 
@@ -152,7 +152,7 @@
 /* ---------- اندازه‌های مختلف ---------- */
 /* آیپد عمودی همون نسخه‌ی گوشیه؛ فقط بنر جایزه پهن‌تره، پس عکسش نصف بنر رو می‌گیره که کامل دیده بشه */
 [data-tall] .hero.full > .hero-pic { left: 0; right: auto; width: 52%; } [data-tall] .hero.full > .hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--shade), color-mix(in srgb, var(--shade) 40%, transparent) 28%, transparent 56%); } [data-tall] .hero.full .hero-pic img { object-position: 0 10%; }
-@container app (max-width: 900px) { [data-wide] .view.bare:not(.v-ticket, .v-won, .v-game, .v-live) { --rk: .92; --rh: min(84cqh - var(--rf), (100cqw - 48px) / var(--rk)); } .dk-main { --per: 2; } [data-wide] .dk-hero { height: 300px; } .dk-hero h2 { font: var(--display-s); } .dk-hero-b { inset: auto 26px 26px auto; width: 54%; } .dk-hero-a { left: 6%; width: 31%; } .dk-bar .dk-tabs button { padding: 0 10px; } .dk-tabs button::after { inset-inline: 10px; } }
+@container app (max-width: 900px) { .is-end .dk-ring { display: none; } [data-wide] .view.bare:not(.v-ticket, .v-won, .v-game, .v-live) { --rk: .92; --rh: min(84cqh - var(--rf), (100cqw - 48px) / var(--rk)); } .dk-main { --per: 2; } [data-wide] .dk-hero { height: 300px; } .dk-hero h2 { font: var(--display-s); } .dk-hero-b { inset: auto 26px 26px auto; width: 54%; } .dk-hero-a { left: 6%; width: 31%; } .dk-bar .dk-tabs button { padding: 0 10px; } .dk-tabs button::after { inset-inline: 10px; } }
 @container app (max-width: 860px) { .dk-bar > .i, .dk-sep { display: none; } .dk-bar .dk-tabs { gap: 0; } .dk-bar .dk-tabs button { padding: 0 8px; } .dk-tabs button::after { inset-inline: 8px; } } /* چهار تا تب کنار موجودی جا بشه */
 /* پنجره که باریک می‌شه: اول دو کارت و یه تیکه از سومی، بعد عکس پنجره و تصویر بازی‌ها جمع‌تر، تا جایی که چیدمان گوشی بیاد (js/wide.js) */
 @container app (max-width: 1400px) { [data-wide] .mine .rows { --per: 2; } } /* اسم جایزه و وضعیتش توی یه خط جا بشن */

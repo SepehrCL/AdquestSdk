@@ -11,8 +11,10 @@ const DELIVERY = {
   show: { label: 'کد استفاده', note: (o) => `تا ${codeUntil(o)} موقع خرید نشونش بده` },
   promo: { label: 'کد تخفیف', note: (o) => `تا ${codeUntil(o)} موقع سفارش واردش کن` },
   contact: { label: 'کد پیگیری', note: () => 'برای تحویل، باهات تماس می‌گیریم' },
+  auto: { auto: true, note: () => 'به حسابت اضافه شد' }, // بدون کد: جایزه‌ی قطعی مأموریت‌ها، همون لحظه روی حساب کاربر می‌شینه
 };
 const deliveryOf = (o) => DELIVERY[prizeOf(o.id).delivery] || DELIVERY.code;
+const codeOf = (o) => (deliveryOf(o).auto ? '' : codeBox(deliveryOf(o).label, o.code));
 
 const segText = (t) => `<p class="seg-d">${t}</p>`;
 const KINDS = {
@@ -89,15 +91,20 @@ const prizeRow = (id, title, xs) => (!xs.length ? '' : wide() ? dkSec(id, title,
 const gemBanner = (x, i, tone = 'c-main') => { const miss = x.price - Store.s.gems; return `<button type="button" class="hero ${tone} hero-rf ${banFull(x)}" data-act="go:/item/${x.id}" style="--i:${i}${banShade(x)}"><span class="hero-pic">${pic({ ...x, image: x.banner || x.image })}</span>
   <span class="hero-b"><span class="h1">${x.title}</span><span class="hero-r"><span><span class="hero-m">${miss > 0 ? `${fa(miss)} جم کم داری` : 'قیمت'}</span><span class="hero-p"><span>${gemIcon()}${fa(x.price)} جم</span></span></span><span class="hero-go">${miss > 0 ? 'دیدن جایزه' : 'خرید'}</span></span></span></button>`; };
 const gemBanners = () => { const xs = shopList().filter((x) => !Store.bought(x)).slice(0, 3); return wide() ? dkSlides(xs) : slider(xs, gemBanner); };
-// هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت
+// هر دو تب یه چیدمان دارن: بنرها، زیرش یه ردیف کارت.
+// روی دسکتاپ تب نیست و هر دو توی یه صفحه‌ان (all): قرعه‌کشی‌ها، زیرش ردیف فروشگاه جم، ته صفحه انجام‌شده‌ها. گوشی و آیپد همون دو تا تب رو دارن
+const onePage = () => wide() && picked() === 'desktop' && !!DATA.prizeRows && shopOn();
+const shopRow = () => prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2)));
+const toShop = (root, behavior = 'auto') => $('#shop', root)?.scrollIntoView({ block: 'start', behavior });
 const ROWS = {
-  token: () => {
+  all: () => ROWS.token(shopRow() || `<section class="dk-sec" id="shop"><h2 class="h2">فروشگاه جم</h2>${emptyBox('shop', false)}</section>`),
+  token: (mid = '') => {
     const open = raffleList().filter((r) => !isPast(r)), over = rafflesNow().filter(isPast).sort((a, b) => freshWin(b) - freshWin(a) || new Date(b.drawAt) - new Date(a.drawAt)); // جایزه‌ی گرفته‌نشده اول، بعد تازه‌ترین
-    return (open.length ? banners() : emptyBox('raffles', !over.length)) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
+    return (open.length ? banners() : emptyBox('raffles', !over.length && !mid)) + prizeRow('raffles', 'قرعه‌کشی‌ها', open.map((r, i) => raffleTile(r, i + 2))) + mid + prizeRow('over', 'قرعه‌کشی‌های انجام‌شده', over.map((r, i) => raffleTile(r, i + 3)));
   },
-  gem: () => (shopList().length ? '' : emptyBox('shop')) + gemBanners() + prizeRow('shop', 'فروشگاه جم', shopList().map((x, i) => gemTile(x, i + 2))),
+  gem: () => (shopList().length ? '' : emptyBox('shop')) + gemBanners() + shopRow(),
 };
-const shopPath = () => (shopOn() ? '/prizes/gem' : '/prizes');
+const shopPath = () => (shopOn() && !onePage() ? '/prizes/gem' : '/prizes');
 function gemCard(x, i) {
   const miss = x.price - Store.s.gems;
   if (Store.bought(x)) return `<button type="button" class="gx is-done" data-act="go:/item/${x.id}" style="--i:${i}">${pic(x)}<span class="gx-b"><b>${x.title}</b><span class="got-it">${icon('check', 18, 3)}خریدی</span></span></button>`;
@@ -135,6 +142,10 @@ function segPage({ tab, title, kinds, start, after = '', act, cls = '' }) {
 }
 Screens.prizes = (sub) => {
   const rows = DATA.prizeRows, [token, gem] = ['token', 'gem'].map((k) => (rows ? { ...KINDS[k], body: ROWS[k] } : KINDS[k]));
+  if (onePage()) { // کسی که از «برو به فروشگاه جم» بیاد، مستقیم سر ردیف فروشگاه می‌ره
+    const p = segPage({ tab: 'prizes', title: 'جوایز', kinds: { token: { ...token, body: ROWS.all } }, cls: 'p-all' }), mount = p.mount;
+    p.mount = function (root) { mount.call(this, root); if (sub === 'gem' && !root.scrollTop) toShop(root); }; return p;
+  }
   return segPage({ tab: 'prizes', title: 'جوایز', kinds: { token, ...(shopOn() ? { gem } : {}) }, start: sub || 'token', cls: rows ? 'p-all' : '' });
 };
 

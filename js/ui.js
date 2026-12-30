@@ -28,6 +28,8 @@ const PATHS = {
 };
 const icon = (n, s = 22, w = 2) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[n]}"/></svg>`;
 const tokenIcon = (s = 18) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F5B02E"/><circle cx="12" cy="12" r="8.3" fill="#C67D12"/><path d="M12 5.6l1.9 4 4.4.5-3.3 3 .9 4.3L12 15.2l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="#FFF1DC"/></svg>`;
+// هدیه‌ی صاف و کوچیک، هم‌خانواده‌ی سکه و جم؛ روبانش رنگ برنده
+const giftIcon = (s = 18) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 7C9.500 2.200 5.200 1.800 5.200 4.500 5.200 6.600 8.500 7 12 7c3.500 0 6.800-.4 6.800-2.500C18.800 1.800 14.500 2.200 12 7z" fill="none" stroke="var(--main)" stroke-width="2.200" stroke-linejoin="round"/><path d="M3 11h18v9.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#F5B02E"/><rect x="1.500" y="7" width="21" height="5.200" rx="1.600" fill="#FFC95C"/><path d="M10 7h4v15.500h-4z" fill="var(--main)"/></svg>`;
 const gemIcon = (s = 18) => `<svg class="i" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M6.5 3h11L23 9.5 12 22 1 9.5z" fill="#8B6CFF"/><path d="M6.5 3L1 9.5h22L17.5 3z" fill="#B7A2FF"/><path d="M12 3L7.5 9.5 12 22l4.5-12.5z" fill="#DDD2FF" opacity=".75"/></svg>`;
 // مشخصات کوتاه با آیکون، مثل ساعت + «۲۸ ثانیه»
 const tags = (xs, s = 16) => `<span class="tags">${xs.map(([i, t]) => `<span>${icon(i, s)}${t}</span>`).join('')}</span>`;

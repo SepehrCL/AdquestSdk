@@ -16,7 +16,7 @@ BRANDS.filmnet = {
 
   quests: [
     {
-      id: 'fight', type: 'video', color: 'main', art: 'gloves', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'fight', type: 'video', color: 'main', art: 'gloves', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'وقت مبارزه‌ست!',
       desc: 'تیزر رئالیتی‌شوی جدید رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/fight-time.mp4', poster: 'media/fight-time.jpg', seconds: 27 },
@@ -28,7 +28,7 @@ BRANDS.filmnet = {
       ],
     },
     {
-      id: 'zarafeh', type: 'video', color: 'blue', art: 'giraffe', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'zarafeh', type: 'video', color: 'blue', art: 'giraffe', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'زرافه کیه؟',
       desc: 'سریال معمایی جدید فیلم‌نت رو قبل از بقیه بشناس.',
       video: { src: 'media/zarafeh.mp4', poster: 'media/zarafeh.jpg', seconds: 28 },
@@ -40,7 +40,7 @@ BRANDS.filmnet = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'violet', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'violet', art: 'quiz', prize: { id: 'free-day', title: 'یک روز فیلم‌نت رایگان', short: '۱ روز رایگان', desc: 'هر چی دوست داری تماشا کن.', image: 'media/prizes/day.webp', delivery: 'auto' }, until: '2027-01-20',
       title: 'سینما رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی فیلم و سینما.',
       quiz: [
@@ -51,13 +51,13 @@ BRANDS.filmnet = {
       ],
     },
     {
-      id: 'profile', type: 'profile', color: 'amber', art: 'pass', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'profile', type: 'profile', color: 'amber', art: 'pass', tokens: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
       desc: 'وقتی بشناسیمت، فیلم‌های بهتری پیشنهاد می‌دیم.',
       pick: { label: 'سه ژانر محبوبت', options: ['کمدی', 'اکشن', 'عاشقانه', 'ترسناک', 'معمایی', 'خانوادگی', 'مستند', 'انیمیشن', 'تاریخی'] },
     },
     {
-      id: 'taste', type: 'survey', color: 'wine', art: 'popcorn', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'taste', type: 'survey', color: 'wine', art: 'popcorn', gems: 100, until: '2027-01-20',
       title: 'سلیقه‌ت توی فیلم چیه؟', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی چیزی که دوست داری ببینی.',
       questions: [
@@ -72,13 +72,13 @@ BRANDS.filmnet = {
       desc: 'هر روز یه سر به فیلم‌نت بزن و جایزه‌ت رو بگیر.',
     },
     {
-      id: 'invite', type: 'invite', color: 'pink', art: 'seats', tokens: 200, gems: 100, until: '2027-01-20',
+      id: 'invite', type: 'invite', color: 'pink', art: 'seats', tokens: 200, until: '2027-01-20',
       title: 'رفیقت رو بیار', kind: 'دعوت از دوستان',
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'FN-X7K2', share: 'با کد FN-X7K2 تو فیلم‌نت ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
     {
-      id: 'club', type: 'survey', color: 'main', art: 'tickets', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'club', type: 'survey', color: 'main', art: 'tickets', gems: 60, until: '2027-01-20',
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [

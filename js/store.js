@@ -46,11 +46,12 @@ const Store = {
   reward(q, { finish = true, pay = q } = {}) {
     if (finish && this.s.done[q.id]) return false;
     const { tokens = 0, gems = 0 } = payOf(pay);
-    this.s.last = { id: q.id, tokens, gems, from: this.s.tokens };
+    this.s.last = { id: q.id, tokens, gems, from: this.s.tokens, fromGems: this.s.gems };
     this.s.tokens += tokens; this.s.gems += gems;
+    if (pay.prize) { this.s.last.code = this.code(pay.prize.prefix || 'GIFT'); this.s.owned.unshift({ id: pay.prize.id, code: this.s.last.code, active: pay.prize.delivery === 'auto', at: Date.now() }); } // جایزه‌ی قطعی: همون لحظه می‌ره توی «جوایز من»
     if (finish) this.s.done[q.id] = Date.now();
     this.save();
-    emit('reward', { quest: q.id, tokens, gems });
+    emit('reward', { quest: q.id, tokens, gems, ...(pay.prize && { prize: pay.prize.id, code: this.s.last.code }) });
     return true;
   },
   // چند روز پشت سر هم اومده؛ اگه یه روز جا بیفته، از صفر شروع می‌شه
@@ -135,9 +136,10 @@ const questsNow = () => (isOff('quests') ? [] : DATA.quests);
 const rafflesNow = () => DATA.raffles.filter((r) => !isOff(isPast(r) ? 'over' : 'raffles'));
 const shopNow = () => (isOff('shop') ? [] : DATA.shop);
 const myRaffles = () => DATA.raffles.filter((r) => Store.chancesOf(r).length && !isOff(isPast(r) ? 'results' : 'tickets')); // قرعه‌کشی‌هایی که توشون بلیت داره
-const ownedNow = () => Store.s.owned.filter((o) => !isOff(shopItem(o.id) ? 'gem' : 'results')), pastNow = () => (isOff('gem') ? [] : Store.s.past);
+const ownedNow = () => Store.s.owned.filter((o) => !isOff(raffle(o.id) ? 'results' : 'gem')), pastNow = () => (isOff('gem') ? [] : Store.s.past);
 const raffle = (id) => DATA.raffles.find((r) => r.id === id);
 const shopItem = (id) => DATA.shop.find((x) => x.id === id);
-const prizeOf = (id) => raffle(id) || shopItem(id) || { id, title: 'جایزه', delivery: 'code' };
+const questPrize = (id) => DATA.quests.find((q) => q.prize?.id === id)?.prize; // جایزه‌ی مستقیم یه مأموریت
+const prizeOf = (id) => raffle(id) || shopItem(id) || questPrize(id) || { id, title: 'جایزه', delivery: 'code' };
 const mainRaffle = (xs = rafflesNow()) => { const open = xs.filter((r) => !isPast(r) && !isLive(r)); return open.find((r) => r.featured) || open[0]; };
 const raffleLeft = (r) => { if (isPast(r)) return 'تمام شده'; const d = daysTo(r.drawAt); return d ? `${fa(d)} روز مونده` : `${fa(Math.max(1, Math.ceil((new Date(r.drawAt) - Date.now()) / 36e5)))} ساعت مونده`; };

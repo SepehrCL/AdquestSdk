@@ -32,7 +32,7 @@ BRANDS.ecotrust = {
 
   quests: [
     {
-      id: 'gold', type: 'video', color: 'main', art: 'gold', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'gold', type: 'video', color: 'main', art: 'gold', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'طلای فیزیکی یا صندوق طلا؟',
       desc: 'ویدیوی کوتاهش رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/gold.mp4', poster: 'media/gold.jpg', seconds: 37 },
@@ -44,7 +44,7 @@ BRANDS.ecotrust = {
       ],
     },
     {
-      id: 'token', type: 'video', color: 'wine', art: 'coins', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'token', type: 'video', color: 'wine', art: 'coins', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'کوین یا توکن؟',
       desc: 'ببین فرقشون چیه و کدوم بلاکچین خودش رو داره.',
       video: { src: 'media/token.mp4', poster: 'media/token.jpg', seconds: 39 },
@@ -55,7 +55,7 @@ BRANDS.ecotrust = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-day', title: 'یک روز اکوتراست رایگان', short: '۱ روز رایگان', desc: 'همه‌ی تحلیل‌ها، برای یک روز.', image: 'media/prizes/month.webp', delivery: 'auto' }, until: '2027-01-20',
       title: 'بازار رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی طلا و سرمایه‌گذاری.',
       quiz: [
@@ -66,13 +66,13 @@ BRANDS.ecotrust = {
       ],
     },
     {
-      id: 'profile', type: 'profile', color: 'blue', art: 'shield', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'profile', type: 'profile', color: 'blue', art: 'shield', tokens: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
       desc: 'وقتی بشناسیمت، پیشنهادهای بهتری برات میاریم.',
       pick: { label: 'سه بازار محبوبت', options: ['طلا', 'سکه', 'بورس', 'صندوق‌ها', 'رمزارز', 'ارز', 'مسکن', 'نقره', 'خودرو'] },
     },
     {
-      id: 'taste', type: 'survey', color: 'violet', art: 'test', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'taste', type: 'survey', color: 'violet', art: 'test', gems: 100, until: '2027-01-20',
       title: 'تست شخصیت سرمایه‌گذاری', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه تا بفهمیم چه‌جور سرمایه‌گذاری هستی.',
       questions: [
@@ -87,13 +87,13 @@ BRANDS.ecotrust = {
       desc: 'هر روز یه سر به اکوتراست بزن و جایزه‌ت رو بگیر.',
     },
     {
-      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, gems: 100, until: '2027-01-20',
+      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, until: '2027-01-20',
       title: 'رفیقت رو بیار', kind: 'دعوت از دوستان',
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'ET-X7K2', share: 'با کد ET-X7K2 تو اکوتراست ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
     {
-      id: 'club', type: 'survey', color: 'pink', art: 'live', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'club', type: 'survey', color: 'pink', art: 'live', gems: 60, until: '2027-01-20',
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [

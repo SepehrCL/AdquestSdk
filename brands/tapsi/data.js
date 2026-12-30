@@ -34,7 +34,7 @@ BRANDS.tapsi = {
 
   quests: [
     {
-      id: 'new', type: 'video', color: 'main', art: 'car', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'new', type: 'video', color: 'main', art: 'car', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'تپسی جدید رو دیدی؟',
       desc: 'ویدیوی کوتاهش رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/tapsi-new.mp4', poster: 'media/tapsi-new.jpg', seconds: 21 },
@@ -46,7 +46,7 @@ BRANDS.tapsi = {
       ],
     },
     {
-      id: 'intercity', type: 'video', color: 'blue', art: 'intercity', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'intercity', type: 'video', color: 'blue', art: 'intercity', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'سفر بین‌شهری چیه؟',
       desc: 'ببین چطوری با تپسی می‌تونی بری یه شهر دیگه.',
       video: { src: 'media/intercity.mp4', poster: 'media/intercity.jpg', seconds: 19 },
@@ -57,7 +57,7 @@ BRANDS.tapsi = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'wine', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'wine', art: 'quiz', prize: { id: 'free-ride', title: 'یک سفر رایگان', short: '۱ سفر رایگان', desc: 'سفر بعدیت با تپسی رایگانه.', image: 'media/prizes/trip.webp', delivery: 'auto' }, until: '2027-01-20',
       title: 'تهران رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی جاهای معروف تهران.',
       quiz: [
@@ -68,13 +68,13 @@ BRANDS.tapsi = {
       ],
     },
     {
-      id: 'profile', type: 'profile', color: 'amber', art: 'shield', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'profile', type: 'profile', color: 'amber', art: 'shield', tokens: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
       desc: 'وقتی بشناسیمت، پیشنهادهای بهتری برات میاریم.',
       pick: { label: 'سه سرویس محبوبت', options: ['سفر شهری', 'بین‌شهری', 'تپسی‌فود', 'تپسی‌مارکت', 'تپسی‌شاپ', 'ارسال بسته', 'پزشک و دارو', 'گاراژ', 'خرید طلا'] },
     },
     {
-      id: 'taste', type: 'survey', color: 'violet', art: 'chat', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'taste', type: 'survey', color: 'violet', art: 'chat', gems: 100, until: '2027-01-20',
       title: 'با تپسی چیکار می‌کنی؟', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی روزمره‌ت با تپسی.',
       questions: [
@@ -89,13 +89,13 @@ BRANDS.tapsi = {
       desc: 'هر روز یه سر به تپسی بزن و جایزه‌ت رو بگیر.',
     },
     {
-      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, gems: 100, until: '2027-01-20',
+      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, until: '2027-01-20',
       title: 'رفیقت رو بیار', kind: 'دعوت از دوستان',
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'TP-X7K2', share: 'با کد TP-X7K2 تو تپسی ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
     {
-      id: 'club', type: 'survey', color: 'pink', art: 'scooter', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'club', type: 'survey', color: 'pink', art: 'scooter', gems: 60, until: '2027-01-20',
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [

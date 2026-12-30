@@ -30,7 +30,7 @@ BRANDS.nobitex = {
 
   quests: [
     {
-      id: 'reserves', type: 'video', color: 'main', art: 'vault', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'reserves', type: 'video', color: 'main', art: 'vault', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'پول تو پیش صرافی امنه؟',
       desc: 'ویدیوی کوتاهش رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/reserves.mp4', poster: 'media/reserves.jpg', seconds: 41 },
@@ -42,7 +42,7 @@ BRANDS.nobitex = {
       ],
     },
     {
-      id: 'maker', type: 'video', color: 'violet', art: 'candles', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'maker', type: 'video', color: 'violet', art: 'candles', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'میکر یا تیکر؟',
       desc: 'ببین کارمزد معامله توی نوبیتکس چطوری حساب می‌شه.',
       video: { src: 'media/maker.mp4', poster: 'media/maker.jpg', seconds: 40 },
@@ -53,7 +53,7 @@ BRANDS.nobitex = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-fee', title: 'یک روز بدون کارمزد', short: 'کارمزد صفر', desc: 'یک روز، معامله‌هات کارمزد نداره.', image: 'media/prizes/fee.webp', delivery: 'auto' }, until: '2027-01-20',
       title: 'رمزارز رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی رمزارزها.',
       quiz: [
@@ -64,13 +64,13 @@ BRANDS.nobitex = {
       ],
     },
     {
-      id: 'profile', type: 'profile', color: 'blue', art: 'shield', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'profile', type: 'profile', color: 'blue', art: 'shield', tokens: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
       desc: 'وقتی بشناسیمت، پیشنهادهای بهتری برات میاریم.',
       pick: { label: 'سه رمزارز محبوبت', options: ['بیت‌کوین', 'اتریوم', 'تتر', 'ترون', 'سولانا', 'شیبا', 'دوج‌کوین', 'ریپل', 'تون‌کوین'] },
     },
     {
-      id: 'taste', type: 'survey', color: 'wine', art: 'rocket', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'taste', type: 'survey', color: 'wine', art: 'rocket', gems: 100, until: '2027-01-20',
       title: 'چه‌جور معامله‌گری هستی؟', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی معامله‌هات.',
       questions: [
@@ -85,13 +85,13 @@ BRANDS.nobitex = {
       desc: 'هر روز یه سر به نوبیتکس بزن و جایزه‌ت رو بگیر.',
     },
     {
-      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, gems: 100, until: '2027-01-20',
+      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, until: '2027-01-20',
       title: 'رفیقت رو بیار', kind: 'دعوت از دوستان',
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'NX-X7K2', share: 'با کد NX-X7K2 تو نوبیتکس ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
     {
-      id: 'club', type: 'survey', color: 'pink', art: 'chat', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'club', type: 'survey', color: 'pink', art: 'chat', gems: 60, until: '2027-01-20',
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [

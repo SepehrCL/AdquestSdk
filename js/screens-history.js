@@ -1,5 +1,5 @@
 // تاریخچه: اول جوایز من، بعد مأموریت‌های انجام‌شده
-const expired = (o) => !o.active && deliveryOf(o) !== DELIVERY.contact && Date.now() > o.at + DATA.codeDays * DAY; // مهلت کدش گذشته
+const expired = (o) => !o.active && !deliveryOf(o).auto && deliveryOf(o) !== DELIVERY.contact && Date.now() > o.at + DATA.codeDays * DAY; // مهلت کدش گذشته
 const toUse = (o) => !o.active && !expired(o) && !!deliveryOf(o).action; // جایزه‌ای که هنوز باید فعالش کنه
 const unusedPrize = () => ownedNow().some(toUse) || myRaffles().some(freshWin);
 const HISTORY = {
@@ -35,11 +35,11 @@ function mineRows(by = mineBy) {
   if (by !== 'all') return { raffles, gem: prizes, results }[by] || emptyBox(MINE[by].none);
   return raffles + prizes + results;
 }
-const prizeNote = (o) => (o.active ? 'فعال شده' : deliveryOf(o).note(o));
+const prizeNote = (o) => (o.active && !deliveryOf(o).auto ? 'فعال شده' : deliveryOf(o).note(o));
 function prizeSheet(code) {
   const o = Store.s.owned.find((x) => x.code === code); if (!o) return;
-  const x = prizeOf(o.id), d = deliveryOf(o);
-  sheet(`<div class="own">${pic(x)}<h2 class="h1">${x.title}</h2><p class="desc" ${x.desc ? '' : 'data-until'}>${x.desc || prizeNote(o)}</p></div>${codeBox(d.label, o.code)}${x.desc ? `<p class="note" data-until>${prizeNote(o)}</p>` : ''}${ownedFoot(o) || btn('باشه', 'shut', 'soft')}`, { label: x.title });
+  const x = prizeOf(o.id);
+  sheet(`<div class="own">${pic(x)}<h2 class="h1">${x.title}</h2><p class="desc" ${x.desc ? '' : 'data-until'}>${x.desc || prizeNote(o)}</p></div>${codeOf(o)}${x.desc ? `<p class="note" data-until>${prizeNote(o)}</p>` : ''}${ownedFoot(o) || btn('باشه', 'shut', 'soft')}`, { label: x.title });
 }
 // کدهای کاربر توی یه قرعه‌کشی؛ هم از تاریخچه باز می‌شه، هم از «بلیت‌های من» توی منوی کناری. از همین‌جا می‌ره برای خرید بلیت بیشتر، یا اگه در حال برگزاریه برای تماشا
 function raffleSheet(id, act = 'more') {

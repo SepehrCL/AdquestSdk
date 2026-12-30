@@ -31,7 +31,7 @@ BRANDS['3click'] = {
 
   quests: [
     {
-      id: 'flight', type: 'video', color: 'main', art: 'plane', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'flight', type: 'video', color: 'main', art: 'plane', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'از پرواز جا نمونی!',
       desc: 'ویدیوی کوتاهش رو ببین و به سؤال‌هاش جواب بده.',
       video: { src: 'media/flight.mp4', poster: 'media/flight.jpg', seconds: 33 },
@@ -43,7 +43,7 @@ BRANDS['3click'] = {
       ],
     },
     {
-      id: 'passport', type: 'video', color: 'blue', art: 'passport', tokens: 40, gems: 40, until: '2027-01-20',
+      id: 'passport', type: 'video', color: 'blue', art: 'passport', tokens: 150, gems: 150, until: '2027-01-20',
       title: 'پاسپورتت اعتبار داره؟',
       desc: 'قبل از سفر خارجی این ویدیو رو ببین.',
       video: { src: 'media/passport.mp4', poster: 'media/passport.jpg', seconds: 28 },
@@ -54,7 +54,7 @@ BRANDS['3click'] = {
       ],
     },
     { // کوییز: مثل سؤال‌های ویدیوئه ولی بدون ویدیو. گزینه‌ی اول همیشه جواب درسته
-      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'quiz', type: 'quiz', color: 'amber', art: 'quiz', prize: { id: 'free-credit', title: '۱۰۰ هزار تومان اعتبار', short: '۱۰۰ هزار تومان', desc: 'برای پرواز، هتل یا تور بعدیت.', image: 'media/prizes/credit.webp', delivery: 'auto' }, until: '2027-01-20',
       title: 'دنیا رو چقدر بلدی؟',
       desc: 'چهار تا سؤال درباره‌ی سفر.',
       quiz: [
@@ -65,13 +65,13 @@ BRANDS['3click'] = {
       ],
     },
     {
-      id: 'profile', type: 'profile', color: 'violet', art: 'suitcase', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'profile', type: 'profile', color: 'violet', art: 'suitcase', tokens: 100, until: '2027-01-20',
       title: 'پروفایلت رو کامل کن', kind: 'پروفایل',
       desc: 'وقتی بشناسیمت، پیشنهادهای بهتری برات میاریم.',
       pick: { label: 'سه مقصد محبوبت', options: ['کیش', 'مشهد', 'شیراز', 'استانبول', 'آنتالیا', 'دبی', 'تفلیس', 'مالدیو', 'پاریس'] },
     },
     {
-      id: 'taste', type: 'survey', color: 'wine', art: 'pin', tokens: 100, gems: 100, until: '2027-01-20',
+      id: 'taste', type: 'survey', color: 'wine', art: 'pin', gems: 100, until: '2027-01-20',
       title: 'چه‌جور مسافری هستی؟', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی سفرهات.',
       questions: [
@@ -86,13 +86,13 @@ BRANDS['3click'] = {
       desc: 'هر روز یه سر به سه‌کلیک بزن و جایزه‌ت رو بگیر.',
     },
     {
-      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, gems: 100, until: '2027-01-20',
+      id: 'invite', type: 'invite', color: 'pink', art: 'gift', tokens: 200, until: '2027-01-20',
       title: 'رفیقت رو بیار', kind: 'دعوت از دوستان',
       desc: 'هر دوستی که با کد تو ثبت‌نام کنه، برات جایزه میاره.',
       code: 'TC-X7K2', share: 'با کد TC-X7K2 تو سه‌کلیک ثبت‌نام کن تا هر دومون جایزه بگیریم.',
     },
     {
-      id: 'club', type: 'survey', color: 'pink', art: 'hotel', tokens: 60, gems: 60, until: '2027-01-20',
+      id: 'club', type: 'survey', color: 'pink', art: 'hotel', gems: 60, until: '2027-01-20',
       title: 'باشگاه رو بهتر کنیم', kind: 'نظرسنجی',
       desc: 'سه تا سؤال کوتاه درباره‌ی خود باشگاه.',
       questions: [
